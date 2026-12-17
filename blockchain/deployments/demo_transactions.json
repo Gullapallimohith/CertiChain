@@ -1,0 +1,55 @@
+{
+  "networkName": "localhost",
+  "chainId": 31337,
+  "contractAddress": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  "deploymentTxHash": "0xc4162a8597dbdc1bdd1a0766da99ce7ab10fda88ae8c7c4e9ae1f7162153dff4",
+  "steps": {
+    "authorizeInstitution": {
+      "txHash": "0xf6e84c059c1e101313efe32e876872af01ae61a80baa90f48eacf909c34d7872",
+      "blockNumber": 8,
+      "gasUsed": "95358",
+      "institutionWallet": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    "registerSamplePdfCertificate": {
+      "certificateCode": "CC-2026-HF7398-6027245A",
+      "certificateIdBytes32": "0x641f77facbd424c9b6eee67bedaeff7279ee343558dc5997a57c0dbd7ea61018",
+      "sha256DocumentHashBytes32": "0x44ee17b881f2f6acdba5df21a1ca5eb41ce5148b9f89dd01d6ba0564f511c2e1",
+      "txHash": "0x27484fb94369e2644619f1dc48085a9cb3f9bee30cc6c75669e38b8741e82eac",
+      "blockNumber": 9,
+      "gasUsed": "121365"
+    },
+    "registerSecondCertificate": {
+      "certificateCode": "CC-2026-HF7398-SEC236AF",
+      "certificateIdBytes32": "0x4870a602713f175306d7ffe86125f059bf62f39018a70ea49ed514be51b482ae",
+      "txHash": "0x327c215b330c40f3a05bf082b0ef78899ae37299e360644b8ebd671c20accf99",
+      "blockNumber": 10,
+      "gasUsed": "121365"
+    },
+    "suspendInstitution": {
+      "txHash": "0x6302c5c9c1e5a277268fae326b5fb65e18ecea7f8716ebbb9b551947735bd21b",
+      "blockNumber": 11,
+      "gasUsed": "36412"
+    },
+    "reactivateInstitution": {
+      "txHash": "0x1bd082fd6b9af8ecf9220b124c1c2025397b8faf2e8e133baeb341f4d2a23de3",
+      "blockNumber": 14,
+      "gasUsed": "58340"
+    },
+    "revokeCertificate": {
+      "certificateCode": "CC-2026-HF7398-6027245A",
+      "reasonCode": 1,
+      "txHash": "0xb59cea9463cd28ca49f836b069a76ee5ff5d99c0f6365f30e55b62cdcc3b1bae",
+      "blockNumber": 15,
+      "gasUsed": "56863",
+      "verificationStatusAfter": "REVOKED"
+    },
+    "emergencyRevokeCertificate": {
+      "certificateCode": "CC-2026-HF7398-SEC236AF",
+      "reasonCode": 5,
+      "txHash": "0x8d98f8dcaed75ffc61cc7f2ce7eb39fbc3389d50a4989e37280955caab5b80da",
+      "blockNumber": 16,
+      "gasUsed": "56768",
+      "verificationStatusAfter": "REVOKED"
+    }
+  }
+}

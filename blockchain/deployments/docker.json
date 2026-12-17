@@ -1,0 +1,14 @@
+{
+  "networkName": "docker",
+  "chainId": 31337,
+  "contractName": "CertificateRegistry",
+  "contractAddress": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "deploymentTxHash": "0x1bcb5854fc719e42019d672aed1f4ae4c2e767aefc2367ed88c14a0454309c7a",
+  "deploymentBlockNumber": 1,
+  "deploymentBlockHash": "0xe40816fe192ca4a1708eafab17c070724a90839b284a013259172e8071908b8a",
+  "gasUsed": "2040155",
+  "deployerAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "adminTransferDelaySeconds": 3600,
+  "abiReference": "deployments/docker-CertificateRegistry.abi.json",
+  "deployedAt": "2026-12-17T05:31:53.478Z"
+}

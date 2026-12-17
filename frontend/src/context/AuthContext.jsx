@@ -1,0 +1,156 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import api, { IS_PHASE2_UI_PREVIEW, abortAndResetSessionRequests } from '../services/api'
+import { PREVIEW_USERS } from '../data/previewFixtures'
+
+const AuthContext = createContext(null)
+
+function normalizeUserSummary(raw) {
+  if (!raw) return null
+  return {
+    id: raw.id,
+    email: raw.email,
+    fullName: raw.full_name,
+    role: raw.role,
+    isActive: raw.is_active,
+    lastLoginAt: raw.last_login_at,
+    institutionId: raw.institution_id || null,
+    institutionStatus: raw.institution_status || null,
+    canIssueCertificates: Boolean(raw.can_issue_certificates),
+  }
+}
+
+export function AuthProvider({ children }) {
+  const [previewRole, setPreviewRole] = useState('STUDENT')
+  const [previewInstitutionStatus, setPreviewInstitutionStatus] = useState('APPROVED')
+  const [authenticatedUser, setAuthenticatedUser] = useState(null)
+  const [authLoading, setAuthLoading] = useState(() => Boolean(localStorage.getItem('certichain_access_token')))
+
+  const refreshSession = useCallback(async () => {
+    const token = localStorage.getItem('certichain_access_token')
+    if (!token) {
+      setAuthenticatedUser(null)
+      setAuthLoading(false)
+      return null
+    }
+    try {
+      const { data } = await api.get('/auth/me')
+      const normalized = normalizeUserSummary(data)
+      setAuthenticatedUser(normalized)
+      return normalized
+    } catch {
+      localStorage.removeItem('certichain_access_token')
+      setAuthenticatedUser(null)
+      return null
+    } finally {
+      setAuthLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshSession()
+    const handleUnauthorized = () => {
+      setAuthenticatedUser(null)
+      setAuthLoading(false)
+    }
+    window.addEventListener('certichain:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('certichain:unauthorized', handleUnauthorized)
+  }, [refreshSession])
+
+  const login = useCallback(async (email, password) => {
+    abortAndResetSessionRequests()
+    const { data } = await api.post('/auth/login', { email, password })
+    localStorage.setItem('certichain_access_token', data.access_token)
+    const normalized = normalizeUserSummary(data.user)
+    setAuthenticatedUser(normalized)
+    return normalized
+  }, [])
+
+  const registerInstitution = useCallback(async (payload) => {
+    const { data } = await api.post('/auth/register-institution', payload)
+    if (data.access_token) {
+      localStorage.setItem('certichain_access_token', data.access_token)
+    }
+    const normalized = normalizeUserSummary(data.user)
+    setAuthenticatedUser(normalized)
+    return { user: normalized, raw: data }
+  }, [])
+
+  const acceptRepresentativeInvite = useCallback(async (token, password) => {
+    const { data } = await api.post('/auth/accept-representative-invite', { token, password })
+    if (data.access_token) {
+      localStorage.setItem('certichain_access_token', data.access_token)
+    }
+    const normalized = normalizeUserSummary(data.user)
+    setAuthenticatedUser(normalized)
+    return normalized
+  }, [])
+
+  const logout = useCallback(async () => {
+    const existingToken = localStorage.getItem('certichain_access_token')
+    // Clear client session and cancel in-flight authenticated requests synchronously first
+    localStorage.removeItem('certichain_access_token')
+    setAuthenticatedUser(null)
+    setPreviewRole('STUDENT')
+    setAuthLoading(false)
+    abortAndResetSessionRequests()
+    try {
+      if (existingToken) {
+        await api.post(
+          '/auth/logout',
+          {},
+          {
+            _skipSessionAbort: true,
+            headers: { Authorization: `Bearer ${existingToken}` },
+          },
+        )
+      }
+    } catch {
+      // Server revocation best-effort; local session is already cleared
+    }
+  }, [])
+
+  const value = useMemo(() => {
+    const activePreviewUser =
+      previewRole === 'INSTITUTION'
+        ? { ...PREVIEW_USERS.INSTITUTION, institutionStatus: previewInstitutionStatus }
+        : PREVIEW_USERS[previewRole]
+
+    return {
+      isAuthenticated: Boolean(authenticatedUser),
+      authLoading,
+      isPreviewMode: IS_PHASE2_UI_PREVIEW && !authenticatedUser,
+      user: authenticatedUser || activePreviewUser,
+      authenticatedUser,
+      previewRole,
+      setPreviewRole,
+      previewInstitutionStatus,
+      setPreviewInstitutionStatus,
+      login,
+      registerInstitution,
+      acceptRepresentativeInvite,
+      refreshSession,
+      logout,
+      clearAuth: logout,
+    }
+  }, [
+    authenticatedUser,
+    authLoading,
+    previewRole,
+    previewInstitutionStatus,
+    login,
+    registerInstitution,
+    acceptRepresentativeInvite,
+    refreshSession,
+    logout,
+  ])
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext)
+  if (!ctx) {
+    throw new Error('useAuth must be used inside AuthProvider')
+  }
+  return ctx
+}

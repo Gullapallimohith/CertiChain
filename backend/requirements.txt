@@ -1,0 +1,17 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic[email]>=2.9.0
+pydantic-settings>=2.6.0
+sqlalchemy>=2.0.36,<2.1
+alembic>=1.14.0
+psycopg[binary]>=3.2.3
+pyjwt>=2.9.0
+bcrypt>=4.2.0
+python-multipart>=0.0.17
+slowapi>=0.1.9
+reportlab>=4.2.5
+qrcode[pil]>=8.0
+openpyxl>=3.1.5
+web3>=7.6.0
+pytest>=8.3.0
+httpx>=0.28.0

@@ -1,0 +1,63 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import ProtectedRoute from './components/common/ProtectedRoute'
+import PublicLayout from './layouts/PublicLayout'
+import LandingPage from './pages/LandingPage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import InstitutionRegisterPage from './pages/InstitutionRegisterPage'
+import AcceptInvitePage from './pages/AcceptInvitePage'
+import PublicVerifyPage from './pages/PublicVerifyPage'
+import SuperAdminDashboard from './dashboards/admin/SuperAdminDashboard'
+import InstitutionDashboard from './dashboards/institution/InstitutionDashboard'
+import StudentDashboard from './dashboards/student/StudentDashboard'
+import EmployerDashboard from './dashboards/employer/EmployerDashboard'
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/register-institution" element={<InstitutionRegisterPage />} />
+            <Route path="/accept-invite" element={<AcceptInvitePage />} />
+            <Route path="/verify" element={<PublicVerifyPage />} />
+            <Route path="/verify/:certificateCode" element={<PublicVerifyPage />} />
+          </Route>
+
+          <Route
+            path="/dashboard/admin"
+            element={
+              <ProtectedRoute allowedRoles={['SUPER_ADMIN']}>
+                <SuperAdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/institution"
+            element={
+              <ProtectedRoute allowedRoles={['INSTITUTION']}>
+                <InstitutionDashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/dashboard/student"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/dashboard/employer" element={<EmployerDashboard />} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  )
+}

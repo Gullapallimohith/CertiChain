@@ -1,0 +1,30 @@
+{
+  "name": "certichain-blockchain",
+  "version": "1.0.0",
+  "description": "CertiChain Ethereum-compatible smart contracts, Hardhat environment, and deployment tooling",
+  "private": true,
+  "scripts": {
+    "node": "hardhat node --hostname 0.0.0.0 --port 8545",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:gas": "REPORT_GAS=true hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:docker": "hardhat run scripts/deploy.js --network docker",
+    "deploy:sepolia": "hardhat run scripts/deploy.js --network sepolia",
+    "demo:local": "hardhat run scripts/interact_demo.js --network localhost",
+    "demo:docker": "hardhat run scripts/interact_demo.js --network docker",
+    "lint:sol": "solhint \"contracts/**/*.sol\""
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.1.0",
+    "dotenv": "16.4.7"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "5.0.0",
+    "hardhat": "2.28.6",
+    "solhint": "5.0.3"
+  },
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  }
+}

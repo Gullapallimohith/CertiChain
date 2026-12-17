@@ -1,0 +1,77 @@
+import axios from 'axios'
+
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
+export const IS_PHASE2_UI_PREVIEW = import.meta.env.VITE_PREVIEW_MODE !== 'false'
+
+let sessionAbortController = new AbortController()
+
+/**
+ * Aborts all in-flight authenticated requests when logging out or switching sessions
+ * so revoked JWTs never produce spurious 401 console errors.
+ */
+export function abortAndResetSessionRequests() {
+  sessionAbortController.abort()
+  sessionAbortController = new AbortController()
+}
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 20000,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
+
+api.interceptors.request.use((config) => {
+  if (config._skipSessionAbort) {
+    return config
+  }
+  const token = localStorage.getItem('certichain_access_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+    if (!config.signal) {
+      config.signal = sessionAbortController.signal
+    }
+  }
+  return config
+})
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      return Promise.reject({
+        status: 0,
+        canceled: true,
+        message: 'Request canceled due to session change.',
+        isNetworkError: false,
+      })
+    }
+
+    const status = error.response?.status || 0
+    if (status === 401 && localStorage.getItem('certichain_access_token')) {
+      localStorage.removeItem('certichain_access_token')
+      abortAndResetSessionRequests()
+      window.dispatchEvent(new Event('certichain:unauthorized'))
+    }
+
+    const detail = error.response?.data?.detail
+    const message = Array.isArray(detail)
+      ? detail.map((item) => item.msg || JSON.stringify(item)).join('; ')
+      : detail || error.message || 'Backend API request failed.'
+
+    return Promise.reject({
+      status,
+      canceled: false,
+      message,
+      isNetworkError: !error.response,
+    })
+  },
+)
+
+export async function fetchProtectedBlobUrl(path) {
+  const response = await api.get(path, { responseType: 'blob' })
+  return URL.createObjectURL(response.data)
+}
+
+export default api

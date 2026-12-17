@@ -1,0 +1,13 @@
+{
+  "networkName": "localhost",
+  "chainId": 31337,
+  "contractName": "CertificateRegistry",
+  "contractAddress": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+  "deploymentTxHash": "0xc4162a8597dbdc1bdd1a0766da99ce7ab10fda88ae8c7c4e9ae1f7162153dff4",
+  "deploymentBlockNumber": 7,
+  "gasUsed": "2040155",
+  "deployerAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "adminTransferDelaySeconds": 3600,
+  "abiReference": "deployments/localhost-CertificateRegistry.abi.json",
+  "deployedAt": "2026-12-17T05:20:51.670Z"
+}

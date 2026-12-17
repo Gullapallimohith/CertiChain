@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: certichain-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-certichain}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-certichain_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - certichain_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-certichain} -d ${POSTGRES_DB:-certichain_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    container_name: certichain-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-certichain}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-certichain_db}
+      STORAGE_BASE_DIR: /app/storage
+      WEB3_PROVIDER_URI: http://blockchain:8545
+      CHAIN_ID: ${CHAIN_ID:-31337}
+      BLOCKCHAIN_DEPLOYMENT_FILE: /app/blockchain-meta/latest.json
+      BLOCKCHAIN_ABI_FILE: /app/blockchain-meta/CertificateRegistry.abi.json
+      ADMIN_SIGNER_PRIVATE_KEY: ${ADMIN_SIGNER_PRIVATE_KEY:-}
+      REQUIRED_CONFIRMATIONS: ${REQUIRED_CONFIRMATIONS:-1}
+      BLOCK_EXPLORER_BASE_URL: ${BLOCK_EXPLORER_BASE_URL:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - certichain_storage:/app/storage
+      - ./blockchain/deployments:/app/blockchain-meta:ro
+
+  frontend:
+    image: node:22-bookworm-slim
+    container_name: certichain-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - certichain_frontend_nm:/app/node_modules
+    depends_on:
+      - backend
+
+  blockchain:
+    image: ghcr.io/foundry-rs/foundry:latest
+    container_name: certichain-blockchain
+    user: "0:0"
+    restart: unless-stopped
+    entrypoint: ["anvil"]
+    command:
+      - "--host"
+      - "0.0.0.0"
+      - "--port"
+      - "8545"
+      - "--chain-id"
+      - "${CHAIN_ID:-31337}"
+      - "--state"
+      - "/data/anvil-state.json"
+      - "--state-interval"
+      - "2"
+    ports:
+      - "127.0.0.1:8545:8545"
+    volumes:
+      - certichain_chaindata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "cast chain-id --rpc-url http://127.0.0.1:8545 || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+volumes:
+  certichain_pgdata:
+    name: certichain_pgdata
+  certichain_storage:
+    name: certichain_storage
+  certichain_frontend_nm:
+    name: certichain_frontend_nm
+  certichain_blockchain_nm:
+    name: certichain_blockchain_nm
+  certichain_chaindata:
+    name: certichain_chaindata
