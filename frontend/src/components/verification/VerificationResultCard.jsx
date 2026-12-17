@@ -65,6 +65,21 @@ const STATUS_META = {
     tone: 'amber',
     icon: AlertTriangle,
   },
+  INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN: {
+    title: 'Institution-Verified Legacy (Blockchain Pending)',
+    tone: 'amber',
+    icon: Clock,
+  },
+  LEGACY_VERIFICATION_PENDING: {
+    title: 'Legacy Certificate — Institutional Review Pending',
+    tone: 'amber',
+    icon: Clock,
+  },
+  LEGACY_VERIFICATION_REJECTED: {
+    title: 'Legacy Verification Rejected',
+    tone: 'rose',
+    icon: XCircle,
+  },
   BLOCKCHAIN_TEMPORARILY_UNAVAILABLE: {
     title: 'Blockchain Temporarily Unavailable',
     tone: 'slate',
@@ -119,13 +134,38 @@ export default function VerificationResultCard({ result, onRequestConsent, onSwi
             <p className="mt-1 text-sm opacity-90">{result.message}</p>
           </div>
         </div>
-        {result.credentialOrigin && <StatusBadge status={result.credentialOrigin} />}
+        {(result.originLabel || result.credentialOrigin) && (
+          <StatusBadge status={result.credentialOrigin || 'LEGACY_INSTITUTION_VERIFIED'} />
+        )}
       </div>
 
       <div className="p-6 space-y-5">
+        {(result.originLabel === 'Legacy Certificate' ||
+          result.credentialOrigin === 'LEGACY_INSTITUTION_VERIFIED') && (
+          <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-xs text-sky-950 space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold">
+                Certificate Origin: {result.originLabel || 'Legacy Certificate'} (Pre-CertiChain Credential)
+              </span>
+              {result.originalCertificateNumber && (
+                <span className="font-mono text-[11px] font-semibold">
+                  Original No: {result.originalCertificateNumber}
+                </span>
+              )}
+            </div>
+            <p className="opacity-90">
+              Institutional Validation:{' '}
+              <strong>{result.institutionVerified ? 'Verified by Issuing Institution' : 'Pending Institutional Review'}</strong>
+              {' \u2022 '}Blockchain Registration:{' '}
+              <strong>{result.onChainAnchored ? 'Confirmed On-Chain' : 'Pending Blockchain Anchoring'}</strong>
+            </p>
+          </div>
+        )}
+
         {result.institutionStatus === 'SUSPENDED' &&
           (statusKey === 'BLOCKCHAIN_REGISTRATION_CONFIRMED' ||
             statusKey === 'DOCUMENT_INTEGRITY_VERIFIED' ||
+            statusKey === 'INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN' ||
             statusKey === 'BLOCKCHAIN_REGISTRATION_PENDING') && (
             <div className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-xs text-orange-900">
               <strong>Issuer Status Notice:</strong> The issuing institution is currently <strong>Suspended</strong> from

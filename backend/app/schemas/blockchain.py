@@ -161,6 +161,10 @@ class PublicBlockchainVerificationResponse(BaseModel):
     institution_status: str | None = None
     issue_date: date | None = None
     credential_origin: str | None = None
+    origin_label: str | None = None
+    legacy_status: str | None = None
+    institution_verified: bool = False
+    original_certificate_number: str | None = None
     on_chain_anchored: bool = False
     blockchain_registered_at: datetime | None = None
     tx_hash: str | None = None

@@ -20,6 +20,7 @@ import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
 import EmptyState from '../../components/common/EmptyState'
 import TransactionDetailsModal from '../../components/blockchain/TransactionDetailsModal'
+import StudentLegacyPanel from '../../components/student/StudentLegacyPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 
@@ -56,6 +57,7 @@ export default function StudentDashboard() {
       setTransactions(txRes.data || [])
       setNotifications(notifRes.data || [])
     } catch (err) {
+      if (err?.canceled) return
       setError(err.message || 'Failed to load student credentials.')
     } finally {
       setLoading(false)
@@ -128,8 +130,8 @@ export default function StudentDashboard() {
   const navItems = [
     { id: 'overview', label: 'Personal Dashboard', icon: LayoutDashboard },
     { id: 'certificates', label: 'My Certificates', icon: Award, badge: certificates.length },
+    { id: 'legacy', label: 'Legacy Certificates', icon: FileUp },
     { id: 'link', label: 'Link Academic Record', icon: Link2 },
-    { id: 'legacy', label: 'Legacy Certs (Phase 8)', icon: FileUp },
   ]
 
   return (
@@ -364,18 +366,7 @@ export default function StudentDashboard() {
         </form>
       )}
 
-      {activeTab === 'legacy' && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 space-y-2">
-          <div className="flex items-center gap-2 font-bold text-sm text-amber-950">
-            <Clock className="h-4 w-4" />
-            Legacy Certificate Verification Requests (Phase 8 Feature)
-          </div>
-          <p className="text-xs text-amber-900">
-            Uploading pre-CertiChain certificates for manual institutional review arrives in Phase 8. Legacy
-            certificates are never auto-authenticated by OCR alone.
-          </p>
-        </div>
-      )}
+      {activeTab === 'legacy' && <StudentLegacyPanel onDataChanged={loadStudentData} />}
 
       {previewPdf && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">

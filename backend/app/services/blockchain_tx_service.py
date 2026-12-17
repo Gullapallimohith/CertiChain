@@ -22,13 +22,19 @@ from app.models.enums import (
     BlockchainTransactionStatus,
     BlockchainTransactionType,
     CertificateStatus,
+    CredentialOrigin,
     InstitutionBlockchainAuthStatus,
     InstitutionStatus,
     NotificationType,
+    VerificationRequestStatus,
 )
 from app.models.institution import Institution, InstitutionRepresentative
 from app.models.student import Student
 from app.models.user import User
+from app.models.verification_request import (
+    CertificateVerificationRequest,
+    LegacyVerificationAuditLog,
+)
 from app.services.audit_service import record_audit_log
 from app.services.blockchain_client import (
     _normalize_hex32,
@@ -646,6 +652,28 @@ def submit_certificate_tx(
             detail="A blockchain registration transaction is already active or confirmed for this certificate.",
         )
 
+    if cert.credential_origin == CredentialOrigin.LEGACY_INSTITUTION_VERIFIED:
+        legacy_req = db.scalar(
+            select(CertificateVerificationRequest).where(
+                CertificateVerificationRequest.resulting_certificate_id == cert.id
+            )
+        )
+        if legacy_req and legacy_req.status == VerificationRequestStatus.INSTITUTION_VERIFIED:
+            prev_status = legacy_req.status.value
+            legacy_req.status = VerificationRequestStatus.BLOCKCHAIN_PENDING
+            legacy_req.blockchain_tx_hash = norm_tx
+            db.add(
+                LegacyVerificationAuditLog(
+                    verification_request_id=legacy_req.id,
+                    actor_user_id=actor_user.id,
+                    actor_role=actor_user.role.value,
+                    action="LEGACY_BLOCKCHAIN_TX_SUBMITTED",
+                    previous_status=prev_status,
+                    new_status=VerificationRequestStatus.BLOCKCHAIN_PENDING.value,
+                    remarks=f"Blockchain registration transaction submitted: {norm_tx}",
+                )
+            )
+
     create_notification(
         db,
         user_id=institution.owner_user_id,
@@ -859,16 +887,51 @@ def poll_and_confirm_transaction(
             actor_user_id=tx_row.initiated_by_user_id,
             metadata={"certificate_code": cert.certificate_code, "tx_hash": tx_row.tx_hash, "block_number": blk_num},
         )
-        stu = db.get(Student, cert.student_id)
-        if stu and stu.user_id:
-            create_notification(
-                db,
-                user_id=stu.user_id,
-                institution_id=cert.institution_id,
-                notification_type=NotificationType.CERTIFICATE_BLOCKCHAIN_REGISTERED,
-                title="Certificate Registered on Blockchain",
-                message=f"Certificate {cert.certificate_code} is now permanently verifiable on-chain.",
+        if cert.credential_origin == CredentialOrigin.LEGACY_INSTITUTION_VERIFIED:
+            legacy_req = db.scalar(
+                select(CertificateVerificationRequest).where(
+                    CertificateVerificationRequest.resulting_certificate_id == cert.id
+                )
             )
+            if legacy_req:
+                prev_status = legacy_req.status.value
+                legacy_req.status = VerificationRequestStatus.BLOCKCHAIN_REGISTERED
+                legacy_req.blockchain_tx_hash = tx_row.tx_hash
+                legacy_req.blockchain_block_number = blk_num
+                legacy_req.blockchain_registered_at = now
+                db.add(
+                    LegacyVerificationAuditLog(
+                        verification_request_id=legacy_req.id,
+                        actor_user_id=tx_row.initiated_by_user_id,
+                        actor_role="INSTITUTION",
+                        action="LEGACY_BLOCKCHAIN_REGISTERED",
+                        previous_status=prev_status,
+                        new_status=VerificationRequestStatus.BLOCKCHAIN_REGISTERED.value,
+                        remarks=f"Confirmed on-chain at block {blk_num} (tx: {tx_row.tx_hash}).",
+                    )
+                )
+                from app.services.legacy_service import regenerate_legacy_verification_report
+
+                regenerate_legacy_verification_report(db, req=legacy_req, cert=cert)
+                create_notification(
+                    db,
+                    user_id=legacy_req.student_user_id,
+                    institution_id=cert.institution_id,
+                    notification_type=NotificationType.LEGACY_BLOCKCHAIN_REGISTERED,
+                    title="Legacy Certificate Registered on Blockchain",
+                    message=f"Legacy credential {legacy_req.request_code} is now permanently anchored on-chain.",
+                )
+        else:
+            stu = db.get(Student, cert.student_id)
+            if stu and stu.user_id:
+                create_notification(
+                    db,
+                    user_id=stu.user_id,
+                    institution_id=cert.institution_id,
+                    notification_type=NotificationType.CERTIFICATE_BLOCKCHAIN_REGISTERED,
+                    title="Certificate Registered on Blockchain",
+                    message=f"Certificate {cert.certificate_code} is now permanently verifiable on-chain.",
+                )
     return tx_row
 
 
@@ -877,6 +940,25 @@ def _handle_tx_failure_notifications(db: Session, tx_row: BlockchainTransaction)
     if not inst:
         return
     if tx_row.transaction_type == BlockchainTransactionType.REGISTER_CERTIFICATE:
+        if tx_row.certificate_id:
+            legacy_req = db.scalar(
+                select(CertificateVerificationRequest).where(
+                    CertificateVerificationRequest.resulting_certificate_id == tx_row.certificate_id
+                )
+            )
+            if legacy_req and legacy_req.status == VerificationRequestStatus.BLOCKCHAIN_PENDING:
+                legacy_req.status = VerificationRequestStatus.INSTITUTION_VERIFIED
+                db.add(
+                    LegacyVerificationAuditLog(
+                        verification_request_id=legacy_req.id,
+                        actor_user_id=tx_row.initiated_by_user_id,
+                        actor_role="SYSTEM",
+                        action="LEGACY_BLOCKCHAIN_TX_FAILED",
+                        previous_status=VerificationRequestStatus.BLOCKCHAIN_PENDING.value,
+                        new_status=VerificationRequestStatus.INSTITUTION_VERIFIED.value,
+                        remarks=f"Transaction {tx_row.tx_hash} failed; status restored for safe retry.",
+                    )
+                )
         create_notification(
             db,
             user_id=inst.owner_user_id,

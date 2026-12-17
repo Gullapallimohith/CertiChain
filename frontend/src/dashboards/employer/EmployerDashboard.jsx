@@ -24,6 +24,10 @@ function mapResult(data) {
     institutionStatus: data.institution_status,
     issueDate: data.issue_date,
     credentialOrigin: data.credential_origin,
+    originLabel: data.origin_label,
+    legacyStatus: data.legacy_status,
+    institutionVerified: Boolean(data.institution_verified),
+    originalCertificateNumber: data.original_certificate_number,
     onChainAnchored: Boolean(data.on_chain_anchored),
     blockchainRegisteredAt: data.blockchain_registered_at,
     txHash: data.tx_hash,
@@ -62,7 +66,7 @@ export default function EmployerDashboard() {
     { id: 'verify', label: 'Verify Certificate', icon: Search },
     { id: 'pdf', label: 'PDF Integrity Check', icon: Upload },
     { id: 'history', label: 'Verification History', icon: History, badge: historyRows.length },
-    { id: 'legacy', label: 'Legacy Certs (Phase 8)', icon: Lock },
+    { id: 'legacy', label: 'Legacy Guide', icon: Lock },
   ]
 
   const handleLookup = async (e) => {
@@ -234,12 +238,27 @@ export default function EmployerDashboard() {
       )}
 
       {activeTab === 'legacy' && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-6 space-y-2 text-xs text-amber-950">
-          <h2 className="text-sm font-bold">Legacy Certificate Verification Workflows (Phase 8 Feature)</h2>
+        <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-6 space-y-3 text-xs text-sky-950">
+          <h2 className="text-sm font-bold">How Legacy Pre-CertiChain Verification Works</h2>
           <p>
-            Institution-validated verification for credentials issued prior to joining CertiChain arrives in Phase 8.
-            OCR alone never auto-authenticates legacy PDFs.
+            Employers can verify legacy certificates directly in the <strong>Verify Certificate</strong> tab (using a{' '}
+            <code className="rounded bg-white px-1.5 py-0.5 font-mono">LEG-...</code> verification ID or QR link) or upload
+            the original unmodified PDF under <strong>PDF Integrity Check</strong>.
           </p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>
+              <strong>Pending / Rejected Requests:</strong> Clearly labeled as unverified — never presented as blockchain
+              verified.
+            </li>
+            <li>
+              <strong>Institution-Verified (Chain Pending):</strong> Validated by the issuing institution against historical
+              student records, awaiting on-chain anchoring.
+            </li>
+            <li>
+              <strong>Blockchain Registration Confirmed:</strong> Original unmodified PDF SHA-256 hash anchored on{' '}
+              <code className="font-mono">CertificateRegistry</code> without altering the student&apos;s document.
+            </li>
+          </ul>
         </div>
       )}
     </DashboardLayout>

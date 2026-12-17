@@ -22,11 +22,33 @@ const api = axios.create({
   },
 })
 
+const PUBLIC_ROUTE_PREFIXES = [
+  '/auth/login',
+  '/auth/register',
+  '/auth/register-institution',
+  '/auth/logout',
+  '/auth/accept-invite',
+  '/verifications/public',
+  '/blockchain/health',
+  '/blockchain/config',
+  '/institutions/approved/public',
+  '/health',
+]
+
 api.interceptors.request.use((config) => {
   if (config._skipSessionAbort) {
     return config
   }
   const token = localStorage.getItem('certichain_access_token')
+  const url = String(config.url || '')
+  const isPublic = PUBLIC_ROUTE_PREFIXES.some((prefix) => url.startsWith(prefix))
+  if (!token && !isPublic) {
+    return Promise.reject({
+      status: 0,
+      canceled: true,
+      message: 'Session cleared before request dispatch.',
+    })
+  }
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
     if (!config.signal) {

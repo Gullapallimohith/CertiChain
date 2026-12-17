@@ -6,6 +6,7 @@ import {
   History,
   ScrollText,
   Award,
+  FileCheck2,
   FileSpreadsheet,
   Upload,
   Eye,
@@ -28,6 +29,7 @@ import { useAuth } from '../../context/AuthContext'
 import StudentManagementPanel from '../../components/institution/StudentManagementPanel'
 import CertificateManagementPanel from '../../components/institution/CertificateManagementPanel'
 import InstitutionBlockchainPanel from '../../components/institution/InstitutionBlockchainPanel'
+import InstitutionLegacyPanel from '../../components/institution/InstitutionLegacyPanel'
 
 const DOC_TYPES = [
   { value: 'REGISTRATION_CERTIFICATE', label: 'Registration Certificate' },
@@ -79,6 +81,7 @@ export default function InstitutionDashboard() {
       setHistory(histRes.data)
       setAuditLogs(auditRes.data)
     } catch (err) {
+      if (err?.canceled) return
       setError(err.message || 'Failed to load institution workspace.')
     } finally {
       setLoading(false)
@@ -190,11 +193,12 @@ export default function InstitutionDashboard() {
     { id: 'blockchain', label: 'Blockchain & Wallet', icon: Wallet },
     { id: 'students', label: 'Student Management', icon: Users },
     { id: 'certificates', label: 'Certificate Studio', icon: Award },
+    { id: 'legacy', label: 'Legacy Reviews', icon: FileCheck2 },
     { id: 'documents', label: 'Supporting Documents', icon: FileText, badge: documents.length },
     { id: 'representatives', label: 'Representatives', icon: Users, badge: representatives.length },
     { id: 'history', label: 'Verification Timeline', icon: History },
     { id: 'audit', label: 'Activity Logs', icon: ScrollText },
-    { id: 'future', label: 'Bulk & Legacy (Phase 8+)', icon: FileSpreadsheet },
+    { id: 'future', label: 'Bulk Issuance (Phase 9)', icon: FileSpreadsheet },
   ]
 
   const status = institution?.status || user.institutionStatus || 'PENDING'
@@ -681,28 +685,19 @@ export default function InstitutionDashboard() {
         </div>
       )}
 
+      {activeTab === 'legacy' && <InstitutionLegacyPanel institution={institution} onUpdated={loadAll} />}
+
       {activeTab === 'future' && (
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 space-y-2">
-            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-              <Award className="h-4 w-4" />
-              On-Chain Certificate Anchoring (Phase 6 &amp; 7)
-            </div>
-            <p className="text-xs text-amber-900">
-              Your generated PDFs and SHA-256 hashes are ready in Certificate Studio. Solidity smart contract
-              registration via MetaMask activates in Phases 6–7.
-            </p>
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 space-y-2">
+          <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+            <FileSpreadsheet className="h-4 w-4" />
+            Bulk Certificate Issuance (Phase 9 Roadmap)
           </div>
-          <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 space-y-2">
-            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-              <FileSpreadsheet className="h-4 w-4" />
-              Legacy Reviews &amp; Bulk Certificate Issuance (Phase 8 &amp; 9)
-            </div>
-            <p className="text-xs text-amber-900">
-              Manual review of pre-CertiChain legacy certificates and bulk Excel certificate issuance arrive in Phases
-              8–9.
-            </p>
-          </div>
+          <p className="text-xs text-amber-900">
+            Excel-based bulk certificate generation and batch blockchain registration arrive in Phase 9. Single
+            digital certificate issuance (Certificate Studio) and legacy credential validation (Legacy Reviews) are
+            already live.
+          </p>
         </div>
       )}
 

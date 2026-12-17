@@ -19,7 +19,11 @@ from app.models.notification import Notification
 from app.models.revocation import CertificateRevocation
 from app.models.student import Student, StudentImportBatch
 from app.models.user import RevokedToken, User
-from app.models.verification_request import CertificateVerificationRequest
+from app.models.verification_request import (
+    CertificateVerificationRequest,
+    LegacyVerificationAuditLog,
+    LegacyVerificationDocument,
+)
 
 __all__ = [
     "Base",
@@ -34,6 +38,8 @@ __all__ = [
     "StudentImportBatch",
     "Certificate",
     "CertificateVerificationRequest",
+    "LegacyVerificationDocument",
+    "LegacyVerificationAuditLog",
     "CertificateRevocation",
     "AuditLog",
     "BlockchainDeployment",

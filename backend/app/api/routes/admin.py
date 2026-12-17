@@ -10,9 +10,11 @@ from app.database.session import get_db
 from app.models.certificate import Certificate
 from app.models.enums import (
     CertificateStatus,
+    CredentialOrigin,
     InstitutionStatus,
     RevocationRequestStatus,
     UserRole,
+    VerificationRequestStatus,
 )
 from app.models.institution import (
     Institution,
@@ -23,7 +25,7 @@ from app.models.institution import (
 from app.models.revocation import CertificateRevocation
 from app.models.student import Student
 from app.models.user import User
-from app.models.verification_request import CertificateVerificationRequest
+from app.models.verification_request import CertificateVerificationRequest, LegacyVerificationAuditLog
 from app.schemas.domain import PlatformAnalyticsRead, RevocationRequestRead
 from app.schemas.institution import (
     AdminInstitutionDossierRead,
@@ -431,6 +433,26 @@ def approve_revocation_request(
     cert = db.get(Certificate, rev.certificate_id)
     if cert:
         cert.status = CertificateStatus.REVOKED
+        if cert.credential_origin == CredentialOrigin.LEGACY_INSTITUTION_VERIFIED:
+            legacy_req = db.scalar(
+                select(CertificateVerificationRequest).where(
+                    CertificateVerificationRequest.resulting_certificate_id == cert.id
+                )
+            )
+            if legacy_req and legacy_req.status != VerificationRequestStatus.REVOKED:
+                prev_st = legacy_req.status.value
+                legacy_req.status = VerificationRequestStatus.REVOKED
+                db.add(
+                    LegacyVerificationAuditLog(
+                        verification_request_id=legacy_req.id,
+                        actor_user_id=admin_user.id,
+                        actor_role=admin_user.role.value,
+                        action="LEGACY_CERTIFICATE_REVOKED",
+                        previous_status=prev_st,
+                        new_status=VerificationRequestStatus.REVOKED.value,
+                        remarks=payload.reason,
+                    )
+                )
 
     now = datetime.now(timezone.utc)
     rev.request_status = RevocationRequestStatus.APPROVED
@@ -506,6 +528,26 @@ def emergency_revoke_certificate(
 
     now = datetime.now(timezone.utc)
     cert.status = CertificateStatus.REVOKED
+    if cert.credential_origin == CredentialOrigin.LEGACY_INSTITUTION_VERIFIED:
+        legacy_req = db.scalar(
+            select(CertificateVerificationRequest).where(
+                CertificateVerificationRequest.resulting_certificate_id == cert.id
+            )
+        )
+        if legacy_req and legacy_req.status != VerificationRequestStatus.REVOKED:
+            prev_st = legacy_req.status.value
+            legacy_req.status = VerificationRequestStatus.REVOKED
+            db.add(
+                LegacyVerificationAuditLog(
+                    verification_request_id=legacy_req.id,
+                    actor_user_id=admin_user.id,
+                    actor_role=admin_user.role.value,
+                    action="LEGACY_CERTIFICATE_EMERGENCY_REVOKED",
+                    previous_status=prev_st,
+                    new_status=VerificationRequestStatus.REVOKED.value,
+                    remarks=payload.reason,
+                )
+            )
     rev = CertificateRevocation(
         certificate_id=cert.id,
         requested_by_user_id=admin_user.id,

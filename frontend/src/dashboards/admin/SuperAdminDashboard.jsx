@@ -24,6 +24,7 @@ import StatusBadge from '../../components/common/StatusBadge'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import EmptyState from '../../components/common/EmptyState'
 import AdminBlockchainPanel from '../../components/admin/AdminBlockchainPanel'
+import AdminLegacyMonitorPanel from '../../components/admin/AdminLegacyMonitorPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 
 export default function SuperAdminDashboard() {
@@ -67,6 +68,7 @@ export default function SuperAdminDashboard() {
       setAuditLogs(auditRes.data)
       setRevRequests(revRes.data)
     } catch (err) {
+      if (err?.canceled) return
       setErrorBanner(err.message || 'Failed to load Super Admin data from backend.')
     } finally {
       setLoading(false)
@@ -127,14 +129,15 @@ export default function SuperAdminDashboard() {
       } else {
         await api.post(endpoint, payload)
       }
-      setToastBanner(`Action completed: ${modalAction.title}`)
       setModalAction(null)
       setActionReason('')
       await loadDashboardData()
       if (selectedDossier && selectedDossier.institution.id === targetId) {
         await openDossier(targetId)
       }
+      setToastBanner(`Action completed: ${modalAction.title}`)
     } catch (err) {
+      if (err?.canceled) return
       setErrorBanner(err.message || 'Administrative action failed.')
     } finally {
       setSubmittingAction(false)
@@ -149,6 +152,7 @@ export default function SuperAdminDashboard() {
     { id: 'trust', label: 'Institutional Trust', icon: Building2, badge: pendingOrReviewCount },
     { id: 'revocations', label: 'Revocation Governance', icon: ShieldAlert, badge: revRequests.length },
     { id: 'blockchain', label: 'Blockchain Monitor', icon: Blocks },
+    { id: 'legacy', label: 'Legacy Monitor', icon: FileText },
     { id: 'audit', label: 'Audit Logs', icon: ScrollText },
   ]
 
@@ -843,6 +847,8 @@ export default function SuperAdminDashboard() {
           onToast={setToastBanner}
         />
       )}
+
+      {activeTab === 'legacy' && <AdminLegacyMonitorPanel />}
 
       {activeTab === 'audit' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
