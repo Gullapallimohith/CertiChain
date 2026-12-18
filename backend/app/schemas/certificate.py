@@ -92,6 +92,8 @@ class CertificateDetailRead(BaseModel):
     version: int
     is_superseded: bool
     replaced_certificate_id: uuid.UUID | None = None
+    replacement_status: str | None = None
+    batch_id: uuid.UUID | None = None
     status: CertificateStatus
     on_chain_anchored: bool
     on_chain_certificate_id: str | None = None
@@ -102,6 +104,9 @@ class CertificateDetailRead(BaseModel):
     blockchain_network: str | None = None
     blockchain_chain_id: int | None = None
     blockchain_contract_address: str | None = None
+    revoked_at: datetime | None = None
+    revocation_reason_code: str | None = None
+    revocation_tx_hash: str | None = None
     reconciliation_required: bool = False
     download_count: int
     created_at: datetime

@@ -28,6 +28,7 @@ STATUS_LABELS = {
     "DOCUMENT_INTEGRITY_VERIFIED": "Document Integrity Verified",
     "DOCUMENT_HASH_MISMATCH": "Document Hash Mismatch",
     "CERTIFICATE_REVOKED": "Certificate Revoked",
+    "CERTIFICATE_SUPERSEDED": "Certificate Superseded",
     "BLOCKCHAIN_REGISTRATION_PENDING": "Blockchain Registration Pending",
     "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "Institution-Verified Legacy (Blockchain Pending)",
     "LEGACY_VERIFICATION_PENDING": "Legacy Certificate — Institutional Review Pending",
@@ -198,6 +199,12 @@ def verify_certificate_against_blockchain(
         else None
     )
 
+    repl_cert = db.scalar(
+        select(Certificate).where(
+            Certificate.replaced_certificate_id == cert.id,
+            Certificate.status == CertificateStatus.BLOCKCHAIN_REGISTERED,
+        )
+    )
     base_payload = {
         "certificate_code": cert.certificate_code,
         "verification_method": method,
@@ -223,6 +230,11 @@ def verify_certificate_against_blockchain(
         "chain_id": cert.blockchain_chain_id,
         "contract_address": cert.blockchain_contract_address,
         "is_revoked": cert.status == CertificateStatus.REVOKED,
+        "revoked_at": cert.revoked_at,
+        "revocation_reason_category": None,
+        "revocation_tx_hash": cert.revocation_tx_hash,
+        "is_superseded": bool(cert.is_superseded),
+        "superseded_by_code": repl_cert.certificate_code if repl_cert else None,
         "verified_at": now,
     }
 
@@ -280,7 +292,24 @@ def verify_certificate_against_blockchain(
     if cert.status == CertificateStatus.REVOKED or on_chain["is_revoked"]:
         res_code = "CERTIFICATE_REVOKED"
         base_payload["is_revoked"] = True
-        msg = "This certificate has been revoked according to confirmed CertiChain records."
+        from app.services.revocation_service import REASON_CODE_LABELS, UINT8_TO_REASON_LABEL
+
+        if cert.revoked_at is None and on_chain.get("revoked_at"):
+            base_payload["revoked_at"] = datetime.fromtimestamp(int(on_chain["revoked_at"]), tz=timezone.utc)
+        if cert.revocation_reason_code:
+            base_payload["revocation_reason_category"] = REASON_CODE_LABELS.get(
+                cert.revocation_reason_code, cert.revocation_reason_code
+            )
+        elif on_chain.get("revocation_reason_code"):
+            base_payload["revocation_reason_category"] = UINT8_TO_REASON_LABEL.get(
+                int(on_chain["revocation_reason_code"]), "Authorized Governance Revocation"
+            )
+        msg = "This certificate has been officially revoked according to confirmed CertiChain records and is no longer valid."
+    elif cert.is_superseded and repl_cert is not None:
+        res_code = "CERTIFICATE_SUPERSEDED"
+        msg = (
+            f"This certificate version has been superseded by an updated verified credential ({repl_cert.certificate_code})."
+        )
     elif not on_chain["exists"]:
         if db_thinks_registered:
             res_code = "VERIFICATION_REQUIRES_RECONCILIATION"

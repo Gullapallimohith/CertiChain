@@ -39,6 +39,7 @@ from app.services.audit_service import record_audit_log
 from app.services.certificate_service import (
     create_certificate_record,
     generate_final_certificate,
+    get_certificate_version_chain,
     render_draft_preview_pdf_bytes,
     replace_finalized_certificate,
     to_certificate_detail,
@@ -324,6 +325,24 @@ def replace_certificate(
     return to_certificate_detail(new_cert, db.get(Student, new_cert.student_id), institution)
 
 
+@router.get("/{certificate_id}/versions", response_model=list[CertificateDetailRead])
+def list_certificate_versions(
+    certificate_id: uuid.UUID,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[CertificateDetailRead]:
+    cert = db.get(Certificate, certificate_id)
+    if not cert:
+        raise HTTPException(status_code=404, detail="Certificate not found.")
+    _authorize_certificate_read(db, cert=cert, current_user=current_user, request=request)
+    chain = get_certificate_version_chain(db, cert)
+    return [
+        to_certificate_detail(item, db.get(Student, item.student_id), db.get(Institution, item.institution_id))
+        for item in chain
+    ]
+
+
 @router.get("/{certificate_id}", response_model=CertificateDetailRead)
 def get_certificate_detail(
     certificate_id: uuid.UUID,
@@ -473,6 +492,7 @@ def submit_revocation_request(
 
     rev_req = CertificateRevocation(
         certificate_id=certificate.id,
+        institution_id=institution.id,
         requested_by_user_id=current_user.id,
         institution_status_at_request=institution.status.value,
         reason=payload.reason.strip(),

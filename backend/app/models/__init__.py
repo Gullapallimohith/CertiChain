@@ -1,5 +1,6 @@
 from app.database.base import Base
 from app.models.audit_log import AuditLog
+from app.models.batch import BatchProcessingEvent, CertificateIssuanceBatch, CertificateIssuanceBatchItem
 from app.models.blockchain import (
     BlockchainDeployment,
     BlockchainReconciliationRecord,
@@ -16,7 +17,7 @@ from app.models.institution import (
     InstitutionVerificationHistory,
 )
 from app.models.notification import Notification
-from app.models.revocation import CertificateRevocation
+from app.models.revocation import CertificateRevocation, RevocationReviewHistory
 from app.models.student import Student, StudentImportBatch
 from app.models.user import RevokedToken, User
 from app.models.verification_request import (
@@ -37,10 +38,14 @@ __all__ = [
     "Student",
     "StudentImportBatch",
     "Certificate",
+    "CertificateIssuanceBatch",
+    "CertificateIssuanceBatchItem",
+    "BatchProcessingEvent",
     "CertificateVerificationRequest",
     "LegacyVerificationDocument",
     "LegacyVerificationAuditLog",
     "CertificateRevocation",
+    "RevocationReviewHistory",
     "AuditLog",
     "BlockchainDeployment",
     "InstitutionWallet",

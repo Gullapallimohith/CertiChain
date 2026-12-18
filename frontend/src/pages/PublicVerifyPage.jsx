@@ -34,6 +34,11 @@ function normalizeVerifyPayload(data) {
     chainId: data.chain_id,
     contractAddress: data.contract_address,
     isRevoked: Boolean(data.is_revoked),
+    revokedAt: data.revoked_at,
+    revocationReasonCategory: data.revocation_reason_category,
+    revocationTxHash: data.revocation_tx_hash,
+    isSuperseded: Boolean(data.is_superseded),
+    supersededByCode: data.superseded_by_code,
     verifiedAt: data.verified_at,
   }
 }

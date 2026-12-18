@@ -16,6 +16,7 @@ from app.core.rate_limit import limiter
 from app.database.session import SessionLocal, get_db
 from app.services.blockchain_client import inspect_blockchain_health
 from app.services.blockchain_tx_service import monitor_pending_transactions
+from app.services.bulk_issuance_service import process_pending_batches, recover_interrupted_batches
 
 configure_logging(settings.DEBUG)
 logger = logging.getLogger("certichain.monitor")
@@ -31,23 +32,38 @@ async def _tx_monitor_loop() -> None:
         await asyncio.sleep(max(2, settings.TX_MONITOR_INTERVAL_SECONDS))
 
 
+async def _batch_worker_loop() -> None:
+    while True:
+        try:
+            with SessionLocal() as db:
+                process_pending_batches(db, limit=2)
+        except Exception as exc:
+            logger.debug("Bulk batch worker tick skipped: %s", exc)
+        await asyncio.sleep(max(1, settings.BATCH_WORKER_INTERVAL_SECONDS))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     monitor_task = None
+    batch_task = None
     if settings.APP_ENV != "test":
+        with SessionLocal() as db:
+            recover_interrupted_batches(db)
         monitor_task = asyncio.create_task(_tx_monitor_loop())
+        batch_task = asyncio.create_task(_batch_worker_loop())
     try:
         yield
     finally:
-        if monitor_task is not None:
-            monitor_task.cancel()
-            with suppress(asyncio.CancelledError):
-                await monitor_task
+        for task in (monitor_task, batch_task):
+            if task is not None:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
 
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="0.7.0",
+    version="0.9.0",
     description=(
         "CertiChain Backend API — Authentication, RBAC, Institution Trust Management, "
         "Student & Certificate Generation, and Live Ethereum Blockchain Registration & Verification."

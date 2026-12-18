@@ -120,3 +120,29 @@ export async function submitAdminInstitutionTx({
     throw new Error(err?.shortMessage || err?.message || 'Admin blockchain transaction failed.')
   }
 }
+
+export async function submitRevokeCertificateTx({
+  contractAddress,
+  abi,
+  certificateIdBytes32,
+  reasonCodeUint8,
+  expectedChainId,
+  expectedSender,
+}) {
+  const { signer, address, chainId } = await connectMetaMaskWallet(expectedChainId)
+  if (address.toLowerCase() !== String(expectedSender || '').toLowerCase()) {
+    throw new Error(
+      `Connected MetaMask wallet (${address}) does not match your institution's authorized issuer wallet (${expectedSender}).`,
+    )
+  }
+  const contract = new Contract(contractAddress, abi, signer)
+  try {
+    const tx = await contract.revokeCertificate(certificateIdBytes32, reasonCodeUint8)
+    return { txHash: tx.hash, senderWallet: address, chainId }
+  } catch (err) {
+    if (err?.code === 'ACTION_REJECTED' || err?.code === 4001) {
+      throw new Error('MetaMask revocation signature was cancelled by user.')
+    }
+    throw new Error(err?.shortMessage || err?.message || 'Certificate revocation transaction failed.')
+  }
+}

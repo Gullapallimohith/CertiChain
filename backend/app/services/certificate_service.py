@@ -462,6 +462,9 @@ def replace_finalized_certificate(
         version=prev_cert.version + 1,
         is_superseded=False,
         replaced_certificate_id=prev_cert.id,
+        replacement_status=(
+            "PENDING_ORIGINAL_REVOCATION" if prev_cert.on_chain_anchored else "PENDING_REPLACEMENT_REGISTRATION"
+        ),
         on_chain_anchored=False,
     )
     db.add(new_cert)
@@ -537,6 +540,8 @@ def to_certificate_detail(cert: Certificate, student: Student | None, institutio
         version=cert.version,
         is_superseded=cert.is_superseded,
         replaced_certificate_id=cert.replaced_certificate_id,
+        replacement_status=cert.replacement_status,
+        batch_id=cert.batch_id,
         status=cert.status,
         on_chain_anchored=cert.on_chain_anchored,
         on_chain_certificate_id=cert.on_chain_certificate_id,
@@ -547,8 +552,35 @@ def to_certificate_detail(cert: Certificate, student: Student | None, institutio
         blockchain_network=cert.blockchain_network,
         blockchain_chain_id=cert.blockchain_chain_id,
         blockchain_contract_address=cert.blockchain_contract_address,
+        revoked_at=cert.revoked_at,
+        revocation_reason_code=cert.revocation_reason_code,
+        revocation_tx_hash=cert.revocation_tx_hash,
         reconciliation_required=cert.reconciliation_required,
         download_count=cert.download_count,
         created_at=cert.created_at,
         updated_at=cert.updated_at,
     )
+
+
+def get_certificate_version_chain(db: Session, cert: Certificate) -> list[Certificate]:
+    """Walk backwards to root version, then forwards through all replacement versions."""
+    root = cert
+    seen = {root.id}
+    while root.replaced_certificate_id and root.replaced_certificate_id not in seen:
+        parent = db.get(Certificate, root.replaced_certificate_id)
+        if not parent:
+            break
+        seen.add(parent.id)
+        root = parent
+
+    chain = [root]
+    cur = root
+    visited = {root.id}
+    while True:
+        nxt = db.scalar(select(Certificate).where(Certificate.replaced_certificate_id == cur.id))
+        if not nxt or nxt.id in visited:
+            break
+        visited.add(nxt.id)
+        chain.append(nxt)
+        cur = nxt
+    return chain

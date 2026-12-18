@@ -173,6 +173,11 @@ class PublicBlockchainVerificationResponse(BaseModel):
     chain_id: int | None = None
     contract_address: str | None = None
     is_revoked: bool = False
+    revoked_at: datetime | None = None
+    revocation_reason_category: str | None = None
+    revocation_tx_hash: str | None = None
+    is_superseded: bool = False
+    superseded_by_code: str | None = None
     verified_at: datetime
     privacy_notice: str = (
         "Student PII is masked by default. Public lookups do not expose full student names, registration numbers, or private PDFs."

@@ -11,6 +11,7 @@ from web3.exceptions import TransactionNotFound
 from web3.logs import DISCARD
 
 from app.core.config import settings
+from app.models.batch import CertificateIssuanceBatchItem
 from app.models.blockchain import (
     BlockchainReconciliationRecord,
     BlockchainTransaction,
@@ -19,6 +20,7 @@ from app.models.blockchain import (
 )
 from app.models.certificate import Certificate
 from app.models.enums import (
+    BatchItemStatus,
     BlockchainTransactionStatus,
     BlockchainTransactionType,
     CertificateStatus,
@@ -26,9 +28,11 @@ from app.models.enums import (
     InstitutionBlockchainAuthStatus,
     InstitutionStatus,
     NotificationType,
+    RevocationRequestStatus,
     VerificationRequestStatus,
 )
 from app.models.institution import Institution, InstitutionRepresentative
+from app.models.revocation import CertificateRevocation, RevocationReviewHistory
 from app.models.student import Student
 from app.models.user import User
 from app.models.verification_request import (
@@ -932,6 +936,78 @@ def poll_and_confirm_transaction(
                     title="Certificate Registered on Blockchain",
                     message=f"Certificate {cert.certificate_code} is now permanently verifiable on-chain.",
                 )
+
+        if cert.batch_id:
+            batch_item = db.scalar(
+                select(CertificateIssuanceBatchItem).where(
+                    CertificateIssuanceBatchItem.batch_id == cert.batch_id,
+                    CertificateIssuanceBatchItem.certificate_id == cert.id,
+                )
+            )
+            if batch_item:
+                batch_item.status = BatchItemStatus.BLOCKCHAIN_CONFIRMED
+
+        if cert.replaced_certificate_id:
+            orig_cert = db.get(Certificate, cert.replaced_certificate_id)
+            if orig_cert and (not orig_cert.on_chain_anchored or orig_cert.status == CertificateStatus.REVOKED):
+                cert.replacement_status = "COMPLETED"
+                if stu and stu.user_id:
+                    create_notification(
+                        db,
+                        user_id=stu.user_id,
+                        institution_id=cert.institution_id,
+                        notification_type=NotificationType.REPLACEMENT_BLOCKCHAIN_CONFIRMED,
+                        title="Replacement Certificate Registered On-Chain",
+                        message=f"Replacement credential {cert.certificate_code} is now confirmed on-chain.",
+                    )
+            else:
+                cert.replacement_status = "PENDING_ORIGINAL_REVOCATION"
+
+    elif tx_row.transaction_type == BlockchainTransactionType.REVOKE_CERTIFICATE:
+        cert = db.get(Certificate, tx_row.certificate_id) if tx_row.certificate_id else None
+        rev = db.get(CertificateRevocation, tx_row.revocation_request_id) if tx_row.revocation_request_id else None
+        if not cert:
+            tx_row.status = BlockchainTransactionStatus.RECONCILIATION_REQUIRED
+            tx_row.failure_reason = "Associated certificate missing for revocation transaction."
+            return tx_row
+
+        rev_events = contract.events.CertificateRevoked().process_receipt(receipt, errors=DISCARD)
+        emerg_events = contract.events.EmergencyCertificateRevoked().process_receipt(receipt, errors=DISCARD)
+        on_chain = read_on_chain_certificate(w3, contract, cert.certificate_code, cert.document_hash_sha256)
+        if (not rev_events and not emerg_events) or not on_chain["exists"] or not on_chain["is_revoked"]:
+            tx_row.status = BlockchainTransactionStatus.RECONCILIATION_REQUIRED
+            tx_row.failure_reason = "Revocation event or on-chain isRevoked state could not be verified."
+            cert.reconciliation_required = True
+            if rev:
+                rev.request_status = RevocationRequestStatus.RECONCILIATION_REQUIRED
+                rev.tx_status = BlockchainTransactionStatus.RECONCILIATION_REQUIRED.value
+                rev.failure_reason = tx_row.failure_reason
+            db.add(
+                BlockchainReconciliationRecord(
+                    entity_type="certificate",
+                    certificate_id=cert.id,
+                    institution_id=cert.institution_id,
+                    issue_type="REVOCATION_STATE_MISMATCH",
+                    severity="CRITICAL",
+                    status="OPEN",
+                    expected_state_json={"tx_hash": tx_row.tx_hash, "expected_revoked": True},
+                    observed_state_json=on_chain,
+                )
+            )
+            return tx_row
+
+        tx_row.raw_event_verified = True
+        tx_row.status = BlockchainTransactionStatus.CONFIRMED
+        tx_row.confirmed_at = now
+        if rev:
+            from app.services.revocation_service import _finalize_confirmed_revocation
+
+            _finalize_confirmed_revocation(db, rev=rev, cert=cert, tx_row=tx_row, blk_num=blk_num, now=now)
+        else:
+            cert.status = CertificateStatus.REVOKED
+            cert.revoked_at = now
+            cert.revocation_tx_hash = tx_row.tx_hash
+
     return tx_row
 
 
@@ -940,6 +1016,15 @@ def _handle_tx_failure_notifications(db: Session, tx_row: BlockchainTransaction)
     if not inst:
         return
     if tx_row.transaction_type == BlockchainTransactionType.REGISTER_CERTIFICATE:
+        if tx_row.certificate_id:
+            b_item = db.scalar(
+                select(CertificateIssuanceBatchItem).where(
+                    CertificateIssuanceBatchItem.certificate_id == tx_row.certificate_id
+                )
+            )
+            if b_item:
+                b_item.status = BatchItemStatus.FAILED
+                b_item.error_message = tx_row.failure_reason or "Blockchain registration transaction failed."
         if tx_row.certificate_id:
             legacy_req = db.scalar(
                 select(CertificateVerificationRequest).where(
@@ -990,6 +1075,32 @@ def _handle_tx_failure_notifications(db: Session, tx_row: BlockchainTransaction)
             notification_type=NotificationType.INSTITUTION_BLOCKCHAIN_AUTH_FAILED,
             title="Blockchain Authorization Failed",
             message=f"Institution authorization transaction {tx_row.tx_hash} failed.",
+        )
+    elif tx_row.transaction_type == BlockchainTransactionType.REVOKE_CERTIFICATE:
+        rev = db.get(CertificateRevocation, tx_row.revocation_request_id) if tx_row.revocation_request_id else None
+        if rev:
+            prev_st = rev.request_status.value
+            rev.request_status = RevocationRequestStatus.FAILED
+            rev.tx_status = BlockchainTransactionStatus.FAILED.value
+            rev.failure_reason = tx_row.failure_reason or "On-chain revocation transaction failed."
+            db.add(
+                RevocationReviewHistory(
+                    revocation_id=rev.id,
+                    actor_user_id=tx_row.initiated_by_user_id,
+                    actor_role="SYSTEM",
+                    action="REVOCATION_TX_FAILED",
+                    previous_status=prev_st,
+                    new_status=RevocationRequestStatus.FAILED.value,
+                    remarks=rev.failure_reason,
+                )
+            )
+        create_notification(
+            db,
+            user_id=inst.owner_user_id,
+            institution_id=inst.id,
+            notification_type=NotificationType.CERTIFICATE_BLOCKCHAIN_FAILED,
+            title="Revocation Transaction Failed",
+            message=f"Revocation transaction {tx_row.tx_hash} failed on-chain and can be retried safely.",
         )
 
 

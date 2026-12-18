@@ -50,6 +50,11 @@ const STATUS_META = {
     tone: 'red',
     icon: AlertTriangle,
   },
+  CERTIFICATE_SUPERSEDED: {
+    title: 'Certificate Superseded',
+    tone: 'amber',
+    icon: AlertTriangle,
+  },
   BLOCKCHAIN_REGISTRATION_PENDING: {
     title: 'Blockchain Registration Pending',
     tone: 'amber',
@@ -188,6 +193,33 @@ export default function VerificationResultCard({ result, onRequestConsent, onSwi
               <Upload className="h-3.5 w-3.5" />
               Upload PDF for Hash Check
             </button>
+          </div>
+        )}
+
+        {(statusKey === 'CERTIFICATE_REVOKED' || result.isRevoked) && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-950 space-y-1">
+            <p className="font-bold">Official Revocation Notice</p>
+            <p>
+              <strong>Category:</strong> {result.revocationReasonCategory || 'Authorized Governance Revocation'}
+              {result.revokedAt ? ` • Confirmed At: ${new Date(result.revokedAt).toLocaleString()}` : ''}
+            </p>
+            {result.revocationTxHash && (
+              <p className="font-mono text-[11px] break-all">
+                <strong>Revocation Tx Hash:</strong> {result.revocationTxHash}
+              </p>
+            )}
+            <p className="text-[11px] opacity-90">
+              Detailed internal administrative explanations are kept private in institutional governance records.
+            </p>
+          </div>
+        )}
+
+        {(result.isSuperseded || result.supersededByCode) && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+            <strong>Superseded Version Notice:</strong>{' '}
+            {result.supersededByCode
+              ? `This certificate version was superseded by updated credential ${result.supersededByCode}.`
+              : 'This certificate version has been marked superseded by the issuing institution.'}
           </div>
         )}
 

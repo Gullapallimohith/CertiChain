@@ -145,6 +145,16 @@ class BlockchainTransaction(UUIDPrimaryKeyMixin, TimestampMixin, Base):
                 "AND status IN ('AWAITING_SIGNATURE', 'SUBMITTED', 'CONFIRMING', 'CONFIRMED')"
             ),
         ),
+        Index(
+            "uq_active_cert_revocation_tx",
+            "certificate_id",
+            unique=True,
+            postgresql_where=text(
+                "certificate_id IS NOT NULL "
+                "AND transaction_type = 'REVOKE_CERTIFICATE' "
+                "AND status IN ('AWAITING_SIGNATURE', 'SUBMITTED', 'CONFIRMING', 'CONFIRMED')"
+            ),
+        ),
     )
 
     transaction_type: Mapped[BlockchainTransactionType] = mapped_column(
@@ -169,6 +179,18 @@ class BlockchainTransaction(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         Uuid(as_uuid=True),
         ForeignKey("users.id", ondelete="SET NULL"),
         nullable=True,
+    )
+    batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificate_issuance_batches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    revocation_request_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificate_revocations.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
     )
 
     chain_id: Mapped[int] = mapped_column(Integer, nullable=False)

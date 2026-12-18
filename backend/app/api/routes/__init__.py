@@ -2,13 +2,16 @@ from fastapi import APIRouter
 
 from app.api.routes import (
     admin,
+    analytics,
     audit_logs,
     auth,
+    batches,
     blockchain,
     certificates,
     institutions,
     legacy,
     notifications,
+    revocations,
     students,
     users,
     verifications,
@@ -20,8 +23,11 @@ api_router.include_router(users.router)
 api_router.include_router(institutions.router)
 api_router.include_router(students.router)
 api_router.include_router(certificates.router)
+api_router.include_router(batches.router)
 api_router.include_router(verifications.router)
 api_router.include_router(legacy.router)
+api_router.include_router(revocations.router)
+api_router.include_router(analytics.router)
 api_router.include_router(blockchain.router)
 api_router.include_router(admin.router)
 api_router.include_router(audit_logs.router)

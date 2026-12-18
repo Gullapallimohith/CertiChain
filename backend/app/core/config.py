@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     STORAGE_BASE_DIR: str = str(BACKEND_DIR / "storage")
     MAX_UPLOAD_SIZE_MB: int = 10
     MAX_IMPORT_ROWS: int = 1000
+    MAX_BATCH_ITEMS: int = 500
+    MAX_ZIP_DOWNLOAD_MB: int = 100
+    ZIP_ARCHIVE_TTL_MINUTES: int = 60
+    BATCH_WORKER_INTERVAL_SECONDS: int = 2
     RATE_LIMIT_ENABLED: bool = True
 
     WEB3_PROVIDER_URI: str = "http://127.0.0.1:8545"

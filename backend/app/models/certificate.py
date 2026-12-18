@@ -92,6 +92,13 @@ class Certificate(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ForeignKey("certificates.id", ondelete="SET NULL"),
         nullable=True,
     )
+    replacement_status: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    batch_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificate_issuance_batches.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     status: Mapped[CertificateStatus] = mapped_column(
         Enum(CertificateStatus, native_enum=False, length=40),
@@ -109,6 +116,9 @@ class Certificate(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     blockchain_contract_address: Mapped[str | None] = mapped_column(String(42), nullable=True)
     reconciliation_required: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False, index=True)
     on_chain_anchored: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revocation_reason_code: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    revocation_tx_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
     download_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     institution: Mapped["Institution"] = relationship("Institution", back_populates="certificates")

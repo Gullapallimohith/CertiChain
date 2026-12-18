@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Search, History, Lock, QrCode, FileCheck2, Upload, FileText } from 'lucide-react'
+import { Search, History, Lock, QrCode, FileCheck2, Upload, FileText, BarChart3 } from 'lucide-react'
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
@@ -34,6 +35,12 @@ function mapResult(data) {
     blockNumber: data.block_number,
     networkName: data.network_name,
     chainId: data.chain_id,
+    isRevoked: Boolean(data.is_revoked),
+    revokedAt: data.revoked_at,
+    revocationReasonCategory: data.revocation_reason_category,
+    revocationTxHash: data.revocation_tx_hash,
+    isSuperseded: Boolean(data.is_superseded),
+    supersededByCode: data.superseded_by_code,
     verifiedAt: data.verified_at,
   }
 }
@@ -45,14 +52,19 @@ export default function EmployerDashboard() {
   const [pdfFile, setPdfFile] = useState(null)
   const [result, setResult] = useState(null)
   const [historyRows, setHistoryRows] = useState([])
+  const [empAnalytics, setEmpAnalytics] = useState(null)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
   const loadHistory = useCallback(async () => {
     if (!isAuthenticated || (user?.role !== 'EMPLOYER' && user?.role !== 'SUPER_ADMIN')) return
     try {
-      const { data } = await api.get('/verifications/employer/history')
-      setHistoryRows(data || [])
+      const [histRes, anaRes] = await Promise.all([
+        api.get('/verifications/employer/history'),
+        api.get('/analytics/employer').catch(() => ({ data: null })),
+      ])
+      setHistoryRows(histRes.data || [])
+      setEmpAnalytics(anaRes.data)
     } catch {
       // Non-employer or public view keeps history empty
     }
@@ -65,7 +77,7 @@ export default function EmployerDashboard() {
   const navItems = [
     { id: 'verify', label: 'Verify Certificate', icon: Search },
     { id: 'pdf', label: 'PDF Integrity Check', icon: Upload },
-    { id: 'history', label: 'Verification History', icon: History, badge: historyRows.length },
+    { id: 'history', label: 'Verification Analytics & History', icon: BarChart3, badge: historyRows.length },
     { id: 'legacy', label: 'Legacy Guide', icon: Lock },
   ]
 
@@ -193,7 +205,41 @@ export default function EmployerDashboard() {
       )}
 
       {activeTab === 'history' && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="space-y-6">
+          {empAnalytics?.kpis && (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              <StatCard title="Total Attempts" value={empAnalytics.kpis.total_verification_attempts} icon={Search} accent="indigo" />
+              <StatCard title="PDF Integrity OK" value={empAnalytics.kpis.document_integrity_verified} icon={FileCheck2} accent="emerald" />
+              <StatCard title="Chain Confirmed" value={empAnalytics.kpis.blockchain_registration_confirmed} icon={QrCode} accent="sky" />
+              <StatCard title="Hash Mismatches" value={empAnalytics.kpis.hash_mismatches} icon={Upload} accent="rose" />
+              <StatCard title="Revoked Results" value={empAnalytics.kpis.revoked_results} icon={Lock} accent="amber" />
+            </div>
+          )}
+
+          {empAnalytics?.by_status?.length > 0 && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <h3 className="text-sm font-bold text-slate-900 mb-3">Verification Result Breakdown</h3>
+              <div className="h-56 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={empAnalytics.by_status}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="status" tick={{ fontSize: 10 }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Bar dataKey="count" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
+
+          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <div className="border-b border-slate-100 px-5 py-4">
+              <h2 className="text-sm font-bold text-slate-900">Your Private Employer Verification History</h2>
+              <p className="text-xs text-slate-500">
+                Public PDF uploads are never persisted. Only your own verification audit summaries appear here.
+              </p>
+            </div>
           {historyRows.length === 0 ? (
             <div className="p-6">
               <EmptyState
@@ -234,6 +280,7 @@ export default function EmployerDashboard() {
               </tbody>
             </table>
           )}
+          </div>
         </div>
       )}
 

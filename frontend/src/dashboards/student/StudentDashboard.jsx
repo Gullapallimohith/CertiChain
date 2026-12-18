@@ -41,6 +41,7 @@ export default function StudentDashboard() {
 
   const [previewPdf, setPreviewPdf] = useState(null)
   const [selectedTx, setSelectedTx] = useState(null)
+  const [versionModal, setVersionModal] = useState(null)
 
   const loadStudentData = useCallback(async () => {
     setLoading(true)
@@ -118,6 +119,16 @@ export default function StudentDashboard() {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
     } catch (err) {
       setError(err.message || 'Could not download QR code.')
+    }
+  }
+
+  const handleOpenVersions = async (cert) => {
+    try {
+      const { data } = await api.get(`/certificates/${cert.id}/versions`)
+      setVersionModal({ cert, versions: data || [] })
+    } catch (err) {
+      if (err?.canceled) return
+      setError(err.message || 'Could not load certificate version history.')
     }
   }
 
@@ -255,8 +266,27 @@ export default function StudentDashboard() {
                           {cert.institution_name} &bull; Issued {cert.issue_date}
                         </p>
                       </div>
-                      <StatusBadge status={cert.status} />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <StatusBadge status={cert.status} />
+                        {cert.version > 1 && (
+                          <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
+                            v{cert.version} Replacement
+                          </span>
+                        )}
+                        {cert.is_superseded && (
+                          <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-800">
+                            Superseded
+                          </span>
+                        )}
+                      </div>
                     </div>
+
+                    {cert.status === 'REVOKED' && (
+                      <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-900">
+                        <strong>Revoked Credential:</strong> Retained in your historical record for transparency
+                        {cert.revoked_at ? ` (confirmed ${new Date(cert.revoked_at).toLocaleDateString()})` : ''}.
+                      </div>
+                    )}
 
                     <div className="rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600 space-y-1">
                       <p>
@@ -303,6 +333,15 @@ export default function StudentDashboard() {
                       >
                         Open Public Verify
                       </Link>
+                      {(cert.version > 1 || cert.is_superseded || cert.replaced_certificate_id) && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenVersions(cert)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Version History
+                        </button>
+                      )}
                       {matchingTx && (
                         <button
                           type="button"
@@ -397,6 +436,43 @@ export default function StudentDashboard() {
       )}
 
       <TransactionDetailsModal tx={selectedTx} onClose={() => setSelectedTx(null)} />
+
+      {versionModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">
+          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h3 className="text-sm font-bold text-slate-900">
+                Certificate Replacement Version Lineage
+              </h3>
+              <button
+                type="button"
+                onClick={() => setVersionModal(null)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="space-y-2.5 max-h-80 overflow-y-auto">
+              {versionModal.versions.map((v) => (
+                <div key={v.id} className="rounded-xl border border-slate-200 p-3.5 text-xs space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono font-bold text-indigo-700">
+                      v{v.version} &bull; {v.certificate_code}
+                    </span>
+                    <StatusBadge status={v.status} />
+                  </div>
+                  <p className="text-slate-600">{v.degree_or_course}</p>
+                  {v.replacement_status && (
+                    <p className="text-[11px] font-semibold text-indigo-700">
+                      Replacement Status: {v.replacement_status}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   )
 }

@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Users,
   Award,
+  BarChart3,
 } from 'lucide-react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
@@ -25,6 +26,8 @@ import ConfirmModal from '../../components/common/ConfirmModal'
 import EmptyState from '../../components/common/EmptyState'
 import AdminBlockchainPanel from '../../components/admin/AdminBlockchainPanel'
 import AdminLegacyMonitorPanel from '../../components/admin/AdminLegacyMonitorPanel'
+import AdminRevocationGovernancePanel from '../../components/admin/AdminRevocationGovernancePanel'
+import AdminAnalyticsPanel from '../../components/admin/AdminAnalyticsPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 
 export default function SuperAdminDashboard() {
@@ -153,6 +156,7 @@ export default function SuperAdminDashboard() {
     { id: 'revocations', label: 'Revocation Governance', icon: ShieldAlert, badge: revRequests.length },
     { id: 'blockchain', label: 'Blockchain Monitor', icon: Blocks },
     { id: 'legacy', label: 'Legacy Monitor', icon: FileText },
+    { id: 'analytics', label: 'Platform Analytics', icon: BarChart3 },
     { id: 'audit', label: 'Audit Logs', icon: ScrollText },
   ]
 
@@ -806,38 +810,7 @@ export default function SuperAdminDashboard() {
         </div>
       )}
 
-      {activeTab === 'revocations' && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Revocation Governance Queue</h2>
-              <p className="text-xs text-slate-500">
-                Live database queue; on-chain CertificateRegistry revocation anchoring activates in Phase 6 &amp; 9.
-              </p>
-            </div>
-            <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-              Blockchain Tx Recording: Phase 6–9
-            </span>
-          </div>
-          {revRequests.length === 0 ? (
-            <EmptyState
-              icon={ShieldAlert}
-              title="No Pending Revocation Requests"
-              description="Revocation requests from suspended institutions will appear here for Super Admin review."
-            />
-          ) : (
-            revRequests.map((req) => (
-              <div key={req.id} className="rounded-xl border border-slate-200 p-4 text-xs">
-                <div className="flex justify-between">
-                  <span className="font-mono font-bold">Cert ID: {req.certificate_id}</span>
-                  <StatusBadge status={req.request_status} />
-                </div>
-                <p className="mt-1 text-slate-700">{req.reason}</p>
-              </div>
-            ))
-          )}
-        </div>
-      )}
+      {activeTab === 'revocations' && <AdminRevocationGovernancePanel onUpdated={loadDashboardData} />}
 
       {activeTab === 'blockchain' && (
         <AdminBlockchainPanel
@@ -849,6 +822,8 @@ export default function SuperAdminDashboard() {
       )}
 
       {activeTab === 'legacy' && <AdminLegacyMonitorPanel />}
+
+      {activeTab === 'analytics' && <AdminAnalyticsPanel />}
 
       {activeTab === 'audit' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">

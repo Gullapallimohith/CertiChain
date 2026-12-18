@@ -18,6 +18,8 @@ import {
   Clock,
   ShieldAlert,
   Wallet,
+  BarChart3,
+  Ban,
   X,
 } from 'lucide-react'
 import DashboardLayout from '../../layouts/DashboardLayout'
@@ -30,6 +32,9 @@ import StudentManagementPanel from '../../components/institution/StudentManageme
 import CertificateManagementPanel from '../../components/institution/CertificateManagementPanel'
 import InstitutionBlockchainPanel from '../../components/institution/InstitutionBlockchainPanel'
 import InstitutionLegacyPanel from '../../components/institution/InstitutionLegacyPanel'
+import BulkIssuancePanel from '../../components/institution/BulkIssuancePanel'
+import InstitutionRevocationPanel from '../../components/institution/InstitutionRevocationPanel'
+import InstitutionAnalyticsPanel from '../../components/institution/InstitutionAnalyticsPanel'
 
 const DOC_TYPES = [
   { value: 'REGISTRATION_CERTIFICATE', label: 'Registration Certificate' },
@@ -193,12 +198,14 @@ export default function InstitutionDashboard() {
     { id: 'blockchain', label: 'Blockchain & Wallet', icon: Wallet },
     { id: 'students', label: 'Student Management', icon: Users },
     { id: 'certificates', label: 'Certificate Studio', icon: Award },
+    { id: 'bulk', label: 'Bulk Issuance', icon: FileSpreadsheet },
+    { id: 'revocations', label: 'Revocation Governance', icon: Ban },
     { id: 'legacy', label: 'Legacy Reviews', icon: FileCheck2 },
+    { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
     { id: 'documents', label: 'Supporting Documents', icon: FileText, badge: documents.length },
     { id: 'representatives', label: 'Representatives', icon: Users, badge: representatives.length },
     { id: 'history', label: 'Verification Timeline', icon: History },
     { id: 'audit', label: 'Activity Logs', icon: ScrollText },
-    { id: 'future', label: 'Bulk Issuance (Phase 9)', icon: FileSpreadsheet },
   ]
 
   const status = institution?.status || user.institutionStatus || 'PENDING'
@@ -685,21 +692,13 @@ export default function InstitutionDashboard() {
         </div>
       )}
 
+      {activeTab === 'bulk' && <BulkIssuancePanel institution={institution} onUpdated={loadAll} />}
+
+      {activeTab === 'revocations' && <InstitutionRevocationPanel institution={institution} onUpdated={loadAll} />}
+
       {activeTab === 'legacy' && <InstitutionLegacyPanel institution={institution} onUpdated={loadAll} />}
 
-      {activeTab === 'future' && (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-6 space-y-2">
-          <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-            <FileSpreadsheet className="h-4 w-4" />
-            Bulk Certificate Issuance (Phase 9 Roadmap)
-          </div>
-          <p className="text-xs text-amber-900">
-            Excel-based bulk certificate generation and batch blockchain registration arrive in Phase 9. Single
-            digital certificate issuance (Certificate Studio) and legacy credential validation (Legacy Reviews) are
-            already live.
-          </p>
-        </div>
-      )}
+      {activeTab === 'analytics' && <InstitutionAnalyticsPanel />}
 
       {previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">
