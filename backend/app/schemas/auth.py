@@ -5,11 +5,18 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from app.models.enums import InstitutionStatus, UserRole
 
 
+_TRIVIAL_PASSWORDS = {"password", "password1", "password1234", "qwerty123", "12345678", "letmein1"}
+
+
 def validate_password_strength(password: str) -> str:
     if len(password) < 8:
         raise ValueError("Password must be at least 8 characters long.")
-    if not any(ch.isalpha() for ch in password) or not any(ch.isdigit() for ch in password):
-        raise ValueError("Password must include at least one letter and one digit.")
+    if not any(ch.islower() for ch in password) or not any(ch.isupper() for ch in password):
+        raise ValueError("Password must include both uppercase and lowercase letters.")
+    if not any(ch.isdigit() for ch in password):
+        raise ValueError("Password must include at least one digit.")
+    if password.strip().lower() in _TRIVIAL_PASSWORDS:
+        raise ValueError("Choose a stronger, non-trivial password.")
     return password
 
 
@@ -88,6 +95,71 @@ class AcceptRepresentativeInviteRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
+    totp_code: str | None = Field(default=None, max_length=12)
+    recovery_code: str | None = Field(default=None, max_length=24)
+
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token: str = Field(min_length=24, max_length=512)
+
+
+class LogoutRequest(BaseModel):
+    refresh_token: str | None = Field(default=None, max_length=512)
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str = Field(min_length=16, max_length=256)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+    totp_code: str | None = Field(default=None, max_length=12)
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+
+class MfaStatusResponse(BaseModel):
+    totp_enabled: bool
+    enrolled_at: datetime | None = None
+    has_pending_enrollment: bool
+    recovery_codes_remaining: int
+    recommended_for_role: bool
+
+
+class MfaEnrollResponse(BaseModel):
+    otpauth_uri: str
+    manual_entry_secret: str
+    qr_code_data_url: str
+
+
+class MfaVerifyEnrollmentRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    totp_code: str = Field(min_length=6, max_length=12)
+
+
+class MfaRecoveryCodesResponse(BaseModel):
+    recovery_codes: list[str]
+    message: str
+
+
+class MfaDisableRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    totp_code: str | None = Field(default=None, max_length=12)
+    recovery_code: str | None = Field(default=None, max_length=24)
 
 
 class UserSummary(BaseModel):
@@ -98,6 +170,7 @@ class UserSummary(BaseModel):
     full_name: str
     role: UserRole
     is_active: bool
+    totp_enabled: bool = False
     last_login_at: datetime | None = None
     institution_id: uuid.UUID | None = None
     institution_status: InstitutionStatus | None = None
@@ -106,6 +179,7 @@ class UserSummary(BaseModel):
 
 class TokenResponse(BaseModel):
     access_token: str
+    refresh_token: str | None = None
     token_type: str = "bearer"
     expires_in_minutes: int
     user: UserSummary
@@ -119,3 +193,5 @@ class InstitutionRegisterResponse(TokenResponse):
 
 class LogoutResponse(BaseModel):
     message: str
+    access_token: str | None = None
+    refresh_token: str | None = None

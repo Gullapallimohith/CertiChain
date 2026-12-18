@@ -1,7 +1,9 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
+from datetime import datetime, timezone
 import logging
-from fastapi import Depends, FastAPI
+import uuid
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -17,9 +19,17 @@ from app.database.session import SessionLocal, get_db
 from app.services.blockchain_client import inspect_blockchain_health
 from app.services.blockchain_tx_service import monitor_pending_transactions
 from app.services.bulk_issuance_service import process_pending_batches, recover_interrupted_batches
+from app.services.email_service import process_email_queue
+from app.services.malware_service import ping_clamav
 
-configure_logging(settings.DEBUG)
+configure_logging(settings.DEBUG, settings.LOG_DIR)
 logger = logging.getLogger("certichain.monitor")
+
+WORKER_HEARTBEATS: dict[str, str | None] = {
+    "tx_monitor_last_tick": None,
+    "batch_worker_last_tick": None,
+    "email_worker_last_tick": None,
+}
 
 
 async def _tx_monitor_loop() -> None:
@@ -27,6 +37,7 @@ async def _tx_monitor_loop() -> None:
         try:
             with SessionLocal() as db:
                 monitor_pending_transactions(db)
+            WORKER_HEARTBEATS["tx_monitor_last_tick"] = datetime.now(timezone.utc).isoformat()
         except Exception as exc:
             logger.debug("Blockchain tx monitor tick skipped/degraded: %s", exc)
         await asyncio.sleep(max(2, settings.TX_MONITOR_INTERVAL_SECONDS))
@@ -37,24 +48,39 @@ async def _batch_worker_loop() -> None:
         try:
             with SessionLocal() as db:
                 process_pending_batches(db, limit=2)
+            WORKER_HEARTBEATS["batch_worker_last_tick"] = datetime.now(timezone.utc).isoformat()
         except Exception as exc:
             logger.debug("Bulk batch worker tick skipped: %s", exc)
         await asyncio.sleep(max(1, settings.BATCH_WORKER_INTERVAL_SECONDS))
 
 
+async def _email_worker_loop() -> None:
+    while True:
+        try:
+            with SessionLocal() as db:
+                process_email_queue(db, limit=10)
+            WORKER_HEARTBEATS["email_worker_last_tick"] = datetime.now(timezone.utc).isoformat()
+        except Exception as exc:
+            logger.debug("Email worker tick skipped: %s", exc)
+        await asyncio.sleep(max(2, settings.EMAIL_WORKER_INTERVAL_SECONDS))
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    settings.validate_production_configuration()
     monitor_task = None
     batch_task = None
+    email_task = None
     if settings.APP_ENV != "test":
         with SessionLocal() as db:
             recover_interrupted_batches(db)
         monitor_task = asyncio.create_task(_tx_monitor_loop())
         batch_task = asyncio.create_task(_batch_worker_loop())
+        email_task = asyncio.create_task(_email_worker_loop())
     try:
         yield
     finally:
-        for task in (monitor_task, batch_task):
+        for task in (monitor_task, batch_task, email_task):
             if task is not None:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
@@ -63,10 +89,11 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="0.9.0",
+    version="1.0.0",
     description=(
-        "CertiChain Backend API — Authentication, RBAC, Institution Trust Management, "
-        "Student & Certificate Generation, and Live Ethereum Blockchain Registration & Verification."
+        "CertiChain Backend API — Authentication, TOTP MFA, RBAC, Institution Trust Management, "
+        "Student & Bulk Certificate Generation, Malware Scanning, SMTP Notifications, Revocation Governance, "
+        "Analytics, and Live Ethereum Blockchain Registration & Verification."
     ),
     docs_url="/docs",
     redoc_url="/redoc",
@@ -85,8 +112,60 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def security_and_correlation_middleware(request: Request, call_next):
+    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
 app.include_router(api_router, prefix="/api")
 app.include_router(api_router, prefix="/api/v1", include_in_schema=False)
+
+
+@app.get("/health/live", tags=["Health"])
+def liveness_check() -> dict:
+    return {
+        "status": "alive",
+        "service": settings.APP_NAME,
+        "environment": settings.APP_ENV,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+@app.get("/health/ready", tags=["Health"])
+def readiness_check(db: Session = Depends(get_db)) -> dict:
+    db_ok = True
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        db_ok = False
+    if not db_ok:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Database unavailable.",
+        )
+
+    bc = inspect_blockchain_health(db, create_reset_record=False)
+    clamav = ping_clamav()
+    degraded = (not bc["rpc_connected"]) or (settings.effective_malware_fail_closed and not clamav["reachable"])
+    if settings.effective_malware_fail_closed and not clamav["reachable"]:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Malware scanner unavailable under fail-closed configuration.",
+        )
+    return {
+        "status": "degraded" if degraded else "ready",
+        "database": "connected",
+        "blockchain": bc["status_label"],
+        "malware_scanner": clamav["status"],
+    }
 
 
 @app.get("/health", tags=["Health"])

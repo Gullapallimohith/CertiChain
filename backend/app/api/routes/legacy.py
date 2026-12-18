@@ -24,12 +24,14 @@ from app.models.verification_request import (
     CertificateVerificationRequest,
     LegacyVerificationAuditLog,
     LegacyVerificationDocument,
+    LegacyVerificationReportVersion,
 )
 from app.schemas.blockchain import BlockchainTransactionRead, BlockchainTxSubmitRequest, CertificateBlockchainPrepareResponse
 from app.schemas.legacy import (
     LegacyAdminMonitorResponse,
     LegacyAuditLogRead,
     LegacyReasonRequiredRequest,
+    LegacyReportVersionRead,
     LegacyRequestDetailRead,
     LegacyRequestListResponse,
     LegacyReviewDecisionRequest,
@@ -324,6 +326,49 @@ def download_legacy_verification_report(
         path=file_path,
         media_type="application/pdf",
         headers={"Content-Disposition": f'{disposition}; filename="{req.request_code}_verification_report.pdf"'},
+    )
+
+
+@router.get("/requests/{request_id}/report-versions", response_model=list[LegacyReportVersionRead])
+def list_legacy_report_versions(
+    request_id: uuid.UUID,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> list[LegacyVerificationReportVersion]:
+    req = db.get(CertificateVerificationRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Legacy verification request not found.")
+    _authorize_legacy_access(db, req=req, current_user=current_user, request=request)
+    return list(req.report_versions)
+
+
+@router.get("/requests/{request_id}/report-versions/{version_id}/download")
+def download_legacy_report_version(
+    request_id: uuid.UUID,
+    version_id: uuid.UUID,
+    request: Request,
+    download: bool = Query(default=True),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> FileResponse:
+    req = db.get(CertificateVerificationRequest, request_id)
+    if not req:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Legacy verification request not found.")
+    _authorize_legacy_access(db, req=req, current_user=current_user, request=request)
+
+    ver = db.get(LegacyVerificationReportVersion, version_id)
+    if not ver or ver.verification_request_id != req.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Legacy report version not found.")
+
+    file_path = resolve_stored_document_path(ver.storage_path)
+    disposition = "attachment" if download else "inline"
+    return FileResponse(
+        path=file_path,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'{disposition}; filename="{req.request_code}_verification_report_v{ver.version_number}.pdf"'
+        },
     )
 
 

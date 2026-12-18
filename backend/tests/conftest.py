@@ -3,13 +3,15 @@ import os
 from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
 # Ensure deterministic test secret before importing app settings
 os.environ.setdefault("APP_ENV", "test")
 os.environ.setdefault("SECRET_KEY", "test-only-ephemeral-secret-key-for-pytest-suite-0123456789abcdef")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
+os.environ.setdefault("MALWARE_FAIL_CLOSED", "false")
+os.environ.setdefault("EMAIL_ENABLED", "false")
 os.environ.setdefault("MAX_UPLOAD_SIZE_MB", "1")
 os.environ.setdefault("STORAGE_BASE_DIR", str(Path(__file__).resolve().parent / "test_storage"))
 

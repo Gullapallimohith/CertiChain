@@ -18,16 +18,20 @@ import {
   Users,
   Award,
   BarChart3,
+  Activity,
+  KeyRound,
 } from 'lucide-react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import EmptyState from '../../components/common/EmptyState'
+import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
 import AdminBlockchainPanel from '../../components/admin/AdminBlockchainPanel'
 import AdminLegacyMonitorPanel from '../../components/admin/AdminLegacyMonitorPanel'
 import AdminRevocationGovernancePanel from '../../components/admin/AdminRevocationGovernancePanel'
 import AdminAnalyticsPanel from '../../components/admin/AdminAnalyticsPanel'
+import AdminSystemHealthPanel from '../../components/admin/AdminSystemHealthPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 
 export default function SuperAdminDashboard() {
@@ -157,7 +161,9 @@ export default function SuperAdminDashboard() {
     { id: 'blockchain', label: 'Blockchain Monitor', icon: Blocks },
     { id: 'legacy', label: 'Legacy Monitor', icon: FileText },
     { id: 'analytics', label: 'Platform Analytics', icon: BarChart3 },
+    { id: 'health', label: 'System Health', icon: Activity },
     { id: 'audit', label: 'Audit Logs', icon: ScrollText },
+    { id: 'security', label: 'Security & MFA', icon: KeyRound },
   ]
 
   const totalPages = Math.max(1, Math.ceil((instResponse.total || 0) / (instResponse.page_size || 8)))
@@ -824,6 +830,10 @@ export default function SuperAdminDashboard() {
       {activeTab === 'legacy' && <AdminLegacyMonitorPanel />}
 
       {activeTab === 'analytics' && <AdminAnalyticsPanel />}
+
+      {activeTab === 'health' && <AdminSystemHealthPanel />}
+
+      {activeTab === 'security' && <AccountSecurityPanel />}
 
       {activeTab === 'audit' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">

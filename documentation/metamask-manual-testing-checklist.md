@@ -53,3 +53,22 @@ Use this checklist when demonstrating interactive MetaMask wallet popups on a de
 4. Switch to the verified wallet on Chain ID `31337` and click **Confirm** in MetaMask.
 5. Verify **Blockchain Transaction Details** opens with live RPC transaction hash, block number, gas used, and zero fake Etherscan links.
 6. Copy the Certificate ID and test `http://localhost:5173/verify/<CERT_ID>` using both **Certificate ID Lookup** and **Upload PDF (SHA-256 Integrity)** (original PDF vs. 1-byte edited PDF).
+
+---
+
+## 5. Bulk Certificate Batch Registration, Revocation & Edge Cases
+
+1. Open **Bulk Issuance**, generate a 2+ certificate batch, and click **Register Batch On-Chain**:
+   - Confirm UI displays exact wallet confirmation count (`N MetaMask Wallet Signature(s) Required`).
+   - Reject the 2nd popup intentionally and confirm the 1st certificate persists cleanly as `CONFIRMED` while the remaining item recovers cleanly on retry.
+2. Open **Revocation Governance**, submit a revocation request for a registered certificate, and click **Sign & Execute Revoke Tx**:
+   - Confirm MetaMask displays `revokeCertificate` call and confirm transaction.
+   - Verify public verification immediately displays `Certificate Revoked`.
+3. **Insufficient Funds Check**: Switch to an unfunded local wallet (`0 ETH`) after verifying or test pre-flight gas rejection and verify no broken partial state occurs.
+
+---
+
+## 6. Execution Status
+
+- Automated Playwright E2E tests inject an EIP-1193 test provider signing real Anvil RPC transactions.
+- **Physical Chrome MetaMask Extension Sign-Off:** `PENDING USER EXECUTION` (to be executed interactively in Chrome with MetaMask installed before live demonstration).

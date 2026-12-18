@@ -2,8 +2,10 @@ import hashlib
 from pathlib import Path
 import uuid
 from fastapi import HTTPException, UploadFile, status
+from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.services.malware_service import scan_and_enforce_upload
 
 ALLOWED_DOCUMENT_SPECS = {
     ".pdf": {"mime_types": {"application/pdf"}, "magic": b"%PDF-"},
@@ -19,13 +21,27 @@ ALLOWED_IMAGE_SPECS = {
 }
 
 
-def run_malware_scan_hook(content: bytes, original_filename: str) -> str:
-    """
-    Malware scanning integration hook.
-    Returns NOT_CONFIGURED unless a real scanning daemon (e.g., ClamAV) is wired.
-    """
-    _ = (content, original_filename)
-    return "NOT_CONFIGURED"
+def run_malware_scan_hook(
+    content: bytes,
+    original_filename: str,
+    *,
+    mime_type: str = "application/octet-stream",
+    entity_type: str = "document",
+    db: Session | None = None,
+    institution_id: uuid.UUID | None = None,
+    uploaded_by_user_id: uuid.UUID | None = None,
+) -> str:
+    """Scan uploaded file bytes through ClamAV INSTREAM and persist scan audit metadata."""
+    outcome = scan_and_enforce_upload(
+        content=content,
+        original_filename=original_filename,
+        mime_type=mime_type,
+        entity_type=entity_type,
+        db=db,
+        institution_id=institution_id,
+        uploaded_by_user_id=uploaded_by_user_id,
+    )
+    return outcome.status
 
 
 def ensure_within_base(base_dir: Path, target_path: Path) -> Path:
@@ -89,12 +105,22 @@ async def save_institution_document(
     *,
     institution_id: uuid.UUID,
     upload: UploadFile,
+    db: Session | None = None,
+    uploaded_by_user_id: uuid.UUID | None = None,
 ) -> dict:
     original_name, ext, declared_mime, content = await _read_and_validate_upload(
         upload, ALLOWED_DOCUMENT_SPECS
     )
     sha256_hex = hashlib.sha256(content).hexdigest()
-    scan_status = run_malware_scan_hook(content, original_name)
+    scan_status = run_malware_scan_hook(
+        content,
+        original_name,
+        mime_type=declared_mime,
+        entity_type="institution_document",
+        db=db,
+        institution_id=institution_id,
+        uploaded_by_user_id=uploaded_by_user_id,
+    )
 
     base_dir = Path(settings.STORAGE_BASE_DIR).resolve()
     stored_filename = f"{uuid.uuid4().hex}{ext}"
@@ -118,8 +144,21 @@ async def save_image_asset(
     *,
     sub_folder: Path,
     upload: UploadFile,
+    db: Session | None = None,
+    entity_type: str = "image_asset",
+    institution_id: uuid.UUID | None = None,
+    uploaded_by_user_id: uuid.UUID | None = None,
 ) -> str:
-    _, ext, _, content = await _read_and_validate_upload(upload, ALLOWED_IMAGE_SPECS)
+    original_name, ext, declared_mime, content = await _read_and_validate_upload(upload, ALLOWED_IMAGE_SPECS)
+    run_malware_scan_hook(
+        content,
+        original_name,
+        mime_type=declared_mime,
+        entity_type=entity_type,
+        db=db,
+        institution_id=institution_id,
+        uploaded_by_user_id=uploaded_by_user_id,
+    )
     base_dir = Path(settings.STORAGE_BASE_DIR).resolve()
     relative_path = sub_folder / f"{uuid.uuid4().hex}{ext}"
     destination = ensure_within_base(base_dir, base_dir / relative_path)

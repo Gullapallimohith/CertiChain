@@ -4,7 +4,7 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_institution, get_current_user, require_roles
+from app.api.deps import get_current_institution, require_roles
 from app.core.rate_limit import limiter
 from app.database.session import get_db
 from app.models.batch import CertificateIssuanceBatch

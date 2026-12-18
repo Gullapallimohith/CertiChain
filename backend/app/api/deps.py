@@ -66,6 +66,29 @@ def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User account not found or inactive.",
         )
+
+    token_tv = int(payload.get("tv", 1))
+    if token_tv != user.token_version:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session has been invalidated. Please sign in again.",
+        )
+
+    if user.role == UserRole.INSTITUTION:
+        owns_inst = db.scalar(select(Institution.id).where(Institution.owner_user_id == user.id))
+        if not owns_inst:
+            active_rep = db.scalar(
+                select(InstitutionRepresentative.id).where(
+                    InstitutionRepresentative.user_id == user.id,
+                    InstitutionRepresentative.is_active.is_(True),
+                    InstitutionRepresentative.invitation_status == RepresentativeInvitationStatus.ACTIVE,
+                )
+            )
+            if not active_rep:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Institution representative access is deactivated or pending.",
+                )
     return user
 
 

@@ -13,6 +13,10 @@ const ROLE_DASHBOARD_PATH = {
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [mfaRequired, setMfaRequired] = useState(false)
+  const [totpCode, setTotpCode] = useState('')
+  const [recoveryCode, setRecoveryCode] = useState('')
+  const [useRecovery, setUseRecovery] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const { login, setPreviewRole } = useAuth()
@@ -29,14 +33,22 @@ export default function LoginPage() {
 
     setSubmitting(true)
     try {
-      const user = await login(email.trim(), password)
+      const user = await login(email.trim(), password, {
+        totpCode: !useRecovery && totpCode.trim() ? totpCode.trim() : undefined,
+        recoveryCode: useRecovery && recoveryCode.trim() ? recoveryCode.trim() : undefined,
+      })
       const fallback = ROLE_DASHBOARD_PATH[user.role] || '/'
       const from = location.state?.from
       const target =
         from && (!from.startsWith('/dashboard/') || from.startsWith(fallback)) ? from : fallback
       navigate(target, { replace: true })
     } catch (err) {
-      setErrorMessage(err.message || 'Authentication failed. Please check your credentials.')
+      if (err?.status === 403 && String(err?.message || '').includes('MFA_REQUIRED')) {
+        setMfaRequired(true)
+        setErrorMessage('Two-factor authentication is enabled on this account. Enter your 6-digit OTP or recovery code.')
+      } else {
+        setErrorMessage(err.message || 'Authentication failed. Please check your credentials.')
+      }
     } finally {
       setSubmitting(false)
     }
@@ -81,7 +93,7 @@ export default function LoginPage() {
 
         <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-amber-900">
-            Future-Phase UI Previews (Phases 5–8)
+            Unauthenticated UI Previews (Demo Layout Only)
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
             {[
@@ -135,10 +147,18 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Password</label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="login-password" className="block text-xs font-semibold text-slate-700">
+                Password
+              </label>
+              <Link to="/forgot-password" className="text-xs font-semibold text-indigo-600 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative mt-1.5">
               <Lock className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
               <input
+                id="login-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -148,6 +168,45 @@ export default function LoginPage() {
               />
             </div>
           </div>
+
+          {mfaRequired && (
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-mfa" className="text-xs font-bold text-indigo-950">
+                  {useRecovery ? 'Single-Use Recovery Code' : 'Authenticator 6-Digit OTP'}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setUseRecovery((v) => !v)}
+                  className="text-[11px] font-semibold text-indigo-700 underline"
+                >
+                  {useRecovery ? 'Use 6-digit OTP instead' : 'Use recovery code instead'}
+                </button>
+              </div>
+              {useRecovery ? (
+                <input
+                  id="login-mfa"
+                  type="text"
+                  required
+                  value={recoveryCode}
+                  onChange={(e) => setRecoveryCode(e.target.value)}
+                  placeholder="XXXXX-XXXXX"
+                  className="w-full rounded-xl border border-indigo-300 bg-white px-3 py-2 font-mono text-sm uppercase outline-none focus:border-indigo-600"
+                />
+              ) : (
+                <input
+                  id="login-mfa"
+                  type="text"
+                  required
+                  maxLength={8}
+                  value={totpCode}
+                  onChange={(e) => setTotpCode(e.target.value)}
+                  placeholder="123456"
+                  className="w-full rounded-xl border border-indigo-300 bg-white px-3 py-2 font-mono text-sm outline-none focus:border-indigo-600"
+                />
+              )}
+            </div>
+          )}
 
           <button
             type="submit"

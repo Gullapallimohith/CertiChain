@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Search, History, Lock, QrCode, FileCheck2, Upload, FileText, BarChart3 } from 'lucide-react'
+import { Search, History, Lock, QrCode, FileCheck2, Upload, FileText, BarChart3, KeyRound } from 'lucide-react'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
 import EmptyState from '../../components/common/EmptyState'
+import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
 import VerificationResultCard from '../../components/verification/VerificationResultCard'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
@@ -79,6 +80,7 @@ export default function EmployerDashboard() {
     { id: 'pdf', label: 'PDF Integrity Check', icon: Upload },
     { id: 'history', label: 'Verification Analytics & History', icon: BarChart3, badge: historyRows.length },
     { id: 'legacy', label: 'Legacy Guide', icon: Lock },
+    ...(isAuthenticated ? [{ id: 'security', label: 'Security & MFA', icon: KeyRound }] : []),
   ]
 
   const handleLookup = async (e) => {
@@ -308,6 +310,8 @@ export default function EmployerDashboard() {
           </ul>
         </div>
       )}
+
+      {activeTab === 'security' && isAuthenticated && <AccountSecurityPanel />}
     </DashboardLayout>
   )
 }

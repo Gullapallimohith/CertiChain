@@ -6,10 +6,10 @@ from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_institution, get_current_user, require_roles
+from app.api.deps import get_current_institution, require_roles
 from app.database.session import get_db
 from app.models.certificate import Certificate
-from app.models.enums import InstitutionStatus, UserRole
+from app.models.enums import UserRole
 from app.models.institution import Institution
 from app.models.revocation import CertificateRevocation
 from app.models.student import Student
@@ -23,6 +23,7 @@ from app.schemas.revocation import (
     RevocationPrepareResponse,
     RevocationTxSubmitRequest,
 )
+from app.services.malware_service import scan_and_enforce_upload
 from app.services.revocation_service import (
     admin_execute_emergency_revocation,
     admin_mark_revocation_under_review,
@@ -74,7 +75,17 @@ async def upload_revocation_evidence(
     rev = db.get(CertificateRevocation, revocation_id)
     if not rev or rev.institution_id != institution.id:
         raise HTTPException(status_code=404, detail="Revocation request not found for this institution.")
-    s_name, s_ext, _mime, s_bytes = await _read_and_validate_upload(file, ALLOWED_DOCUMENT_SPECS)
+    s_name, s_ext, s_mime, s_bytes = await _read_and_validate_upload(file, ALLOWED_DOCUMENT_SPECS)
+    scan_and_enforce_upload(
+        content=s_bytes,
+        original_filename=s_name,
+        mime_type=s_mime,
+        entity_type="revocation_evidence",
+        db=db,
+        entity_id=rev.id,
+        institution_id=institution.id,
+        uploaded_by_user_id=current_user.id,
+    )
     rel = Path("revocations") / str(institution.id) / f"ev_{secrets.token_hex(6)}{s_ext}"
     write_private_bytes(relative_path=rel, content=s_bytes, overwrite=False)
     rev.supporting_doc_path = rel.as_posix()

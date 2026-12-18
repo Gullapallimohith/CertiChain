@@ -8,7 +8,6 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.models.certificate import Certificate
 from app.models.enums import (
     CertificateStatus,
@@ -27,6 +26,7 @@ from app.models.verification_request import (
     CertificateVerificationRequest,
     LegacyVerificationAuditLog,
     LegacyVerificationDocument,
+    LegacyVerificationReportVersion,
 )
 from app.schemas.legacy import (
     LegacyInstitutionComparisonRead,
@@ -35,6 +35,7 @@ from app.schemas.legacy import (
 from app.services.audit_service import record_audit_log
 from app.services.certificate_service import CERT_TYPE_LABELS, build_verification_url
 from app.services.legacy_report_service import render_legacy_verification_report_pdf
+from app.services.malware_service import scan_and_enforce_upload
 from app.services.notification_service import create_notification
 from app.services.qr_service import generate_qr_png_bytes
 from app.services.storage_service import (
@@ -211,6 +212,7 @@ def to_legacy_detail(
         suspicious_reason=req.suspicious_reason,
         documents=req.documents,
         audit_logs=req.audit_logs,
+        report_versions=req.report_versions,
         institutional_comparison=comp,
         created_at=req.created_at,
         updated_at=req.updated_at,
@@ -245,6 +247,15 @@ async def submit_legacy_verification_request(
     # Strictly validate main legacy certificate PDF (.pdf, MIME, %PDF- magic bytes, max size)
     pdf_only_spec = {".pdf": ALLOWED_DOCUMENT_SPECS[".pdf"]}
     orig_name, _ext, mime_type, pdf_bytes = await _read_and_validate_upload(certificate_pdf, pdf_only_spec)
+    scan_and_enforce_upload(
+        content=pdf_bytes,
+        original_filename=orig_name,
+        mime_type=mime_type,
+        entity_type="legacy_certificate",
+        db=db,
+        institution_id=institution.id,
+        uploaded_by_user_id=student_user.id,
+    )
     pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest().lower()
 
     clean_orig_num = original_certificate_number.strip()
@@ -348,6 +359,15 @@ async def submit_legacy_verification_request(
         if not sup or not sup.filename:
             continue
         s_name, s_ext, s_mime, s_bytes = await _read_and_validate_upload(sup, ALLOWED_DOCUMENT_SPECS)
+        scan_and_enforce_upload(
+            content=s_bytes,
+            original_filename=s_name,
+            mime_type=s_mime,
+            entity_type="legacy_supporting",
+            db=db,
+            institution_id=institution.id,
+            uploaded_by_user_id=student_user.id,
+        )
         s_sha = hashlib.sha256(s_bytes).hexdigest().lower()
         s_rel = Path("legacy") / str(institution.id) / request_code / f"support_{uuid.uuid4().hex[:8]}{s_ext}"
         write_private_bytes(relative_path=s_rel, content=s_bytes, overwrite=False)
@@ -420,6 +440,15 @@ async def submit_additional_legacy_info(
         if not sup or not sup.filename:
             continue
         s_name, s_ext, s_mime, s_bytes = await _read_and_validate_upload(sup, ALLOWED_DOCUMENT_SPECS)
+        scan_and_enforce_upload(
+            content=s_bytes,
+            original_filename=s_name,
+            mime_type=s_mime,
+            entity_type="legacy_additional_info",
+            db=db,
+            institution_id=req.target_institution_id,
+            uploaded_by_user_id=student_user.id,
+        )
         s_sha = hashlib.sha256(s_bytes).hexdigest().lower()
         s_rel = (
             Path("legacy")
@@ -657,8 +686,27 @@ def _finalize_institution_verified_legacy(
         qr_png_bytes=qr_bytes,
         decision_notes=req.decision_notes,
     )
-    report_rel = Path("legacy") / str(institution.id) / req.request_code / "verification_report.pdf"
-    write_private_bytes(relative_path=report_rel, content=report_bytes, overwrite=True)
+    existing_ver_count = (
+        db.scalar(
+            select(func.count(LegacyVerificationReportVersion.id)).where(
+                LegacyVerificationReportVersion.verification_request_id == req.id
+            )
+        )
+        or 0
+    )
+    v_num = existing_ver_count + 1
+    report_rel = Path("legacy") / str(institution.id) / req.request_code / f"verification_report_v{v_num}.pdf"
+    write_private_bytes(relative_path=report_rel, content=report_bytes, overwrite=False)
+    db.add(
+        LegacyVerificationReportVersion(
+            verification_request_id=req.id,
+            version_number=v_num,
+            storage_path=report_rel.as_posix(),
+            report_hash_sha256=hashlib.sha256(report_bytes).hexdigest(),
+            verification_status_snapshot="INSTITUTION_VERIFIED",
+            blockchain_tx_hash=None,
+        )
+    )
 
     cert = Certificate(
         certificate_code=req.request_code,
@@ -734,6 +782,25 @@ def regenerate_legacy_verification_report(
         blockchain_network=cert.blockchain_network,
         decision_notes=req.decision_notes,
     )
-    report_rel = Path("legacy") / str(institution.id) / req.request_code / "verification_report.pdf"
-    write_private_bytes(relative_path=report_rel, content=report_bytes, overwrite=True)
+    existing_ver_count = (
+        db.scalar(
+            select(func.count(LegacyVerificationReportVersion.id)).where(
+                LegacyVerificationReportVersion.verification_request_id == req.id
+            )
+        )
+        or 0
+    )
+    v_num = existing_ver_count + 1
+    report_rel = Path("legacy") / str(institution.id) / req.request_code / f"verification_report_v{v_num}.pdf"
+    write_private_bytes(relative_path=report_rel, content=report_bytes, overwrite=False)
+    db.add(
+        LegacyVerificationReportVersion(
+            verification_request_id=req.id,
+            version_number=v_num,
+            storage_path=report_rel.as_posix(),
+            report_hash_sha256=hashlib.sha256(report_bytes).hexdigest(),
+            verification_status_snapshot=req.status.value,
+            blockchain_tx_hash=req.blockchain_tx_hash,
+        )
+    )
     req.verification_report_path = report_rel.as_posix()

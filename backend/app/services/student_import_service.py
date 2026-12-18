@@ -20,6 +20,7 @@ from app.schemas.student import (
     StudentImportPreviewRow,
 )
 from app.services.audit_service import record_audit_log
+from app.services.malware_service import scan_and_enforce_upload
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
@@ -136,7 +137,12 @@ def build_error_report_csv(error_rows: list[dict]) -> bytes:
     return out.getvalue().encode("utf-8")
 
 
-async def _parse_spreadsheet_bytes(upload: UploadFile) -> tuple[str, str, list[str], list[dict[str, object]]]:
+async def _parse_spreadsheet_bytes(
+    upload: UploadFile,
+    *,
+    db: Session | None = None,
+    institution_id=None,
+) -> tuple[str, str, list[str], list[dict[str, object]]]:
     filename = Path(upload.filename or "import").name.strip()
     ext = Path(filename).suffix.lower()
     if ext not in (".xlsx", ".csv"):
@@ -163,6 +169,16 @@ async def _parse_spreadsheet_bytes(upload: UploadFile) -> tuple[str, str, list[s
     raw = b"".join(chunks)
     if not raw:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Uploaded spreadsheet is empty.")
+
+    scan_and_enforce_upload(
+        content=raw,
+        original_filename=filename,
+        mime_type=upload.content_type
+        or ("text/csv" if ext == ".csv" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+        entity_type="student_import_spreadsheet",
+        db=db,
+        institution_id=institution_id,
+    )
 
     if ext == ".xlsx":
         if not raw.startswith(b"PK\x03\x04"):
@@ -333,7 +349,9 @@ async def preview_student_import(
     upload: UploadFile,
     column_mapping_json: str | None = None,
 ) -> StudentImportPreviewResponse:
-    filename, file_format, columns, records = await _parse_spreadsheet_bytes(upload)
+    filename, file_format, columns, records = await _parse_spreadsheet_bytes(
+        upload, db=db, institution_id=institution.id
+    )
     mapping = _suggest_mapping(columns)
     if column_mapping_json:
         try:

@@ -1,5 +1,4 @@
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
 import hashlib
 import io
 import uuid
@@ -13,11 +12,8 @@ from sqlalchemy import select
 from web3 import Web3
 
 from app.core.config import settings
-from app.database.session import get_db
-from app.main import app
-from app.models.audit_log import AuditLog
 from app.models.batch import CertificateIssuanceBatch, CertificateIssuanceBatchItem
-from app.models.blockchain import BlockchainReconciliationRecord, BlockchainTransaction
+from app.models.blockchain import BlockchainTransaction
 from app.models.certificate import Certificate
 from app.models.enums import (
     BatchItemStatus,
@@ -25,16 +21,9 @@ from app.models.enums import (
     BlockchainTransactionStatus,
     BlockchainTransactionType,
     CertificateStatus,
-    CredentialOrigin,
-    NotificationType,
-    RevocationReasonCode,
     RevocationRequestStatus,
-    VerificationRequestStatus,
 )
-from app.models.institution import Institution
-from app.models.notification import Notification
 from app.models.revocation import CertificateRevocation
-from app.models.verification_request import CertificateVerificationRequest
 from app.services.blockchain_client import get_contract, get_web3_client, load_deployment_config
 from app.services.blockchain_tx_service import _handle_tx_failure_notifications
 from app.services.bulk_issuance_service import process_pending_batches, process_single_batch, recover_interrupted_batches

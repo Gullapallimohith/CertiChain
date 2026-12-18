@@ -81,7 +81,15 @@ export default function Footer() {
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
           <p>&copy; {new Date().getFullYear()} CertiChain — B.Tech CSE Final-Year Major Project.</p>
-          <p>SHA-256 Document Integrity &bull; RBAC &bull; Masked Public Disclosure</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/privacy" className="hover:text-white">
+              Privacy Notice
+            </Link>
+            <Link to="/terms" className="hover:text-white">
+              Terms &amp; Scope
+            </Link>
+            <span>SHA-256 Document Integrity &bull; RBAC &bull; Masked Public Disclosure</span>
+          </div>
         </div>
       </div>
     </footer>

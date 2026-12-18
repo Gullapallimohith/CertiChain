@@ -21,11 +21,13 @@ import {
   BarChart3,
   Ban,
   X,
+  KeyRound,
 } from 'lucide-react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
 import EmptyState from '../../components/common/EmptyState'
+import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import StudentManagementPanel from '../../components/institution/StudentManagementPanel'
@@ -206,6 +208,7 @@ export default function InstitutionDashboard() {
     { id: 'representatives', label: 'Representatives', icon: Users, badge: representatives.length },
     { id: 'history', label: 'Verification Timeline', icon: History },
     { id: 'audit', label: 'Activity Logs', icon: ScrollText },
+    { id: 'security', label: 'Security & MFA', icon: KeyRound },
   ]
 
   const status = institution?.status || user.institutionStatus || 'PENDING'
@@ -699,6 +702,8 @@ export default function InstitutionDashboard() {
       {activeTab === 'legacy' && <InstitutionLegacyPanel institution={institution} onUpdated={loadAll} />}
 
       {activeTab === 'analytics' && <InstitutionAnalyticsPanel />}
+
+      {activeTab === 'security' && <AccountSecurityPanel />}
 
       {previewDoc && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">

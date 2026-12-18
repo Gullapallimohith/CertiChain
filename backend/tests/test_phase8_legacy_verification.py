@@ -14,17 +14,12 @@ from app.database.session import get_db
 from app.main import app
 from app.models.audit_log import AuditLog
 from app.models.blockchain import BlockchainTransaction
-from app.models.certificate import Certificate
 from app.models.enums import (
     BlockchainTransactionStatus,
     BlockchainTransactionType,
-    CertificateStatus,
-    CredentialOrigin,
-    InstitutionStatus,
     VerificationRequestStatus,
 )
-from app.models.institution import Institution
-from app.models.verification_request import CertificateVerificationRequest, LegacyVerificationAuditLog
+from app.models.verification_request import CertificateVerificationRequest
 from app.services.blockchain_client import get_contract, get_web3_client, load_deployment_config
 from app.services.blockchain_tx_service import _handle_tx_failure_notifications
 from tests.conftest import TestingSessionLocal, auth_headers, login_and_get_token

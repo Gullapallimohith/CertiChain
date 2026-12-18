@@ -3,10 +3,30 @@ import uuid
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.models.enums import NotificationType, UserRole
 from app.models.institution import Institution, InstitutionRepresentative
 from app.models.notification import Notification
 from app.models.user import User
+from app.services.email_service import queue_email
+
+EMAIL_NOTIFICATION_TYPES = {
+    NotificationType.APPROVED,
+    NotificationType.REJECTED,
+    NotificationType.SUSPENDED,
+    NotificationType.REACTIVATED,
+    NotificationType.DOCUMENTS_REQUESTED,
+    NotificationType.REPRESENTATIVE_INVITATION,
+    NotificationType.STUDENT_ACCOUNT_INVITATION,
+    NotificationType.CERTIFICATE_AVAILABLE,
+    NotificationType.CERTIFICATE_BLOCKCHAIN_REGISTERED,
+    NotificationType.CERTIFICATE_REPLACED,
+    NotificationType.LEGACY_INSTITUTION_VERIFIED,
+    NotificationType.LEGACY_REQUEST_REJECTED,
+    NotificationType.LEGACY_ADDITIONAL_INFO_REQUIRED,
+    NotificationType.LEGACY_BLOCKCHAIN_REGISTERED,
+    NotificationType.REVOCATION_CONFIRMED,
+}
 
 
 def create_notification(
@@ -27,6 +47,23 @@ def create_notification(
         is_read=False,
     )
     db.add(notif)
+
+    if settings.EMAIL_ENABLED and notification_type in EMAIL_NOTIFICATION_TYPES:
+        recipient = db.get(User, user_id)
+        if recipient and recipient.is_active and recipient.email:
+            queue_email(
+                db,
+                recipient_email=recipient.email,
+                subject=f"CertiChain: {title[:180]}",
+                template_name=notification_type.value.lower(),
+                greeting=f"Hello {recipient.full_name},",
+                body_lines=[message],
+                cta_label="Open CertiChain Portal",
+                cta_url=f"{settings.FRONTEND_BASE_URL.rstrip('/')}/login",
+                related_entity_type="notification",
+                related_entity_id=institution_id or user_id,
+            )
+
     return notif
 
 

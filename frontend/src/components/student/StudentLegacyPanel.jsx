@@ -615,6 +615,29 @@ export default function StudentLegacyPanel({ onDataChanged }) {
                     </button>
                   )}
 
+                  {selectedReq.report_versions?.length > 0 && (
+                    <div className="w-full pt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600">
+                      <span className="font-semibold">Preserved Report History:</span>
+                      {selectedReq.report_versions.map((rv) => (
+                        <button
+                          key={rv.id}
+                          type="button"
+                          onClick={() =>
+                            handleOpenBlob(
+                              `/legacy/requests/${selectedReq.id}/report-versions/${rv.id}/download`,
+                              `Verification Report v${rv.version_number}`,
+                              `${selectedReq.request_code}_verification_report_v${rv.version_number}.pdf`,
+                              true,
+                            )
+                          }
+                          className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono font-semibold text-slate-700 hover:bg-slate-100"
+                        >
+                          v{rv.version_number} ({rv.verification_status_snapshot.slice(0, 14)})
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
                   {selectedReq.qr_available && (
                     <button
                       type="button"

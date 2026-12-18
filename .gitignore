@@ -24,10 +24,12 @@ blockchain/cache/
 blockchain/artifacts/
 blockchain/typechain-types/
 
-# Private Storage & Uploads
+# Private Storage, Backups & Uploads
 backend/storage/
 backend/tests/test_storage/
 storage/
+backups/
+*.dump
 *.pdf
 *.sqlite
 !documentation/*.pdf

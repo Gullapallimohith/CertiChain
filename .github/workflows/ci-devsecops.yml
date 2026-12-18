@@ -1,0 +1,133 @@
+name: CertiChain CI & DevSecOps
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend-tests-and-security:
+    name: Backend Tests, Ruff & pip-audit
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: certichain
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: certichain_test_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U certichain -d certichain_test_db"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install backend dependencies and security linters
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff==0.8.6 pip-audit==2.7.3
+      - name: Run Ruff lint
+        working-directory: backend
+        run: ruff check app tests
+      - name: Run pip-audit dependency scan
+        working-directory: backend
+        run: pip-audit -r requirements.txt
+      - name: Run Alembic migrations & Pytest suite against PostgreSQL 16
+        working-directory: backend
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql+psycopg://certichain:ci_test_password@127.0.0.1:5432/certichain_test_db
+          TEST_DATABASE_URL: postgresql+psycopg://certichain:ci_test_password@127.0.0.1:5432/certichain_test_db
+          SECRET_KEY: ci-only-ephemeral-secret-key-0123456789abcdef0123456789abcdef
+          MALWARE_SCAN_ENABLED: "false"
+          EMAIL_ENABLED: "false"
+        run: |
+          alembic upgrade head
+          pytest -v -k "not blockchain and not legacy and not bulk"
+
+  frontend-build-and-audit:
+    name: Frontend Build & Audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend packages
+        working-directory: frontend
+        run: npm ci
+      - name: Build production bundle
+        working-directory: frontend
+        run: npm run build
+      - name: Audit npm dependencies
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=critical
+
+  blockchain-compile-test-lint-slither:
+    name: Smart Contracts (Hardhat, Solhint, Slither)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: blockchain/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install blockchain packages
+        working-directory: blockchain
+        run: npm ci
+      - name: Compile contracts & run Solhint + Hardhat tests
+        working-directory: blockchain
+        run: |
+          npx hardhat compile
+          npm run lint:sol
+          npx hardhat test
+      - name: Run Slither static analysis
+        working-directory: blockchain
+        run: |
+          pip install slither-analyzer==0.10.4 solc-select==1.0.4
+          solc-select install 0.8.24
+          solc-select use 0.8.24
+          slither contracts/CertificateRegistry.sol --solc-remaps "@openzeppelin/contracts=node_modules/@openzeppelin/contracts" --exclude-informational
+
+  secret-and-container-scan:
+    name: Secret Scan (Gitleaks) & Docker Image Validation (Trivy)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scan repository & history with Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Validate production Docker builds
+        run: |
+          docker build -f backend/Dockerfile.prod -t certichain-backend:ci backend
+          docker build -f frontend/Dockerfile.prod -t certichain-frontend:ci frontend
+      - name: Scan Docker filesystems with Trivy
+        uses: aquasecurity/trivy-action@0.29.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true

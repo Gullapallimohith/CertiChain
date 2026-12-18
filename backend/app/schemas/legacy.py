@@ -45,6 +45,17 @@ class LegacyInstitutionComparisonRead(BaseModel):
     graduation_year_matches: bool | None = None
 
 
+class LegacyReportVersionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    version_number: int
+    report_hash_sha256: str
+    verification_status_snapshot: str
+    blockchain_tx_hash: str | None = None
+    created_at: datetime
+
+
 class LegacyRequestDetailRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -82,6 +93,7 @@ class LegacyRequestDetailRead(BaseModel):
     suspicious_reason: str | None = None
     documents: list[LegacyDocumentRead] = []
     audit_logs: list[LegacyAuditLogRead] = []
+    report_versions: list[LegacyReportVersionRead] = []
     institutional_comparison: LegacyInstitutionComparisonRead | None = None
     created_at: datetime
     updated_at: datetime

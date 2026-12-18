@@ -37,7 +37,9 @@ from app.schemas.institution import (
     RepresentativeUpdate,
     VerificationHistoryRead,
 )
+from app.core.config import settings
 from app.services.audit_service import record_audit_log
+from app.services.email_service import queue_email
 from app.services.institution_service import resubmit_institution_application
 from app.services.notification_service import create_notification
 from app.services.storage_service import resolve_stored_document_path, save_image_asset, save_institution_document
@@ -71,7 +73,14 @@ async def upload_institution_branding(
 ) -> dict:
     if asset_type not in ("logo", "seal", "signature"):
         raise HTTPException(status_code=400, detail="asset_type must be logo, seal, or signature.")
-    rel_path = await save_image_asset(sub_folder=Path("branding") / str(institution.id), upload=file)
+    rel_path = await save_image_asset(
+        sub_folder=Path("branding") / str(institution.id),
+        upload=file,
+        db=db,
+        entity_type=f"institution_{asset_type}",
+        institution_id=institution.id,
+        uploaded_by_user_id=institution.owner_user_id,
+    )
     setattr(institution, f"{asset_type}_storage_path", rel_path)
     db.commit()
     return {"asset_type": asset_type, "uploaded": True}
@@ -199,7 +208,12 @@ async def upload_institution_document(
     current_user: User = Depends(require_roles(UserRole.INSTITUTION)),
     db: Session = Depends(get_db),
 ) -> InstitutionDocument:
-    saved = await save_institution_document(institution_id=institution.id, upload=file)
+    saved = await save_institution_document(
+        institution_id=institution.id,
+        upload=file,
+        db=db,
+        uploaded_by_user_id=current_user.id,
+    )
     doc = InstitutionDocument(
         institution_id=institution.id,
         uploaded_by_user_id=current_user.id,
@@ -437,17 +451,33 @@ def invite_or_add_representative(
         },
         request=request,
     )
+    email_delivery_status = "LINKED_TO_EXISTING_INSTITUTION_ACCOUNT"
+    if raw_token:
+        invite_url = f"{settings.FRONTEND_BASE_URL.rstrip('/')}/accept-invite?token={raw_token}"
+        email_entry = queue_email(
+            db,
+            recipient_email=rep.official_email,
+            subject=f"CertiChain Representative Invitation — {institution.name}",
+            template_name="representative_invitation",
+            greeting=f"Hello {rep.full_name},",
+            body_lines=[
+                f"{institution.name} has invited you as an authorized representative ({rep.designation}).",
+                "Use the link below to activate your account and set your password.",
+            ],
+            cta_label="Activate Representative Account",
+            cta_url=invite_url,
+            related_entity_type="institution_representative",
+            related_entity_id=rep.id,
+        )
+        email_delivery_status = email_entry.status
+
     db.commit()
     db.refresh(rep)
 
     return RepresentativeInviteResponse(
         representative=RepresentativeRead.model_validate(rep),
         activation_token=raw_token,
-        email_delivery_status=(
-            "SMTP_NOT_CONFIGURED_USE_ACTIVATION_TOKEN"
-            if raw_token
-            else "LINKED_TO_EXISTING_INSTITUTION_ACCOUNT"
-        ),
+        email_delivery_status=email_delivery_status,
     )
 
 

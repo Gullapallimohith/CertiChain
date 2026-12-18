@@ -16,6 +16,7 @@ function normalizeUserSummary(raw) {
     institutionId: raw.institution_id || null,
     institutionStatus: raw.institution_status || null,
     canIssueCertificates: Boolean(raw.can_issue_certificates),
+    totpEnabled: Boolean(raw.totp_enabled),
   }
 }
 
@@ -56,10 +57,16 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('certichain:unauthorized', handleUnauthorized)
   }, [refreshSession])
 
-  const login = useCallback(async (email, password) => {
+  const login = useCallback(async (email, password, mfa = {}) => {
     abortAndResetSessionRequests()
-    const { data } = await api.post('/auth/login', { email, password })
+    const payload = { email, password }
+    if (mfa.totpCode) payload.totp_code = mfa.totpCode
+    if (mfa.recoveryCode) payload.recovery_code = mfa.recoveryCode
+    const { data } = await api.post('/auth/login', payload)
     localStorage.setItem('certichain_access_token', data.access_token)
+    if (data.refresh_token) {
+      localStorage.setItem('certichain_refresh_token', data.refresh_token)
+    }
     const normalized = normalizeUserSummary(data.user)
     setAuthenticatedUser(normalized)
     return normalized
@@ -87,8 +94,10 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     const existingToken = localStorage.getItem('certichain_access_token')
+    const existingRefresh = localStorage.getItem('certichain_refresh_token')
     // Clear client session and cancel in-flight authenticated requests synchronously first
     localStorage.removeItem('certichain_access_token')
+    localStorage.removeItem('certichain_refresh_token')
     setAuthenticatedUser(null)
     setPreviewRole('STUDENT')
     setAuthLoading(false)
@@ -97,7 +106,7 @@ export function AuthProvider({ children }) {
       if (existingToken) {
         await api.post(
           '/auth/logout',
-          {},
+          existingRefresh ? { refresh_token: existingRefresh } : {},
           {
             _skipSessionAbort: true,
             headers: { Authorization: `Bearer ${existingToken}` },

@@ -37,6 +37,15 @@ services:
       ADMIN_SIGNER_PRIVATE_KEY: ${ADMIN_SIGNER_PRIVATE_KEY:-}
       REQUIRED_CONFIRMATIONS: ${REQUIRED_CONFIRMATIONS:-1}
       BLOCK_EXPLORER_BASE_URL: ${BLOCK_EXPLORER_BASE_URL:-}
+      BLOCKCHAIN_NETWORK_NAME: ${BLOCKCHAIN_NETWORK_NAME:-docker}
+      MALWARE_SCAN_ENABLED: ${MALWARE_SCAN_ENABLED:-true}
+      CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
+      CLAMAV_PORT: ${CLAMAV_PORT:-3310}
+      MALWARE_FAIL_CLOSED: ${MALWARE_FAIL_CLOSED:-false}
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-noreply@certichain.local}
     ports:
       - "8000:8000"
     volumes:
@@ -84,6 +93,28 @@ services:
       retries: 10
       start_period: 5s
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: certichain-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  clamav:
+    image: clamav/clamav-debian:latest
+    container_name: certichain-clamav
+    restart: unless-stopped
+    mem_limit: 2g
+    volumes:
+      - certichain_clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck.sh || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
 volumes:
   certichain_pgdata:
     name: certichain_pgdata
@@ -95,3 +126,5 @@ volumes:
     name: certichain_blockchain_nm
   certichain_chaindata:
     name: certichain_chaindata
+  certichain_clamav_db:
+    name: certichain_clamav_db

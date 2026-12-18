@@ -122,6 +122,12 @@ class CertificateVerificationRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         cascade="all, delete-orphan",
         order_by="LegacyVerificationAuditLog.created_at.asc()",
     )
+    report_versions: Mapped[list["LegacyVerificationReportVersion"]] = relationship(
+        "LegacyVerificationReportVersion",
+        back_populates="verification_request",
+        cascade="all, delete-orphan",
+        order_by="LegacyVerificationReportVersion.version_number.asc()",
+    )
 
 
 class LegacyVerificationDocument(UUIDPrimaryKeyMixin, TimestampMixin, Base):
@@ -176,4 +182,25 @@ class LegacyVerificationAuditLog(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     verification_request: Mapped["CertificateVerificationRequest"] = relationship(
         "CertificateVerificationRequest",
         back_populates="audit_logs",
+    )
+
+
+class LegacyVerificationReportVersion(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "legacy_verification_report_versions"
+
+    verification_request_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificate_verification_requests.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    storage_path: Mapped[str] = mapped_column(String(512), nullable=False)
+    report_hash_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    verification_status_snapshot: Mapped[str] = mapped_column(String(80), nullable=False)
+    blockchain_tx_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
+
+    verification_request: Mapped["CertificateVerificationRequest"] = relationship(
+        "CertificateVerificationRequest",
+        back_populates="report_versions",
     )

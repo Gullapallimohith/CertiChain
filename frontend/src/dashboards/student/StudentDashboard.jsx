@@ -14,11 +14,13 @@ import {
   Blocks,
   Bell,
   X,
+  KeyRound,
 } from 'lucide-react'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
 import EmptyState from '../../components/common/EmptyState'
+import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
 import TransactionDetailsModal from '../../components/blockchain/TransactionDetailsModal'
 import StudentLegacyPanel from '../../components/student/StudentLegacyPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
@@ -143,6 +145,7 @@ export default function StudentDashboard() {
     { id: 'certificates', label: 'My Certificates', icon: Award, badge: certificates.length },
     { id: 'legacy', label: 'Legacy Certificates', icon: FileUp },
     { id: 'link', label: 'Link Academic Record', icon: Link2 },
+    { id: 'security', label: 'Security & MFA', icon: KeyRound },
   ]
 
   return (
@@ -406,6 +409,8 @@ export default function StudentDashboard() {
       )}
 
       {activeTab === 'legacy' && <StudentLegacyPanel onDataChanged={loadStudentData} />}
+
+      {activeTab === 'security' && <AccountSecurityPanel />}
 
       {previewPdf && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">

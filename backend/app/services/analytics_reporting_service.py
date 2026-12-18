@@ -2,7 +2,6 @@ from collections import defaultdict
 import csv
 from datetime import date, datetime, time, timezone
 import io
-import uuid
 from fastapi import HTTPException, Request
 from openpyxl import Workbook
 from reportlab.lib import colors
@@ -528,8 +527,8 @@ def generate_institution_report_export(
             rows.append([r.request_code or str(r.id), str(r.certificate_id), r.reason_code, r.request_status.value, r.requires_admin_approval, r.blockchain_tx_hash or "", r.revoked_at.isoformat() if r.revoked_at else ""])
     elif rt == "legacy_verifications":
         headers = ["Request Code", "Student Name", "Reg No", "Orig Cert No", "Degree", "Year", "Status", "Tx Hash"]
-        for l in db.scalars(select(CertificateVerificationRequest).where(CertificateVerificationRequest.target_institution_id == institution.id).order_by(CertificateVerificationRequest.created_at.desc())):
-            rows.append([l.request_code, l.claimed_student_name, l.claimed_registration_number, l.original_certificate_number or "", l.claimed_degree_or_course, l.claimed_graduation_year, l.status.value, l.blockchain_tx_hash or ""])
+        for leg in db.scalars(select(CertificateVerificationRequest).where(CertificateVerificationRequest.target_institution_id == institution.id).order_by(CertificateVerificationRequest.created_at.desc())):
+            rows.append([leg.request_code, leg.claimed_student_name, leg.claimed_registration_number, leg.original_certificate_number or "", leg.claimed_degree_or_course, leg.claimed_graduation_year, leg.status.value, leg.blockchain_tx_hash or ""])
     elif rt == "monthly_analytics":
         analytics = get_institution_analytics(db, institution=institution, date_from=date_from, date_to=date_to)
         headers = ["Month", "Generated Certificates", "Blockchain Registered", "Revoked"]
@@ -586,8 +585,8 @@ def generate_admin_report_export(
             rows.append([r.request_code or str(r.id), str(r.certificate_id), str(r.institution_id or ""), r.reason_code, r.request_status.value, r.is_emergency_admin_action, r.blockchain_tx_hash or ""])
     elif rt == "legacy_verifications":
         headers = ["Request Code", "Target Inst ID", "Orig Cert No", "Degree", "Year", "Status", "Suspicious Flag"]
-        for l in db.scalars(select(CertificateVerificationRequest).order_by(CertificateVerificationRequest.created_at.desc()).limit(500)):
-            rows.append([l.request_code, str(l.target_institution_id), l.original_certificate_number or "", l.claimed_degree_or_course, l.claimed_graduation_year, l.status.value, l.suspicious_flag])
+        for leg in db.scalars(select(CertificateVerificationRequest).order_by(CertificateVerificationRequest.created_at.desc()).limit(500)):
+            rows.append([leg.request_code, str(leg.target_institution_id), leg.original_certificate_number or "", leg.claimed_degree_or_course, leg.claimed_graduation_year, leg.status.value, leg.suspicious_flag])
     elif rt == "audit_summary":
         headers = ["Action", "Entity Type", "Actor Role", "Timestamp"]
         for a in db.scalars(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(500)):

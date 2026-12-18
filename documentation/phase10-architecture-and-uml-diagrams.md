@@ -1,0 +1,380 @@
+# CertiChain — Complete Architecture & UML Diagrams (Phase 10)
+
+All 13 diagrams below reflect the implemented codebase across `frontend/`, `backend/`, `blockchain/`, PostgreSQL 16 (Alembic `0007_phase10_hardening`), ClamAV, Mailpit/SMTP, and Ethereum `CertificateRegistry.sol`.
+
+---
+
+## 1. System Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph Clients["Client Layer"]
+        Web["React 18 + Vite 6 + Tailwind v4 SPA"]
+        MM["MetaMask / EIP-1193 Wallet"]
+    end
+
+    subgraph Edge["Edge / Reverse Proxy (Prod)"]
+        Nginx["Nginx Unprivileged Reverse Proxy (:8080 / TLS)"]
+    end
+
+    subgraph API["Application Layer (FastAPI + Python 3.13)"]
+        Auth["Auth, RBAC, TOTP MFA & Session Hardening"]
+        Trust["Institution Trust & Representative Governance"]
+        Issue["Student Directory, PDF Studio & Batch Worker"]
+        Legacy["Legacy Verification & Versioned Report Engine"]
+        Revoke["Revocation Governance & Compliance Analytics"]
+        BCService["Web3.py Transaction, Event & Reconciliation Monitor"]
+    end
+
+    subgraph SecurityOps["Security & Async Services"]
+        Clam["ClamAV clamd (:3310 INSTREAM + Quarantine)"]
+        SMTP["SMTP Delivery Queue (Mailpit :1025 Dev / TLS SMTP Prod)"]
+    end
+
+    subgraph Data["Persistence & Ledger Layer"]
+        PG[("PostgreSQL 16 (SQLAlchemy + Alembic 0007)")]
+        Storage[("Private Storage Volume (certichain_storage)")]
+        Chain[("Ethereum Node (Anvil 31337 / Sepolia 11155111)")]
+    end
+
+    Web -->|"REST + Bearer JWT"| Nginx
+    Web -->|"EIP-1193 Sign / SendTx"| MM
+    Nginx --> API
+    MM -->|"Signed JSON-RPC Tx"| Chain
+    API --> PG
+    API --> Storage
+    API -->|"TCP zINSTREAM"| Clam
+    API -->|"SMTP / StartTLS"| SMTP
+    BCService -->|"Web3 JSON-RPC + Receipts"| Chain
+```
+
+---
+
+## 2. Use Case Diagram
+
+```mermaid
+flowchart LR
+    Admin["Actor: Super Admin"]
+    Inst["Actor: Institution Registrar / Rep"]
+    Stu["Actor: Student"]
+    Emp["Actor: Employer / Public Verifier"]
+
+    UC1(["Approve / Suspend / Reactivate Institution"])
+    UC2(["Authorize Institution Wallet On-Chain"])
+    UC3(["Execute Emergency Revocation & Monitor Health"])
+    UC4(["Manage Students & Excel/CSV Imports"])
+    UC5(["Generate PDFs, Bulk Batches & Register On-Chain"])
+    UC6(["Review Legacy Requests & Initiate Revocations"])
+    UC7(["Link Academic Record & Download Credentials"])
+    UC8(["Submit Unmodified Legacy Certificate PDF"])
+    UC9(["Verify by ID, QR Link, or PDF SHA-256 Upload"])
+    UC10(["Enroll TOTP 2FA & Manage Sessions"])
+
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC10
+    Inst --> UC4
+    Inst --> UC5
+    Inst --> UC6
+    Inst --> UC10
+    Stu --> UC7
+    Stu --> UC8
+    Stu --> UC10
+    Emp --> UC9
+    Emp -.->|"Optional Account"| UC10
+```
+
+---
+
+## 3. Entity Relationship Diagram (ERD)
+
+```mermaid
+erDiagram
+    USERS ||--o| INSTITUTIONS : "owns"
+    USERS ||--o{ USER_MFA_RECOVERY_CODES : "has"
+    USERS ||--o{ REFRESH_TOKENS : "holds"
+    USERS ||--o{ PASSWORD_RESET_TOKENS : "requests"
+    INSTITUTIONS ||--o{ INSTITUTION_REPRESENTATIVES : "authorizes"
+    INSTITUTIONS ||--o{ INSTITUTION_DOCUMENTS : "uploads"
+    INSTITUTIONS ||--o{ INSTITUTION_WALLETS : "verifies"
+    INSTITUTIONS ||--o{ STUDENTS : "enrolls"
+    INSTITUTIONS ||--o{ CERTIFICATE_ISSUANCE_BATCHES : "queues"
+    STUDENTS ||--o{ CERTIFICATES : "receives"
+    CERTIFICATE_ISSUANCE_BATCHES ||--o{ CERTIFICATE_ISSUANCE_BATCH_ITEMS : "contains"
+    CERTIFICATES ||--o{ CERTIFICATE_REVOCATIONS : "undergoes"
+    CERTIFICATES ||--o{ BLOCKCHAIN_TRANSACTIONS : "tracks"
+    STUDENTS ||--o{ CERTIFICATE_VERIFICATION_REQUESTS : "submits_legacy"
+    CERTIFICATE_VERIFICATION_REQUESTS ||--o{ LEGACY_VERIFICATION_REPORT_VERSIONS : "preserves"
+    INSTITUTIONS ||--o{ FILE_SCAN_RECORDS : "audits_scans"
+```
+
+---
+
+## 4. Class Diagram (Core Domain Models)
+
+```mermaid
+classDiagram
+    class User {
+        +UUID id
+        +String email
+        +UserRole role
+        +Int token_version
+        +Int failed_login_attempts
+        +Bool totp_enabled
+    }
+    class Institution {
+        +UUID id
+        +String institution_code
+        +InstitutionStatus status
+        +Bool can_issue_certificates
+        +Bool blockchain_authorized
+        +String wallet_address
+    }
+    class Certificate {
+        +UUID id
+        +String certificate_code
+        +String document_hash_sha256
+        +CertificateStatus status
+        +Int version
+        +Bool is_superseded
+        +Bool on_chain_anchored
+        +String blockchain_tx_hash
+    }
+    class CertificateIssuanceBatch {
+        +UUID id
+        +String batch_code
+        +BatchProcessingStatus status
+        +Int total_records
+        +Int successful_records
+        +Int failed_records
+    }
+    class CertificateRevocation {
+        +UUID id
+        +String request_code
+        +RevocationReasonCode reason_code
+        +RevocationRequestStatus request_status
+        +Bool requires_admin_approval
+    }
+    class LegacyVerificationRequest {
+        +UUID id
+        +String request_code
+        +String uploaded_pdf_hash_sha256
+        +VerificationRequestStatus status
+        +UUID resulting_certificate_id
+    }
+
+    Institution "1" --> "0..*" Certificate : issues
+    CertificateIssuanceBatch "1" --> "1..*" Certificate : generates
+    Certificate "1" --> "0..*" CertificateRevocation : governed_by
+    User "1" --> "0..1" Institution : manages
+    User "1" --> "0..*" LegacyVerificationRequest : submits
+```
+
+---
+
+## 5. Data Flow Diagram — Level 0 (Context DFD)
+
+```mermaid
+flowchart LR
+    SA["Super Admin"] -->|"Approvals, Health & Emergency Governance"| CC(("CertiChain Platform"))
+    INST["Educational Institution"] -->|"Docs, Students, Bulk Batches & Signed Txs"| CC
+    STU["Student"] -->|"Link Requests & Legacy PDFs"| CC
+    PUB["Employer / Public Verifier"] -->|"Certificate ID, QR URL, or PDF File"| CC
+
+    CC -->|"Trust Decisions & Audit Telemetry"| SA
+    CC -->|"Generated PDFs, ZIPs, Analytics & Receipts"| INST
+    CC -->|"Signed PDFs, QRs & Legacy Reports"| STU
+    CC -->|"Authentic / Tampered / Revoked / Superseded Result"| PUB
+    CC <-->|"SHA-256 Anchors, Status & Events"| BC[("CertificateRegistry Smart Contract")]
+```
+
+---
+
+## 6. Data Flow Diagram — Level 1
+
+```mermaid
+flowchart TD
+    U["Authenticated / Public User"] --> P1(("1.0 Auth, MFA & RBAC"))
+    P1 -->|"Verified Principal"| P2(("2.0 Onboarding & ClamAV Scan"))
+    P2 -->|"Scanned Artifacts"| D1[("Private Storage Volume")]
+    P2 -->|"Institution & Doc Rows"| D2[("PostgreSQL 16")]
+
+    P1 --> P3(("3.0 Student & Batch PDF Engine"))
+    P3 -->|"PDF + QR Bytes + SHA-256"| D1
+    P3 -->|"Metadata + Worker Queue"| D2
+
+    P3 --> P4(("4.0 Blockchain Sync & Tx Monitor"))
+    P4 <-->|"RPC Calls, Tx Receipts & Events"| D3[("Ethereum CertificateRegistry")]
+    P4 -->|"Tx Lifecycle & Alerts"| D2
+
+    U -->|"Lookup / Upload PDF"| P5(("5.0 Public & Employer Verification"))
+    P5 -->|"Compare Off-Chain Meta vs On-Chain State"| D2
+    P5 -->|"Read-Only verifyCertificate()"| D3
+```
+
+---
+
+## 7. Certificate Issuance Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    actor Registrar
+    participant UI as React Certificate Studio / Batch Wizard
+    participant API as FastAPI Issuance Service
+    participant DB as PostgreSQL 16
+    participant RL as ReportLab + QR + hashlib
+    participant MM as MetaMask (Ethers.js)
+    participant SC as CertificateRegistry.sol
+
+    Registrar->>UI: Create draft or queue batch
+    UI->>API: POST /api/certificates or /api/batches/from-directory
+    API->>DB: Verify institution APPROVED & unique constraint
+    API->>RL: Render PDF + embed verification URL QR PNG
+    RL-->>API: Immutable PDF bytes + exact SHA-256
+    API->>DB: Persist PDF path + SHA-256 (GENERATED)
+    Registrar->>UI: Initiate Blockchain Registration
+    UI->>API: POST /api/blockchain/certificates/{id}/prepare
+    API-->>UI: Keccak-256 certId, SHA-256 bytes32, ABI
+    UI->>MM: sign & send registerCertificate(certId, docHash)
+    MM->>SC: Execute transaction
+    SC-->>MM: Confirmed txHash + CertificateRegistered event
+    UI->>API: POST /api/blockchain/certificates/{id}/submit-tx
+    API->>SC: Verify receipt, event & getCertificate()
+    API->>DB: Update status = BLOCKCHAIN_REGISTERED + Audit + Email
+```
+
+---
+
+## 8. Certificate Verification Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    actor Verifier as Employer / Public Verifier
+    participant UI as PublicVerifyPage
+    participant API as FastAPI Public Verify API
+    participant DB as PostgreSQL 16
+    participant SC as CertificateRegistry.sol
+
+    Verifier->>UI: Enter Certificate ID, scan QR, or upload PDF
+    UI->>API: GET /api/verifications/public/{code} or POST /verify-pdf
+    API->>API: If PDF uploaded, compute exact SHA-256 bytes digest
+    API->>DB: Fetch metadata & check deployment health
+    API->>SC: Call getCertificate(keccak256(code)) + verifyCertificate()
+    SC-->>API: On-chain existence, stored SHA-256, issuer, revoked state
+    API->>API: Classify VERIFIED / TAMPERED / REVOKED / SUPERSEDED / UNREGISTERED
+    API->>DB: Save VerificationHistory (masked student initials only)
+    API-->>UI: Verification result + privacy notice (zero PII leaked)
+```
+
+---
+
+## 9. Institution Approval Activity Diagram
+
+```mermaid
+flowchart TD
+    S(["Institution Submits Registration"]) --> Clam{"ClamAV Document Scan Clean?"}
+    Clam -- "Infected" --> Quar["Quarantine File & Reject 422"]
+    Clam -- "Clean / Allowed" --> Pend["Status = PENDING"]
+    Pend --> AdminRev["Super Admin Inspects Dossier"]
+    AdminRev --> Choice{"Admin Decision"}
+    Choice -- "Request Correction" --> UnderRev["Status = UNDER_REVIEW + Email Notification"]
+    Choice -- "Reject" --> Rej["Status = REJECTED + Mandatory Remarks"]
+    Rej --> Resub["Institution Corrects & Resubmits"] --> Pend
+    Choice -- "Approve" --> App["Status = APPROVED (can_issue=true)"]
+    App --> Wallet["Institution Verifies Wallet via EIP-191 Challenge"]
+    Wallet --> OnChain["Super Admin Calls authorizeInstitution(wallet)"]
+    OnChain --> Ready(["Eligible for On-Chain Certificate Issuance"])
+```
+
+---
+
+## 10. Legacy Certificate Verification Activity Diagram
+
+```mermaid
+flowchart TD
+    A(["Student Uploads Unmodified Legacy PDF"]) --> Scan["ClamAV Scan + Exact SHA-256 Hash"]
+    Scan --> Dup{"Duplicate Hash or Cert#?"}
+    Dup -- "Yes" --> Block["Reject 409 Conflict"]
+    Dup -- "No" --> Sub["Status = SUBMITTED (Original PDF Untouched)"]
+    Sub --> Rev["Approved Institution Reviews vs Student Ledger"]
+    Rev --> Dec{"Decision"}
+    Dec -- "Needs Info" --> Info["ADDITIONAL_INFORMATION_REQUIRED"]
+    Info --> Sub2["Student Submits Extra Files"] --> Rev
+    Dec -- "Reject" --> Rej["REJECTED + Mandatory Reason"]
+    Dec -- "Approve" --> Ver["INSTITUTION_VERIFIED + Generate Report v1"]
+    Ver --> Chain["Optional Register Original SHA-256 On-Chain"]
+    Chain --> Reg["BLOCKCHAIN_REGISTERED + Preserve Report v2 (v1 Kept)"]
+```
+
+---
+
+## 11. Certificate Revocation Sequence Diagram
+
+```mermaid
+sequenceDiagram
+    actor Inst as Institution Registrar
+    actor Admin as Super Admin
+    participant API as FastAPI /api/revocations
+    participant DB as PostgreSQL 16
+    participant SC as CertificateRegistry.sol
+
+    Inst->>API: POST /api/revocations (certificate_id, reason_code 1-6, private reason)
+    alt Institution is APPROVED & Active
+        API->>DB: Save private reason + status AWAITING_SIGNATURE
+        Inst->>API: POST /{id}/prepare-tx -> MetaMask sign revokeCertificate(certId, code)
+        API->>SC: Verify CertificateRevoked event & block receipt
+        API->>DB: Mark Certificate = REVOKED + Audit + Email
+    else Institution is SUSPENDED
+        API->>DB: Route to status = PENDING_ADMIN_APPROVAL
+        Admin->>API: POST /admin/{id}/approve-and-execute (mandatory remarks)
+        API->>SC: Admin signer executes emergencyRevokeCertificate(certId, code)
+        SC-->>API: Confirmed EmergencyCertificateRevoked event
+        API->>DB: Mark Certificate & Revocation = REVOKED (Private reason never public)
+    end
+```
+
+---
+
+## 12. Deployment Diagram
+
+```mermaid
+flowchart TB
+    subgraph DevStack["Local Development Docker Compose"]
+        D_FE["certichain-frontend (Vite :5173)"]
+        D_BE["certichain-backend (Uvicorn :8000)"]
+        D_PG[("certichain-postgres (:5432, certichain_pgdata)")]
+        D_BC["certichain-blockchain (Anvil :8545, certichain_chaindata)"]
+        D_CL["certichain-clamav (:3310, certichain_clamav_db)"]
+        D_MP["certichain-mailpit (SMTP :1025 / UI :8025)"]
+    end
+
+    subgraph ProdStack["Production Docker Compose (docker-compose.prod.yml)"]
+        P_NX["proxy (Nginx Unprivileged + CSP/TLS :80 -> :8080)"]
+        P_BE["backend (Multi-stage non-root UID 10001 + Healthchecks)"]
+        P_PG[("postgres (Internal Network Only — No Host Ports)")]
+        P_CL["clamav (Fail-Closed Internal Network Only)"]
+        P_EXT["External SMTP (TLS) & Ethereum / Sepolia RPC"]
+        P_NX --> P_BE
+        P_BE --> P_PG
+        P_BE --> P_CL
+        P_BE --> P_EXT
+    end
+```
+
+---
+
+## 13. Blockchain Transaction Lifecycle Diagram
+
+```mermaid
+stateDiagram-v2
+    [*] --> NOT_SUBMITTED: Prepared payload generated
+    AWAITING_SIGNATURE --> SUBMITTED: Client broadcasts txHash
+    SUBMITTED --> CONFIRMING: Receipt observed (awaiting confirmations)
+    CONFIRMING --> CONFIRMED: Required confirmations + Expected Event + On-chain Check
+    SUBMITTED --> CONFIRMED: Instant confirmation when REQUIRED_CONFIRMATIONS=1
+    SUBMITTED --> FAILED: Reverted / Execution error
+    CONFIRMING --> FAILED: Reverted
+    CONFIRMING --> RECONCILIATION_REQUIRED: Receipt/Contract/Chain-reset anomaly
+    FAILED --> AWAITING_SIGNATURE: Controlled operator retry after chain check
+```

@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.services.malware_service import scan_and_enforce_upload
 from app.models.batch import (
     BatchProcessingEvent,
     CertificateIssuanceBatch,
@@ -47,12 +48,10 @@ from app.schemas.batch import (
     BulkBlockchainCandidateRead,
     BulkBlockchainPrepareResponse,
     BulkSamplePreviewRequest,
-    BulkSharedConfig,
     BulkSpreadsheetPreviewResponse,
     BulkSpreadsheetPreviewRow,
 )
 from app.services.audit_service import record_audit_log
-from app.services.blockchain_client import encode_certificate_id_hex, sha256_hex_to_0x
 from app.services.blockchain_tx_service import (
     prepare_certificate_registration,
     submit_certificate_tx,
@@ -253,6 +252,16 @@ async def preview_bulk_issuance_spreadsheet(
             status_code=400,
             detail=f"Spreadsheet must be non-empty and under {settings.MAX_UPLOAD_SIZE_MB} MB.",
         )
+
+    scan_and_enforce_upload(
+        content=raw_bytes,
+        original_filename=filename,
+        mime_type=file.content_type
+        or ("text/csv" if ext == ".csv" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+        entity_type="bulk_issuance_spreadsheet",
+        db=db,
+        institution_id=institution.id,
+    )
 
     if ext == ".xlsx" and not raw_bytes.startswith(b"PK\x03\x04"):
         raise HTTPException(status_code=400, detail="Uploaded .xlsx file signature is invalid.")

@@ -1,0 +1,132 @@
+# Production-oriented Docker Compose configuration for CertiChain
+# - PostgreSQL & ClamAV stay strictly on the private internal network (no host ports).
+# - No unlocked development wallets or local Anvil node are included.
+# - Backend refuses startup unless APP_ENV=production receives explicit strong secrets.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    networks:
+      - certichain_internal
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set strong POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-certichain_db}
+    volumes:
+      - certichain_prod_pgdata:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-certichain_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  clamav:
+    image: clamav/clamav-debian:latest
+    restart: always
+    networks:
+      - certichain_internal
+    volumes:
+      - certichain_prod_clamav_db:/var/lib/clamav
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+    healthcheck:
+      test: ["CMD-SHELL", "clamdcheck || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 120s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.prod
+    restart: always
+    networks:
+      - certichain_internal
+    depends_on:
+      postgres:
+        condition: service_healthy
+      clamav:
+        condition: service_healthy
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-certichain_db}
+      SECRET_KEY: ${SECRET_KEY:?Set strong random SECRET_KEY >= 32 chars}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Set explicit Fernet MFA_ENCRYPTION_KEY}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set explicit HTTPS CORS_ORIGINS}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:?Set explicit HTTPS FRONTEND_BASE_URL}
+      STORAGE_BASE_DIR: /app/storage
+      LOG_DIR: /app/logs
+      MALWARE_SCAN_ENABLED: "true"
+      MALWARE_FAIL_CLOSED: "true"
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+      EMAIL_ENABLED: ${EMAIL_ENABLED:-true}
+      SMTP_HOST: ${SMTP_HOST:?Set production SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:-true}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?Set SMTP_FROM_EMAIL}
+      WEB3_PROVIDER_URI: ${WEB3_PROVIDER_URI:?Set external/testnet HTTPS RPC URI}
+      CHAIN_ID: ${CHAIN_ID:-11155111}
+      BLOCKCHAIN_NETWORK_NAME: ${BLOCKCHAIN_NETWORK_NAME:-sepolia}
+      ADMIN_SIGNER_PRIVATE_KEY: ${ADMIN_SIGNER_PRIVATE_KEY:-}
+      REQUIRED_CONFIRMATIONS: ${REQUIRED_CONFIRMATIONS:-2}
+    volumes:
+      - certichain_prod_storage:/app/storage
+      - certichain_prod_logs:/app/logs
+      - ./blockchain/deployments:/app/blockchain-meta:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+
+  proxy:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_BASE_URL: /api
+        VITE_CHAIN_ID: ${CHAIN_ID:-11155111}
+        VITE_PREVIEW_MODE: "false"
+    restart: always
+    networks:
+      - certichain_internal
+      - certichain_edge
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${PUBLIC_HTTP_PORT:-80}:8080"
+    volumes:
+      - ./deploy/nginx/certichain.prod.conf:/etc/nginx/conf.d/default.conf:ro
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+networks:
+  certichain_internal:
+    internal: true
+  certichain_edge:
+
+volumes:
+  certichain_prod_pgdata:
+  certichain_prod_storage:
+  certichain_prod_logs:
+  certichain_prod_clamav_db:

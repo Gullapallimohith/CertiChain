@@ -1,7 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
-import uuid
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
 from sqlalchemy import select
@@ -9,7 +8,6 @@ from sqlalchemy import select
 from app.database.session import get_db
 from app.main import app
 from app.models.audit_log import AuditLog
-from app.models.certificate import Certificate
 from tests.conftest import TestingSessionLocal, auth_headers, login_and_get_token
 
 

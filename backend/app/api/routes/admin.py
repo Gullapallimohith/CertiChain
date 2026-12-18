@@ -1,14 +1,19 @@
 from datetime import datetime, timezone
+from pathlib import Path
+import shutil
 import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import FileResponse
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_roles
-from app.database.session import get_db
+from app.core.config import settings
+from app.database.session import engine, get_db
+from app.models.batch import CertificateIssuanceBatch
 from app.models.certificate import Certificate
 from app.models.enums import (
+    BatchProcessingStatus,
     CertificateStatus,
     CredentialOrigin,
     InstitutionStatus,
@@ -16,6 +21,10 @@ from app.models.enums import (
     UserRole,
     VerificationRequestStatus,
 )
+from app.models.security_ops import EmailDeliveryLog, FileScanRecord
+from app.services.blockchain_client import inspect_blockchain_health
+from app.services.email_service import check_smtp_connectivity, process_email_queue
+from app.services.malware_service import ping_clamav
 from app.models.institution import (
     Institution,
     InstitutionDocument,
@@ -577,3 +586,106 @@ def emergency_revoke_certificate(
     db.commit()
     db.refresh(rev)
     return rev
+
+
+@router.get("/system-health")
+def get_admin_system_health(
+    _: User = Depends(require_roles(UserRole.SUPER_ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    db_connected = False
+    try:
+        db.execute(text("SELECT 1"))
+        db_connected = True
+    except Exception:
+        db_connected = False
+
+    storage_dir = Path(settings.STORAGE_BASE_DIR).resolve()
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    disk = shutil.disk_usage(storage_dir)
+
+    clamav = ping_clamav()
+    smtp = check_smtp_connectivity()
+    blockchain = inspect_blockchain_health(db, create_reset_record=False)
+
+    scan_counts = {
+        "clean": db.scalar(select(func.count(FileScanRecord.id)).where(FileScanRecord.scan_status == "CLEAN")) or 0,
+        "quarantined": db.scalar(select(func.count(FileScanRecord.id)).where(FileScanRecord.scan_status == "QUARANTINED")) or 0,
+        "unavailable": db.scalar(
+            select(func.count(FileScanRecord.id)).where(
+                FileScanRecord.scan_status.in_(["SCANNER_UNAVAILABLE", "SCAN_TIMEOUT"])
+            )
+        )
+        or 0,
+    }
+    email_counts = {
+        "sent": db.scalar(select(func.count(EmailDeliveryLog.id)).where(EmailDeliveryLog.status == "SENT")) or 0,
+        "queued": db.scalar(select(func.count(EmailDeliveryLog.id)).where(EmailDeliveryLog.status == "QUEUED")) or 0,
+        "failed": db.scalar(select(func.count(EmailDeliveryLog.id)).where(EmailDeliveryLog.status == "FAILED")) or 0,
+    }
+    recent_emails = [
+        {
+            "id": str(e.id),
+            "recipient_email": e.recipient_email,
+            "subject": e.subject,
+            "template_name": e.template_name,
+            "status": e.status,
+            "attempts": e.attempts,
+            "last_error": e.last_error,
+            "sent_at": e.sent_at.isoformat() if e.sent_at else None,
+            "created_at": e.created_at.isoformat() if e.created_at else None,
+        }
+        for e in db.scalars(select(EmailDeliveryLog).order_by(EmailDeliveryLog.created_at.desc()).limit(10))
+    ]
+    batch_counts = {
+        "queued": db.scalar(
+            select(func.count(CertificateIssuanceBatch.id)).where(
+                CertificateIssuanceBatch.status == BatchProcessingStatus.QUEUED
+            )
+        )
+        or 0,
+        "processing": db.scalar(
+            select(func.count(CertificateIssuanceBatch.id)).where(
+                CertificateIssuanceBatch.status == BatchProcessingStatus.PROCESSING
+            )
+        )
+        or 0,
+        "failed": db.scalar(
+            select(func.count(CertificateIssuanceBatch.id)).where(
+                CertificateIssuanceBatch.status == BatchProcessingStatus.FAILED
+            )
+        )
+        or 0,
+    }
+
+    pool = engine.pool
+    return {
+        "environment": settings.APP_ENV,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "database": {
+            "connected": db_connected,
+            "pool_size": getattr(pool, "size", lambda: None)(),
+            "checked_out": getattr(pool, "checkedout", lambda: None)(),
+        },
+        "storage": {
+            "writable": storage_dir.is_dir(),
+            "free_gb": round(disk.free / (1024**3), 2),
+            "used_pct": round((disk.used / disk.total) * 100, 1) if disk.total else 0,
+        },
+        "blockchain": blockchain,
+        "malware_scanner": clamav,
+        "scan_counts": scan_counts,
+        "email_service": smtp,
+        "email_counts": email_counts,
+        "recent_emails": recent_emails,
+        "batch_worker": batch_counts,
+    }
+
+
+@router.post("/system-health/process-email-queue")
+def admin_flush_email_queue(
+    _: User = Depends(require_roles(UserRole.SUPER_ADMIN)),
+    db: Session = Depends(get_db),
+) -> dict:
+    processed = process_email_queue(db, limit=25)
+    return {"processed": processed}

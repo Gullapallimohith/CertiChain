@@ -18,18 +18,23 @@ from app.models.institution import (
 )
 from app.models.notification import Notification
 from app.models.revocation import CertificateRevocation, RevocationReviewHistory
+from app.models.security_ops import EmailDeliveryLog, FileScanRecord
 from app.models.student import Student, StudentImportBatch
-from app.models.user import RevokedToken, User
+from app.models.user import PasswordResetToken, RefreshToken, RevokedToken, User, UserMfaRecoveryCode
 from app.models.verification_request import (
     CertificateVerificationRequest,
     LegacyVerificationAuditLog,
     LegacyVerificationDocument,
+    LegacyVerificationReportVersion,
 )
 
 __all__ = [
     "Base",
     "User",
     "RevokedToken",
+    "UserMfaRecoveryCode",
+    "RefreshToken",
+    "PasswordResetToken",
     "Institution",
     "InstitutionRepresentative",
     "InstitutionDocument",
@@ -44,8 +49,11 @@ __all__ = [
     "CertificateVerificationRequest",
     "LegacyVerificationDocument",
     "LegacyVerificationAuditLog",
+    "LegacyVerificationReportVersion",
     "CertificateRevocation",
     "RevocationReviewHistory",
+    "FileScanRecord",
+    "EmailDeliveryLog",
     "AuditLog",
     "BlockchainDeployment",
     "InstitutionWallet",

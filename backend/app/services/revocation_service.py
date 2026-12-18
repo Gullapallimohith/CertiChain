@@ -30,6 +30,7 @@ from app.models.user import User
 from app.models.verification_request import CertificateVerificationRequest, LegacyVerificationAuditLog
 from app.schemas.revocation import RevocationDetailRead, RevocationHistoryItemRead
 from app.services.audit_service import record_audit_log
+from app.services.malware_service import scan_and_enforce_upload
 from app.services.blockchain_client import (
     _normalize_hex32,
     encode_certificate_id_hex,
@@ -289,7 +290,16 @@ async def create_revocation_request(
     doc_path_str: str | None = None
     doc_name_str: str | None = None
     if supporting_file and supporting_file.filename:
-        s_name, s_ext, _mime, s_bytes = await _read_and_validate_upload(supporting_file, ALLOWED_DOCUMENT_SPECS)
+        s_name, s_ext, s_mime, s_bytes = await _read_and_validate_upload(supporting_file, ALLOWED_DOCUMENT_SPECS)
+        scan_and_enforce_upload(
+            content=s_bytes,
+            original_filename=s_name,
+            mime_type=s_mime,
+            entity_type="revocation_evidence",
+            db=db,
+            institution_id=institution.id,
+            uploaded_by_user_id=actor_user.id,
+        )
         rel = Path("revocations") / str(institution.id) / f"rev_{secrets.token_hex(6)}{s_ext}"
         write_private_bytes(relative_path=rel, content=s_bytes, overwrite=False)
         doc_path_str = rel.as_posix()

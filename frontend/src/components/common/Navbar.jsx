@@ -41,7 +41,7 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <nav className="hidden items-center gap-7 md:flex">
+        <nav className="hidden items-center gap-6 lg:flex xl:gap-7">
           <a href="/#how-it-works" className="text-sm font-medium text-slate-600 hover:text-slate-900">
             How It Works
           </a>
@@ -65,7 +65,7 @@ export default function Navbar() {
           </NavLink>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {isAuthenticated ? (
             <>
               <Link
@@ -106,7 +106,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 md:hidden"
+          className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
           aria-label="Toggle navigation menu"
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -114,7 +114,7 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+        <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3">
             <a
               href="/#how-it-works"

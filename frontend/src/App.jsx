@@ -8,6 +8,10 @@ import RegisterPage from './pages/RegisterPage'
 import InstitutionRegisterPage from './pages/InstitutionRegisterPage'
 import AcceptInvitePage from './pages/AcceptInvitePage'
 import PublicVerifyPage from './pages/PublicVerifyPage'
+import ForgotPasswordPage from './pages/ForgotPasswordPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
+import TermsPage from './pages/TermsPage'
 import SuperAdminDashboard from './dashboards/admin/SuperAdminDashboard'
 import InstitutionDashboard from './dashboards/institution/InstitutionDashboard'
 import StudentDashboard from './dashboards/student/StudentDashboard'
@@ -24,6 +28,10 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/register-institution" element={<InstitutionRegisterPage />} />
             <Route path="/accept-invite" element={<AcceptInvitePage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/privacy" element={<PrivacyPolicyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/verify" element={<PublicVerifyPage />} />
             <Route path="/verify/:certificateCode" element={<PublicVerifyPage />} />
           </Route>

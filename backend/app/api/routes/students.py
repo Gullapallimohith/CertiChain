@@ -30,7 +30,9 @@ from app.schemas.student import (
     StudentUpdate,
     StudentVerifyLinkRequest,
 )
+from app.core.config import settings
 from app.services.audit_service import record_audit_log
+from app.services.email_service import queue_email
 from app.services.notification_service import create_notification
 from app.services.storage_service import resolve_stored_document_path, save_image_asset
 from app.services.student_import_service import (
@@ -446,6 +448,7 @@ async def upload_student_photo(
     student_id: uuid.UUID,
     file: UploadFile = File(...),
     institution: Institution = Depends(get_current_institution),
+    current_user: User = Depends(require_roles(UserRole.INSTITUTION)),
     db: Session = Depends(get_db),
 ) -> StudentRead:
     student = db.get(Student, student_id)
@@ -454,7 +457,14 @@ async def upload_student_photo(
     if student.institution_id != institution.id:
         raise HTTPException(status_code=403, detail="Cross-institution data access is prohibited.")
 
-    rel_path = await save_image_asset(sub_folder=Path("students") / str(institution.id), upload=file)
+    rel_path = await save_image_asset(
+        sub_folder=Path("students") / str(institution.id),
+        upload=file,
+        db=db,
+        entity_type="student_photo",
+        institution_id=institution.id,
+        uploaded_by_user_id=current_user.id,
+    )
     student.photo_storage_path = rel_path
     db.commit()
     db.refresh(student)
@@ -530,13 +540,29 @@ def send_student_link_invite(
         metadata={"institution_id": str(institution.id), "registration_number": student.registration_number},
         request=request,
     )
+    delivery_entry = queue_email(
+        db,
+        recipient_email=student.email,
+        subject=f"CertiChain Student Account Linking Invitation — {institution.name}",
+        template_name="student_account_invitation",
+        greeting=f"Hello {student.full_name},",
+        body_lines=[
+            f"{institution.name} has registered your academic profile ({student.registration_number}) on CertiChain.",
+            f"Verification token for linking in your Student Portal: {raw_token}",
+        ],
+        cta_label="Open Student Portal",
+        cta_url=f"{settings.FRONTEND_BASE_URL.rstrip('/')}/dashboard/student",
+        related_entity_type="student",
+        related_entity_id=student.id,
+    )
+
     db.commit()
 
     return StudentLinkInviteResponse(
         student_id=student.id,
         link_status=student.link_status,
         verification_token=raw_token,
-        delivery_status="SMTP_NOT_CONFIGURED_USE_VERIFICATION_TOKEN",
+        delivery_status=delivery_entry.status,
     )
 
 
