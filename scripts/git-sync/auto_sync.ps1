@@ -35,14 +35,40 @@ function Write-SyncLog {
 
 function Invoke-Git {
     param([string[]]$GitArgs)
-    $prevPref = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    $output = & git -C $RepoRoot @GitArgs 2>&1
-    $code = $LASTEXITCODE
-    $ErrorActionPreference = $prevPref
+    $quoted = @("-C", "`"$RepoRoot`"")
+    foreach ($a in $GitArgs) {
+        if ($a -match '[\s"]') {
+            $escaped = $a -replace '"', '\"'
+            $quoted += "`"$escaped`""
+        }
+        else {
+            $quoted += $a
+        }
+    }
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = "git"
+    $psi.Arguments = ($quoted -join " ")
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.StandardOutputEncoding = [System.Text.Encoding]::UTF8
+    $psi.StandardErrorEncoding = [System.Text.Encoding]::UTF8
+
+    $proc = New-Object System.Diagnostics.Process
+    $proc.StartInfo = $psi
+    [void]$proc.Start()
+    $stdoutTask = $proc.StandardOutput.ReadToEndAsync()
+    $stderrTask = $proc.StandardError.ReadToEndAsync()
+    $proc.WaitForExit()
+    $stdOut = $stdoutTask.GetAwaiter().GetResult().Trim()
+    $stdErr = $stderrTask.GetAwaiter().GetResult().Trim()
+    $combined = (@($stdOut, $stdErr) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }) -join "`n"
     return [pscustomobject]@{
-        ExitCode = $code
-        Output   = ($output | Out-String).Trim()
+        ExitCode = $proc.ExitCode
+        StdOut   = $stdOut
+        StdErr   = $stdErr
+        Output   = $combined
     }
 }
 
@@ -76,9 +102,9 @@ try {
 
     # Abort immediately if repository is already mid-merge/rebase/conflict
     $Unmerged = Invoke-Git @("diff", "--name-only", "--diff-filter=U")
-    if ($Unmerged.ExitCode -eq 0 -and -not [string]::IsNullOrWhiteSpace($Unmerged.Output)) {
-        Set-Content -Path $ConflictFlag -Value "Unmerged files detected at $(Get-Date -Format o)`n$($Unmerged.Output)" -Encoding UTF8
-        Write-SyncLog "ERROR" "Merge conflict detected in working tree; synchronization stopped: $($Unmerged.Output)"
+    if ($Unmerged.ExitCode -eq 0 -and -not [string]::IsNullOrWhiteSpace($Unmerged.StdOut)) {
+        Set-Content -Path $ConflictFlag -Value "Unmerged files detected at $(Get-Date -Format o)`n$($Unmerged.StdOut)" -Encoding UTF8
+        Write-SyncLog "ERROR" "Merge conflict detected in working tree; synchronization stopped: $($Unmerged.StdOut)"
         exit 2
     }
 
@@ -90,7 +116,7 @@ try {
     }
 
     $BranchCheck = Invoke-Git @("rev-parse", "--abbrev-ref", "HEAD")
-    $CurrentBranch = $BranchCheck.Output.Trim()
+    $CurrentBranch = $BranchCheck.StdOut.Trim()
     if ($CurrentBranch -ne $Branch) {
         Write-SyncLog "WARN" "Current branch is '$CurrentBranch', expected '$Branch'. Skipping automatic push to prevent syncing wrong branch."
         exit 1
@@ -104,8 +130,8 @@ try {
     }
 
     $StatusLines = @()
-    if (-not [string]::IsNullOrWhiteSpace($StatusRes.Output)) {
-        $StatusLines = @($StatusRes.Output -split "`r?`n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    if (-not [string]::IsNullOrWhiteSpace($StatusRes.StdOut)) {
+        $StatusLines = @($StatusRes.StdOut -split "`r?`n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
     }
 
     if ($StatusLines.Count -gt 0) {
@@ -189,8 +215,8 @@ try {
 
         $CachedDiffCheck = Invoke-Git @("diff", "--cached", "--quiet")
         if ($CachedDiffCheck.ExitCode -ne 0) {
-            $StagedFiles = @((Invoke-Git @("diff", "--cached", "--name-only")).Output -split "`r?`n" | Where-Object { $_ })
-            $StagedDiff = (Invoke-Git @("diff", "--cached", "--unified=0", "--", ".")).Output
+            $StagedFiles = @((Invoke-Git @("diff", "--cached", "--name-only")).StdOut -split "`r?`n" | Where-Object { $_ })
+            $StagedDiff = (Invoke-Git @("diff", "--cached", "--unified=0", "--", ".")).StdOut
 
             $SecretPatterns = @(
                 @{ Name = "AWS Access Key"; Regex = 'AKIA[0-9A-Z]{16}' },
@@ -231,7 +257,7 @@ try {
                 Write-SyncLog "ERROR" "git commit failed: $($CommitRes.Output)"
                 exit 1
             }
-            $ShortSha = (Invoke-Git @("rev-parse", "--short", "HEAD")).Output.Trim()
+            $ShortSha = (Invoke-Git @("rev-parse", "--short", "HEAD")).StdOut.Trim()
             Write-SyncLog "INFO" "Created local commit $ShortSha : $CommitMsg"
         }
     }
@@ -249,7 +275,7 @@ try {
         exit 1
     }
 
-    $Parts = ($CountsRes.Output.Trim() -split "\s+")
+    $Parts = ($CountsRes.StdOut.Trim() -split "\s+")
     $Ahead = [int]$Parts[0]
     $Behind = [int]$Parts[1]
 
@@ -267,7 +293,7 @@ try {
             Write-SyncLog "ERROR" "CONFLICT DETECTED pulling $RemoteName/$Branch; merge aborted and automatic sync paused. Details: $($MergeRes.Output)"
             exit 2
         }
-        $CountsAfter = (Invoke-Git @("rev-list", "--left-right", "--count", "HEAD...$RemoteName/$Branch")).Output.Trim() -split "\s+"
+        $CountsAfter = (Invoke-Git @("rev-list", "--left-right", "--count", "HEAD...$RemoteName/$Branch")).StdOut.Trim() -split "\s+"
         $Ahead = [int]$CountsAfter[0]
     }
 
@@ -277,7 +303,7 @@ try {
             Write-SyncLog "WARN" "Push to $RemoteName/$Branch deferred (network/remote rejected without force-push): $($PushRes.Output)"
             exit 1
         }
-        $HeadSha = (Invoke-Git @("rev-parse", "--short", "HEAD")).Output.Trim()
+        $HeadSha = (Invoke-Git @("rev-parse", "--short", "HEAD")).StdOut.Trim()
         Write-SyncLog "INFO" "Synchronized $Ahead commit(s) cleanly to $RemoteName/$Branch at HEAD $HeadSha."
     }
     else {

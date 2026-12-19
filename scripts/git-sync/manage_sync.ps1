@@ -22,10 +22,11 @@ New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
 switch ($Action) {
     "Install" {
         $psExe = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-        $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AutoSyncScript`" -DebounceSeconds $DebounceSeconds"
+        $arg = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$AutoSyncScript`" -DebounceSeconds $DebounceSeconds"
         $taskAction = New-ScheduledTaskAction -Execute $psExe -Argument $arg -WorkingDirectory $RepoRoot
 
-        $triggerLogon = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+        $currentUser = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+        $triggerLogon = New-ScheduledTaskTrigger -AtLogOn -User $currentUser
         $triggerRepeat = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
             -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes) `
             -RepetitionDuration (New-TimeSpan -Days 3650)
@@ -37,7 +38,7 @@ switch ($Action) {
             -MultipleInstances IgnoreNew `
             -ExecutionTimeLimit (New-TimeSpan -Minutes 4)
 
-        $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+        $principal = New-ScheduledTaskPrincipal -UserId $currentUser -LogonType Interactive -RunLevel Limited
 
         Register-ScheduledTask -TaskName $TaskName `
             -Action $taskAction `

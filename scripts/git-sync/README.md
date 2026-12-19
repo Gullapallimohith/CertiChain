@@ -31,3 +31,8 @@ powershell -ExecutionPolicy Bypass -File scripts/git-sync/manage_sync.ps1 -Actio
 # Completely remove scheduled task
 powershell -ExecutionPolicy Bypass -File scripts/git-sync/manage_sync.ps1 -Action Uninstall
 ```
+
+## Sync Verification Note
+- Connected Remote: `https://github.com/Gullapallimohith/CertiChain.git` (`main` branch)
+- Trigger Schedule: Every `5` minutes and at Windows user logon (`CertiChain-GitHub-AutoSync`)
+
