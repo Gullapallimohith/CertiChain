@@ -15,5 +15,7 @@ openpyxl>=3.1.5
 pyotp>=2.9.0
 cryptography>=44.0.0
 web3>=7.6.0
+urllib3>=2.8.0
+msgpack>=1.2.3
 pytest>=8.3.0
 httpx>=0.28.0

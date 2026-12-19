@@ -6,12 +6,15 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
+RUN pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" && \
     pip install --no-cache-dir -r requirements.txt
 
 FROM python:3.13-slim AS runtime
 
-RUN groupadd -g 10001 certichain && \
+RUN apt-get update && \
+    apt-get upgrade -y --no-install-recommends && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd -g 10001 certichain && \
     useradd -u 10001 -g certichain -m -s /usr/sbin/nologin certichain
 
 WORKDIR /app
@@ -25,7 +28,12 @@ COPY --chown=certichain:certichain app ./app
 COPY --chown=certichain:certichain alembic ./alembic
 COPY --chown=certichain:certichain alembic.ini ./alembic.ini
 
-RUN mkdir -p /app/storage /app/logs && chown -R certichain:certichain /app/storage /app/logs
+RUN rm -rf /usr/local/lib/python3.13/site-packages/pip* \
+           /usr/local/lib/python3.13/ensurepip \
+           /opt/venv/lib/python3.13/site-packages/pip* \
+           /opt/venv/lib/python3.13/site-packages/setuptools* \
+           /opt/venv/bin/pip* && \
+    mkdir -p /app/storage /app/logs && chown -R certichain:certichain /app/storage /app/logs
 
 USER certichain
 

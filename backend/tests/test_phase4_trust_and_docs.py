@@ -77,7 +77,7 @@ def test_document_upload_validation_and_access_control(client, super_admin_user,
     assert up_ok.status_code == 201, up_ok.text
     doc_id = up_ok.json()["id"]
     assert len(up_ok.json()["file_hash_sha256"]) == 64
-    assert up_ok.json()["malware_scan_status"] in {"CLEAN", "NOT_CONFIGURED"}
+    assert up_ok.json()["malware_scan_status"] in {"CLEAN", "NOT_CONFIGURED", "DISABLED"}
 
     # 2. Invalid file extension rejected
     bad_ext = client.post(

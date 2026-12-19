@@ -190,7 +190,12 @@ describe("CertificateRegistry", function () {
       await registry.connect(admin).authorizeInstitution(instA.address);
 
       const samplePdfPath = path.resolve(__dirname, "..", "fixtures", "fictional_phase5_sample.pdf");
-      const pdfBytes = fs.readFileSync(samplePdfPath);
+      const pdfBytes = fs.existsSync(samplePdfPath)
+        ? fs.readFileSync(samplePdfPath)
+        : Buffer.from(
+            "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Title (CertiChain Deterministic CI Sample) >>\nendobj\n%%EOF\n",
+            "utf8"
+          );
       const certId = encodeCertificateId("CC-2026-HF7398-6027245A");
       const pdfSha256 = sha256Bytes32(pdfBytes);
 

@@ -33,6 +33,28 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: blockchain/package-lock.json
+      - name: Install Foundry toolchain
+        uses: foundry-rs/foundry-toolchain@v1.9.2
+      - name: Start Anvil local node and deploy CertificateRegistry
+        working-directory: blockchain
+        run: |
+          nohup anvil --host 127.0.0.1 --port 8545 --chain-id 31337 >/tmp/anvil.log 2>&1 &
+          for i in $(seq 1 30); do
+            if cast chain-id --rpc-url http://127.0.0.1:8545 >/dev/null 2>&1; then
+              echo "Anvil RPC ready on attempt $i"
+              break
+            fi
+            sleep 1
+          done
+          cast chain-id --rpc-url http://127.0.0.1:8545
+          npm ci
+          npx hardhat compile
+          npx hardhat run scripts/deploy.js --network localhost
       - name: Install backend dependencies and security linters
         working-directory: backend
         run: |
@@ -45,18 +67,25 @@ jobs:
       - name: Run pip-audit dependency scan
         working-directory: backend
         run: pip-audit -r requirements.txt
-      - name: Run Alembic migrations & Pytest suite against PostgreSQL 16
+      - name: Create dedicated test DB, run Alembic migrations & full Pytest suite
         working-directory: backend
         env:
           APP_ENV: test
           DATABASE_URL: postgresql+psycopg://certichain:ci_test_password@127.0.0.1:5432/certichain_test_db
           TEST_DATABASE_URL: postgresql+psycopg://certichain:ci_test_password@127.0.0.1:5432/certichain_test_db
           SECRET_KEY: ci-only-ephemeral-secret-key-0123456789abcdef0123456789abcdef
+          WEB3_PROVIDER_URI: http://127.0.0.1:8545
+          CHAIN_ID: "31337"
+          BLOCKCHAIN_NETWORK_NAME: localhost
+          BLOCKCHAIN_DEPLOYMENT_FILE: ${{ github.workspace }}/blockchain/deployments/latest.json
+          BLOCKCHAIN_ABI_FILE: ${{ github.workspace }}/blockchain/deployments/CertificateRegistry.abi.json
+          REQUIRED_CONFIRMATIONS: "1"
           MALWARE_SCAN_ENABLED: "false"
           EMAIL_ENABLED: "false"
         run: |
+          python -c "import psycopg; c=psycopg.connect('postgresql://certichain:ci_test_password@127.0.0.1:5432/certichain_test_db', autocommit=True); c.close()"
           alembic upgrade head
-          pytest -v -k "not blockchain and not legacy and not bulk"
+          pytest -v
 
   frontend-build-and-audit:
     name: Frontend Build & Audit
@@ -106,7 +135,7 @@ jobs:
           pip install slither-analyzer==0.10.4 solc-select==1.0.4
           solc-select install 0.8.24
           solc-select use 0.8.24
-          slither contracts/CertificateRegistry.sol --solc-remaps "@openzeppelin/contracts=node_modules/@openzeppelin/contracts" --exclude-informational
+          slither contracts/CertificateRegistry.sol --solc-remaps "@openzeppelin/contracts=node_modules/@openzeppelin/contracts" --filter-paths "node_modules" --exclude-informational --fail-high
 
   secret-and-container-scan:
     name: Secret Scan (Gitleaks) & Docker Image Validation (Trivy)
@@ -123,11 +152,19 @@ jobs:
         run: |
           docker build -f backend/Dockerfile.prod -t certichain-backend:ci backend
           docker build -f frontend/Dockerfile.prod -t certichain-frontend:ci frontend
-      - name: Scan Docker filesystems with Trivy
-        uses: aquasecurity/trivy-action@0.29.0
+      - name: Scan Backend Docker Image with Trivy
+        uses: aquasecurity/trivy-action@v0.35.0
         with:
-          scan-type: fs
-          scan-ref: .
+          scan-type: image
+          image-ref: certichain-backend:ci
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true
+      - name: Scan Frontend Docker Image with Trivy
+        uses: aquasecurity/trivy-action@v0.35.0
+        with:
+          scan-type: image
+          image-ref: certichain-frontend:ci
           severity: CRITICAL,HIGH
           exit-code: "1"
           ignore-unfixed: true
