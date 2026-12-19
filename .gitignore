@@ -71,9 +71,16 @@ volume_data/
 *.db
 !documentation/*.pdf
 
-# Logs, Sync State & OS
+# Logs, Caches, Sync State & OS
 *.log
 *.tmp
+*.tsbuildinfo
+*.lcov
+coverage/
+.eslintcache
+.stylelintcache
+.vite/
+vite.config.*.timestamp-*
 .git-sync/
 .DS_Store
 Thumbs.db
