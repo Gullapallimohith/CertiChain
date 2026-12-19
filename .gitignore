@@ -1,10 +1,26 @@
 # Environment & secrets
 .env
+.env.*
 .env.local
 .env.*.local
 frontend/.env
+frontend/.env.*
 backend/.env
+backend/.env.*
 blockchain/.env
+blockchain/.env.*
+environments/.env*
+!.env.example
+!frontend/.env.example
+!backend/.env.example
+!blockchain/.env.example
+!environments/.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+*mnemonic*.txt
 
 # Python
 __pycache__/
@@ -12,7 +28,12 @@ __pycache__/
 *$py.class
 .venv/
 venv/
+env/
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
 *.egg-info/
 
 # Node / Frontend / Hardhat
@@ -23,18 +44,36 @@ frontend/dist/
 blockchain/cache/
 blockchain/artifacts/
 blockchain/typechain-types/
+blockchain/fixtures/
+blockchain/state/
+anvil-state.json
+*.state.json
 
-# Private Storage, Backups & Uploads
+# Private Storage, Backups, PII Exports & Uploads
 backend/storage/
 backend/tests/test_storage/
 storage/
+uploads/
+quarantine/
 backups/
+pgdata/
+volume_data/
 *.dump
+*.bak
+*.sql
+*.tar.gz
+*.zip
+*.xlsx
+*.xls
+*.csv
 *.pdf
 *.sqlite
+*.db
 !documentation/*.pdf
 
-# Logs & OS
+# Logs, Sync State & OS
 *.log
+*.tmp
+.git-sync/
 .DS_Store
 Thumbs.db
