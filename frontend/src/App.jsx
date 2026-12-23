@@ -8,6 +8,7 @@ import RegisterPage from './pages/RegisterPage'
 import InstitutionRegisterPage from './pages/InstitutionRegisterPage'
 import AcceptInvitePage from './pages/AcceptInvitePage'
 import PublicVerifyPage from './pages/PublicVerifyPage'
+import ReceiptValidationPage from './pages/ReceiptValidationPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
@@ -34,6 +35,8 @@ export default function App() {
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/verify" element={<PublicVerifyPage />} />
             <Route path="/verify/:certificateCode" element={<PublicVerifyPage />} />
+            <Route path="/receipts" element={<ReceiptValidationPage />} />
+            <Route path="/receipts/:receiptCode" element={<ReceiptValidationPage />} />
           </Route>
 
           <Route

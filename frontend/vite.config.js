@@ -15,6 +15,8 @@ export default defineConfig({
           'react-vendor': ['react', 'react-dom', 'react-router-dom'],
           'charts-vendor': ['recharts'],
           'web3-vendor': ['ethers'],
+          'qr-vendor': ['jsqr'],
+          'lucide-vendor': ['lucide-react'],
         },
       },
     },

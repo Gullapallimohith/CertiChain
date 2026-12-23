@@ -1,60 +1,31 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { Search, Upload, QrCode, ShieldCheck, FileText, Camera, Activity } from 'lucide-react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Search, Upload, QrCode, ShieldCheck, FileText, ImagePlus, Activity, Receipt } from 'lucide-react'
 import api from '../services/api'
 import VerificationResultCard from '../components/verification/VerificationResultCard'
+import VerificationProgressStepper from '../components/verification/VerificationProgressStepper'
+import QrScannerPanel, { QrImageUploadBox } from '../components/verification/QrScannerPanel'
 import StatusBadge from '../components/common/StatusBadge'
+import { normalizeVerifyPayload } from '../utils/verifyMapping'
 
-function normalizeVerifyPayload(data) {
-  return {
-    certificateCode: data.certificate_code,
-    verificationStatus: data.verification_status,
-    verificationLabel: data.verification_label,
-    message: data.message,
-    verificationMethod: data.verification_method,
-    pdfChecked: Boolean(data.pdf_checked),
-    uploadedPdfSha256: data.uploaded_pdf_sha256,
-    maskedStudentName: data.masked_student_name,
-    degreeOrCourse: data.degree_or_course,
-    certificateTitle: data.certificate_title,
-    certificateType: data.certificate_type,
-    institutionName: data.institution_name,
-    institutionStatus: data.institution_status,
-    issueDate: data.issue_date,
-    credentialOrigin: data.credential_origin,
-    originLabel: data.origin_label,
-    legacyStatus: data.legacy_status,
-    institutionVerified: Boolean(data.institution_verified),
-    originalCertificateNumber: data.original_certificate_number,
-    onChainAnchored: Boolean(data.on_chain_anchored),
-    blockchainRegisteredAt: data.blockchain_registered_at,
-    txHash: data.tx_hash,
-    blockNumber: data.block_number,
-    networkName: data.network_name,
-    chainId: data.chain_id,
-    contractAddress: data.contract_address,
-    isRevoked: Boolean(data.is_revoked),
-    revokedAt: data.revoked_at,
-    revocationReasonCategory: data.revocation_reason_category,
-    revocationTxHash: data.revocation_tx_hash,
-    isSuperseded: Boolean(data.is_superseded),
-    supersededByCode: data.superseded_by_code,
-    verifiedAt: data.verified_at,
-  }
-}
+const VERIFICATION_MODES = [
+  { id: 'id', label: 'Enter Certificate ID', icon: Search },
+  { id: 'camera', label: 'Scan QR Code', icon: QrCode },
+  { id: 'pdf', label: 'Upload Certificate PDF', icon: Upload },
+  { id: 'qr-image', label: 'Upload QR Code Image', icon: ImagePlus },
+]
 
 export default function PublicVerifyPage() {
   const { certificateCode: paramCode } = useParams()
+  const navigate = useNavigate()
   const [activeMode, setActiveMode] = useState('id')
   const [queryCode, setQueryCode] = useState(paramCode || '')
   const [pdfCertCode, setPdfCertCode] = useState(paramCode || '')
-  const [qrInput, setQrInput] = useState('')
   const [uploadedFile, setUploadedFile] = useState(null)
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [chainHealth, setChainHealth] = useState(null)
-  const [consentToast, setConsentToast] = useState('')
 
   useEffect(() => {
     api
@@ -64,10 +35,12 @@ export default function PublicVerifyPage() {
   }, [])
 
   const runLiveLookup = useCallback(async (codeToCheck, method = 'ID_LOOKUP') => {
-    setConsentToast('')
     setErrorMsg('')
     const normalized = (codeToCheck || '').trim()
-    if (!normalized) return
+    if (!normalized) {
+      setErrorMsg('Enter a CertiChain Certificate ID first.')
+      return
+    }
 
     setLoading(true)
     try {
@@ -77,7 +50,7 @@ export default function PublicVerifyPage() {
       setResult(normalizeVerifyPayload(data))
       setPdfCertCode(normalized)
     } catch (err) {
-      setErrorMsg(err.message || 'Verification check failed.')
+      setErrorMsg(err.message || 'Verification failed due to a network or server error.')
     } finally {
       setLoading(false)
     }
@@ -91,6 +64,21 @@ export default function PublicVerifyPage() {
     }
   }, [paramCode, runLiveLookup])
 
+  const handleQrResolved = useCallback(
+    (parsed, method) => {
+      setErrorMsg('')
+      if (!parsed?.valid || !parsed.code) return
+      if (parsed.kind === 'receipt') {
+        navigate(`/receipts/${encodeURIComponent(parsed.code)}`)
+        return
+      }
+      setQueryCode(parsed.code)
+      setPdfCertCode(parsed.code)
+      runLiveLookup(parsed.code, method || 'QR_SCAN')
+    },
+    [navigate, runLiveLookup],
+  )
+
   const handlePdfVerify = async (e) => {
     e.preventDefault()
     if (!uploadedFile) {
@@ -98,7 +86,6 @@ export default function PublicVerifyPage() {
       return
     }
     setErrorMsg('')
-    setConsentToast('')
     setLoading(true)
     try {
       const formData = new FormData()
@@ -117,73 +104,84 @@ export default function PublicVerifyPage() {
     }
   }
 
-  const handleQrParse = (e) => {
-    e.preventDefault()
-    const trimmed = qrInput.trim()
-    const extracted = trimmed.includes('/verify/') ? trimmed.split('/verify/').pop().split('?')[0] : trimmed
-    setQueryCode(extracted)
-    runLiveLookup(extracted, 'QR_URL')
+  const handleReset = () => {
+    setResult(null)
+    setErrorMsg('')
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
             <ShieldCheck className="h-4 w-4" />
-            Zero Gas • No Registration Required • Masked Public Disclosure
+            Zero Gas • No Login Required • Privacy-Preserving Public Disclosure
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-            Public Blockchain Certificate Verification
+            Public Certificate Verification
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Verify credentials live against PostgreSQL and the Ethereum{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">CertificateRegistry</code> smart contract using a
-            Certificate ID, QR URL, or uploaded PDF file.
+            Verify academic and legacy credentials live against PostgreSQL and{' '}
+            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">CertificateRegistry</code> using an ID,
+            live camera QR scan, PDF upload, or QR image upload.
           </p>
         </div>
 
-        {chainHealth && (
-          <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs shadow-xs">
-            <Activity className="h-4 w-4 text-indigo-600" />
-            <div>
-              <p className="font-semibold text-slate-700">
-                Chain {chainHealth.expected_chain_id} ({chainHealth.network_name})
-              </p>
-              <StatusBadge status={chainHealth.status_label} className="mt-0.5" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            to="/receipts"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+          >
+            <Receipt className="h-4 w-4 text-indigo-600" />
+            Validate Receipt
+          </Link>
+
+          {chainHealth && (
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs shadow-xs">
+              <Activity className="h-4 w-4 text-indigo-600" />
+              <div>
+                <p className="font-semibold text-slate-700">
+                  Chain {chainHealth.expected_chain_id} ({chainHealth.network_name})
+                </p>
+                <StatusBadge status={chainHealth.status_label} className="mt-0.5" />
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
-        <div className="flex flex-wrap gap-2 border-b border-slate-100 pb-4">
-          {[
-            { id: 'id', label: 'Certificate ID Lookup', icon: Search },
-            { id: 'pdf', label: 'Upload PDF (SHA-256 Integrity)', icon: Upload },
-            { id: 'qr', label: 'QR URL / Payload Resolver', icon: QrCode },
-          ].map((tab) => {
+      {/* 4 Verification Methods */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+        <div role="tablist" aria-label="Verification methods" className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-4 sm:grid-cols-4">
+          {VERIFICATION_MODES.map((tab) => {
             const Icon = tab.icon
+            const selected = activeMode === tab.id
             return (
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveMode(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-                  activeMode === tab.id
-                    ? 'bg-indigo-600 text-white'
+                role="tab"
+                aria-selected={selected}
+                onClick={() => {
+                  setErrorMsg('')
+                  setActiveMode(tab.id)
+                }}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-[11px] sm:px-3 sm:text-xs font-semibold transition text-center leading-tight ${
+                  selected
+                    ? 'bg-indigo-600 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {tab.label}
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{tab.label}</span>
               </button>
             )
           })}
         </div>
 
         {errorMsg && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
             {errorMsg}
           </div>
         )}
@@ -194,16 +192,17 @@ export default function PublicVerifyPage() {
               e.preventDefault()
               runLiveLookup(queryCode, 'ID_LOOKUP')
             }}
-            className="space-y-4"
+            className="space-y-3"
           >
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
                 <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
+                  aria-label="Certificate ID"
                   value={queryCode}
                   onChange={(e) => setQueryCode(e.target.value)}
-                  placeholder="Enter Certificate ID (e.g., CC-2026-INST-...)"
+                  placeholder="Enter Certificate ID (e.g., CC-2026-... or CC-LEG-2026-...)"
                   className="w-full rounded-xl border border-slate-300 py-2.5 pr-4 pl-10 font-mono text-sm outline-none focus:border-indigo-500"
                 />
               </div>
@@ -212,19 +211,33 @@ export default function PublicVerifyPage() {
                 disabled={loading}
                 className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
-                {loading ? 'Querying Blockchain...' : 'Verify Certificate'}
+                {loading ? 'Verifying...' : 'Verify Certificate'}
               </button>
             </div>
+            <p className="text-[11px] text-slate-500">
+              Supports native CertiChain IDs and institution-verified Legacy Certificate IDs. Upload the original PDF to
+              verify exact file integrity.
+            </p>
           </form>
+        )}
+
+        {activeMode === 'camera' && (
+          <QrScannerPanel
+            active={activeMode === 'camera'}
+            onQrResolved={handleQrResolved}
+            onFallbackToId={() => setActiveMode('id')}
+            onFallbackToImage={() => setActiveMode('qr-image')}
+          />
         )}
 
         {activeMode === 'pdf' && (
           <form onSubmit={handlePdfVerify} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">
-                Certificate ID (Optional — specify if checking a potentially modified PDF against a specific credential)
+              <label htmlFor="public-pdf-cert-code" className="block text-xs font-semibold text-slate-700">
+                Certificate ID (Optional — include to check a modified PDF against a specific credential)
               </label>
               <input
+                id="public-pdf-cert-code"
                 type="text"
                 value={pdfCertCode}
                 onChange={(e) => setPdfCertCode(e.target.value)}
@@ -239,7 +252,8 @@ export default function PublicVerifyPage() {
                 {uploadedFile ? uploadedFile.name : 'Select or drop a certificate PDF file (.pdf)'}
               </span>
               <span className="mt-1 text-xs text-slate-500">
-                Computed in memory against registered CertificateRegistry SHA-256 hash; uploaded file is never stored.
+                SHA-256 hash is computed cleanly against CertificateRegistry; uploaded verification PDFs are never
+                stored on disk.
               </span>
               <input
                 type="file"
@@ -259,52 +273,22 @@ export default function PublicVerifyPage() {
           </form>
         )}
 
-        {activeMode === 'qr' && (
-          <form onSubmit={handleQrParse} className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-              <Camera className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600" />
-              <div>
-                <p className="font-semibold text-slate-800">QR Verification URL Resolver</p>
-                <p>
-                  Paste a CertiChain QR URL (e.g., <code>http://localhost:5173/verify/CC-2026-...</code>) to resolve and
-                  verify live against the blockchain.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <input
-                type="text"
-                value={qrInput}
-                onChange={(e) => setQrInput(e.target.value)}
-                placeholder="Paste QR verification URL or Certificate ID"
-                className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm outline-none focus:border-indigo-500"
-              />
-              <button
-                type="submit"
-                disabled={loading}
-                className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-              >
-                Resolve QR Link
-              </button>
-            </div>
-          </form>
+        {activeMode === 'qr-image' && (
+          <QrImageUploadBox
+            onQrResolved={handleQrResolved}
+            onError={(msg) => setErrorMsg(msg)}
+          />
         )}
       </div>
 
-      {consentToast && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
-          {consentToast}
-        </div>
-      )}
+      {/* Verification Pipeline */}
+      <VerificationProgressStepper loading={loading} steps={result?.verificationSteps || []} />
 
+      {/* Final Result */}
       <VerificationResultCard
         result={result}
         onSwitchToPdfUpload={() => setActiveMode('pdf')}
-        onRequestConsent={(res) =>
-          setConsentToast(
-            `Consent workflow queued for ${res.certificateCode}: full identity fields remain masked without student consent.`,
-          )
-        }
+        onReset={handleReset}
       />
     </div>
   )

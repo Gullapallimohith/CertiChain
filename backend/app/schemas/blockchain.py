@@ -145,6 +145,13 @@ class ResolveReconciliationRequest(BaseModel):
     resolution_notes: str = Field(min_length=5, max_length=1000)
 
 
+class VerificationStepItem(BaseModel):
+    key: str
+    label: str
+    status: str  # COMPLETED | FAILED | PENDING | SKIPPED | NOT_CHECKED
+    detail: str
+
+
 class PublicBlockchainVerificationResponse(BaseModel):
     certificate_code: str | None = None
     verification_status: str
@@ -153,6 +160,7 @@ class PublicBlockchainVerificationResponse(BaseModel):
     verification_method: str = "ID_LOOKUP"
     pdf_checked: bool = False
     uploaded_pdf_sha256: str | None = None
+    registered_hash_sha256: str | None = None
     masked_student_name: str | None = None
     degree_or_course: str | None = None
     certificate_title: str | None = None
@@ -165,6 +173,9 @@ class PublicBlockchainVerificationResponse(BaseModel):
     legacy_status: str | None = None
     institution_verified: bool = False
     original_certificate_number: str | None = None
+    institutional_verification_status: str = "UNKNOWN"
+    blockchain_registration_status: str = "UNREGISTERED"
+    document_integrity_status: str = "NOT_CHECKED"
     on_chain_anchored: bool = False
     blockchain_registered_at: datetime | None = None
     tx_hash: str | None = None
@@ -172,6 +183,7 @@ class PublicBlockchainVerificationResponse(BaseModel):
     network_name: str | None = None
     chain_id: int | None = None
     contract_address: str | None = None
+    is_development_network: bool = False
     is_revoked: bool = False
     revoked_at: datetime | None = None
     revocation_reason_category: str | None = None
@@ -179,6 +191,8 @@ class PublicBlockchainVerificationResponse(BaseModel):
     is_superseded: bool = False
     superseded_by_code: str | None = None
     verified_at: datetime
+    verification_steps: list[VerificationStepItem] = Field(default_factory=list)
+    receipt_attestation_token: str | None = None
     privacy_notice: str = (
         "Student PII is masked by default. Public lookups do not expose full student names, registration numbers, or private PDFs."
     )
@@ -195,4 +209,75 @@ class VerificationHistoryRead(BaseModel):
     institution_name: str | None = None
     tx_hash: str | None = None
     chain_id: int | None = None
+    receipt_code: str | None = None
     created_at: datetime
+
+
+class VerificationReceiptCreateRequest(BaseModel):
+    certificate_code: str | None = Field(default=None, max_length=120)
+    verification_method: str = Field(default="ID_LOOKUP", max_length=32)
+    attestation_token: str | None = Field(default=None, max_length=8192)
+
+
+class VerificationReceiptRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    receipt_code: str
+    certificate_code: str | None = None
+    verification_method: str
+    verification_status: str
+    verification_label: str
+    masked_student_name: str | None = None
+    institution_name: str | None = None
+    network_name: str | None = None
+    chain_id: int | None = None
+    contract_address: str | None = None
+    tx_hash: str | None = None
+    block_number: int | None = None
+    is_development_network: bool
+    document_integrity_checked: bool
+    document_integrity_status: str
+    registered_hash_sha256: str | None = None
+    uploaded_pdf_sha256: str | None = None
+    receipt_validation_url: str
+    verified_at: datetime
+    snapshot_payload: dict
+    snapshot_hash_sha256: str
+    signature_hmac: str
+    download_count: int = 0
+    created_at: datetime
+
+
+class VerificationReceiptValidationResponse(BaseModel):
+    receipt_code: str
+    authenticity_valid: bool
+    integrity_status: str  # AUTHENTIC | MODIFIED_OR_INVALID
+    authenticity_message: str
+    historical_status: str
+    historical_label: str
+    verified_at: datetime
+    verification_method: str
+    document_integrity_checked: bool
+    document_integrity_status: str
+    is_development_network: bool
+    receipt_validation_url: str
+    snapshot_hash_sha256: str
+    signature_hmac: str
+    download_count: int
+    certificate_code: str | None = None
+    masked_student_name: str | None = None
+    institution_name: str | None = None
+    network_name: str | None = None
+    chain_id: int | None = None
+    contract_address: str | None = None
+    tx_hash: str | None = None
+    block_number: int | None = None
+    registered_hash_sha256: str | None = None
+    uploaded_pdf_sha256: str | None = None
+    snapshot_payload: dict
+    current_certificate_status: str | None = None
+    current_certificate_label: str | None = None
+    current_certificate_message: str | None = None
+    status_changed_since_receipt: bool = False
+    live_checked_at: datetime

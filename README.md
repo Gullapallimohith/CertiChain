@@ -15,7 +15,7 @@ Educational institutions issue thousands of academic, degree, diploma, internshi
 
 ---
 
-## Key Features Across Phases 1–10
+## Key Features Across Phases 1–11
 
 - **Four RBAC Portals:** Super Admin Governance Console, Institution Issuance Portal, Student Credential Wallet, and Employer/Public Zero-Gas Verification Portal.
 - **Institutional Trust Management:** Multi-step onboarding (`PENDING` -> `UNDER_REVIEW` -> `APPROVED` / `REJECTED` / `SUSPENDED`), authorized representatives with invite links, verification timeline, and explicit disclaimer distinguishing platform onboarding from statutory government accreditation.
@@ -25,6 +25,7 @@ Educational institutions issue thousands of academic, degree, diploma, internshi
 - **Bulk Issuance & Revocation Governance:** 8-step wizard, formula-injection-safe `.xlsx`/`.csv` templates, crash-recoverable PostgreSQL `FOR UPDATE SKIP LOCKED` worker (`500` PDFs in `~22s`), sequential MetaMask batch signing, path-safe batch ZIP downloads, active-issuer `revokeCertificate()`, and suspended-institution Super Admin `emergencyRevokeCertificate()`.
 - **Role Analytics & Compliance Reports:** Interactive Recharts visualizations and sanitized CSV / Excel / PDF exports.
 - **Security Hardening & DevSecOps (Phase 10):** BCRYPT hashing, 5-attempt lockout, JWT `token_version`, refresh token rotation & reuse detection, optional TOTP 2FA with one-time recovery codes, **ClamAV** `zINSTREAM` malware scanning & quarantine, **Mailpit/SMTP** delivery queue, structured redacted JSON logging, isolated PostgreSQL + PDF disaster recovery verification, production Docker/Nginx proxy configuration, and GitHub Actions DevSecOps pipelines.
+- **Smart QR Scanner, Enhanced Results & Signed Verification Receipts (Phase 11):** On-demand Web `MediaDevices` + `jsqr` camera QR scanner & offline QR image decoder on Public Verify & Employer dashboards, strict external-URL/XSS QR sanitization, 5-step Live Verification Pipeline, high-contrast status differentiation (`VERIFIED`, `BLOCKCHAIN_REGISTRATION_CONFIRMED`, `TAMPERED`, `REVOKED`, `PENDING`, `NOT FOUND`, `VERIFICATION UNAVAILABLE`), collapsible blockchain proofs, downloadable ReportLab **Verification Receipt PDFs** (`POST /api/verifications/public/receipts`), and public HMAC-SHA256 receipt integrity validation (`/receipts/:receiptCode`) preserving historical snapshots across post-issuance revocations.
 
 ---
 
@@ -34,7 +35,7 @@ Educational institutions issue thousands of academic, degree, diploma, internshi
 flowchart TB
     FE["React 18 + Vite 6 + Tailwind v4 SPA + MetaMask"] -->|"REST + JWT / EIP-1193"| NX["Nginx Reverse Proxy (Prod) / Vite Dev"]
     NX --> API["FastAPI Backend + Background Workers"]
-    API --> PG[("PostgreSQL 16 (Alembic 0007)")]
+    API --> PG[("PostgreSQL 16 (Alembic 0008)")]
     API --> ST[("Private Storage Volume")]
     API --> CL["ClamAV clamd (:3310)"]
     API --> SM["Mailpit / TLS SMTP"]
@@ -47,8 +48,8 @@ Detailed UML diagrams (Use Case, ERD, Class, DFD Level 0/1, Sequences, Activitie
 
 ## Technology Stack
 
-- **Frontend:** React 18, Vite 6, Tailwind CSS v4, React Router 7, Axios, Ethers.js v6, Recharts, Lucide React
-- **Backend:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic (`0007_phase10_hardening`), PyJWT, bcrypt, pyotp, cryptography, ReportLab, QRCode, OpenPyXL, Web3.py, SlowAPI
+- **Frontend:** React 18, Vite 6, Tailwind CSS v4, React Router 7, Axios, Ethers.js v6, Recharts, Lucide React, jsQR
+- **Backend:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic (`0008_phase11_receipts`), PyJWT, bcrypt, pyotp, cryptography, ReportLab, QRCode, OpenPyXL, Web3.py, SlowAPI
 - **Blockchain:** Solidity `0.8.24`, OpenZeppelin Contracts `5.1.0`, Hardhat `2.28.6`, Foundry Anvil, Solhint, Slither
 - **Database & Security Infra:** PostgreSQL 16, ClamAV (`clamav/clamav-debian`), Mailpit (`axllent/mailpit`), Nginx Unprivileged, Docker Compose
 
@@ -74,6 +75,7 @@ docker exec certichain-backend python -m alembic upgrade head
 
 **Local Service Endpoints:**
 - **Frontend SPA:** `http://localhost:5173`
+- **Public Verification & Receipt UI:** `http://localhost:5173/verify` (Certificate ID, live camera QR scanner, PDF integrity, QR image upload) and `http://localhost:5173/receipts` (public HMAC receipt validator)
 - **Backend API & Swagger Docs:** `http://localhost:8000` (`/docs`, `/redoc`, `/health/live`, `/health/ready`)
 - **Mailpit SMTP Web UI:** `http://localhost:8025`
 - **Local Persistent Anvil RPC:** `http://127.0.0.1:8545` (`Chain ID 31337`)
@@ -123,6 +125,7 @@ docker exec certichain-backend rm -f /tmp/seed_demo_dataset.py
 - [Phase 8 Legacy Verification Guide](documentation/phase8-legacy-verification-guide.md)
 - [Phase 9 Bulk Issuance, Revocation Governance & Analytics Guide](documentation/phase9-bulk-issuance-and-revocation-guide.md)
 - [Phase 10 Security, Performance, Backup & Traceability Report](documentation/phase10-security-perf-traceability-report.md)
+- [Phase 11 Smart QR Scanner, Verification Results & Receipt Guide](documentation/phase11-qr-scanner-and-receipts-guide.md)
 - [Phase 10 Architecture & 13 UML Diagrams](documentation/phase10-architecture-and-uml-diagrams.md)
 - [Final-Year Academic Project Report Draft](documentation/phase10-academic-project-report.md)
 - [20-Slide Presentation Outline](documentation/phase10-presentation-outline.md)

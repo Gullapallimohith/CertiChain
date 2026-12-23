@@ -1,5 +1,20 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Search, History, Lock, QrCode, FileCheck2, Upload, FileText, BarChart3, KeyRound } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  Search,
+  History,
+  Lock,
+  QrCode,
+  FileCheck2,
+  Upload,
+  FileText,
+  BarChart3,
+  KeyRound,
+  ImagePlus,
+  Receipt,
+  Download,
+  ExternalLink,
+} from 'lucide-react'
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
 import DashboardLayout from '../../layouts/DashboardLayout'
 import StatCard from '../../components/common/StatCard'
@@ -7,97 +22,135 @@ import StatusBadge from '../../components/common/StatusBadge'
 import EmptyState from '../../components/common/EmptyState'
 import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
 import VerificationResultCard from '../../components/verification/VerificationResultCard'
+import VerificationProgressStepper from '../../components/verification/VerificationProgressStepper'
+import QrScannerPanel, { QrImageUploadBox } from '../../components/verification/QrScannerPanel'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import { formatUtcTimestamp, normalizeVerifyPayload } from '../../utils/verifyMapping'
 
-function mapResult(data) {
-  return {
-    certificateCode: data.certificate_code,
-    verificationStatus: data.verification_status,
-    verificationLabel: data.verification_label,
-    message: data.message,
-    verificationMethod: data.verification_method,
-    pdfChecked: Boolean(data.pdf_checked),
-    uploadedPdfSha256: data.uploaded_pdf_sha256,
-    maskedStudentName: data.masked_student_name,
-    degreeOrCourse: data.degree_or_course,
-    certificateType: data.certificate_type,
-    institutionName: data.institution_name,
-    institutionStatus: data.institution_status,
-    issueDate: data.issue_date,
-    credentialOrigin: data.credential_origin,
-    originLabel: data.origin_label,
-    legacyStatus: data.legacy_status,
-    institutionVerified: Boolean(data.institution_verified),
-    originalCertificateNumber: data.original_certificate_number,
-    onChainAnchored: Boolean(data.on_chain_anchored),
-    blockchainRegisteredAt: data.blockchain_registered_at,
-    txHash: data.tx_hash,
-    blockNumber: data.block_number,
-    networkName: data.network_name,
-    chainId: data.chain_id,
-    isRevoked: Boolean(data.is_revoked),
-    revokedAt: data.revoked_at,
-    revocationReasonCategory: data.revocation_reason_category,
-    revocationTxHash: data.revocation_tx_hash,
-    isSuperseded: Boolean(data.is_superseded),
-    supersededByCode: data.superseded_by_code,
-    verifiedAt: data.verified_at,
-  }
-}
+const VERIFY_TABS = ['verify', 'scan', 'qr-image', 'pdf']
 
 export default function EmployerDashboard() {
   const { user, isAuthenticated } = useAuth()
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('verify')
   const [certCode, setCertCode] = useState('')
   const [pdfFile, setPdfFile] = useState(null)
   const [result, setResult] = useState(null)
   const [historyRows, setHistoryRows] = useState([])
+  const [myReceipts, setMyReceipts] = useState([])
   const [empAnalytics, setEmpAnalytics] = useState(null)
+  const [historySearch, setHistorySearch] = useState('')
+  const [historyStatusFilter, setHistoryStatusFilter] = useState('')
+  const [historyMethodFilter, setHistoryMethodFilter] = useState('')
+  const [receiptSearch, setReceiptSearch] = useState('')
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [downloadingReceiptCode, setDownloadingReceiptCode] = useState('')
+
+  const canUseEmployerHistory =
+    isAuthenticated && (user?.role === 'EMPLOYER' || user?.role === 'SUPER_ADMIN')
 
   const loadHistory = useCallback(async () => {
-    if (!isAuthenticated || (user?.role !== 'EMPLOYER' && user?.role !== 'SUPER_ADMIN')) return
+    if (!isAuthenticated) return
     try {
-      const [histRes, anaRes] = await Promise.all([
-        api.get('/verifications/employer/history'),
-        api.get('/analytics/employer').catch(() => ({ data: null })),
-      ])
-      setHistoryRows(histRes.data || [])
-      setEmpAnalytics(anaRes.data)
+      const promises = [
+        api
+          .get('/verifications/receipts/my', {
+            params: {
+              ...(receiptSearch.trim() ? { q: receiptSearch.trim() } : {}),
+            },
+          })
+          .catch(() => ({ data: [] })),
+      ]
+
+      if (canUseEmployerHistory) {
+        promises.push(
+          api.get('/verifications/employer/history', {
+            params: {
+              ...(historySearch.trim() ? { q: historySearch.trim() } : {}),
+              ...(historyStatusFilter ? { status_filter: historyStatusFilter } : {}),
+              ...(historyMethodFilter ? { method: historyMethodFilter } : {}),
+            },
+          }),
+        )
+        promises.push(api.get('/analytics/employer').catch(() => ({ data: null })))
+      }
+
+      const [rcpRes, histRes, anaRes] = await Promise.all(promises)
+      setMyReceipts(rcpRes?.data || [])
+      if (histRes) setHistoryRows(histRes.data || [])
+      if (anaRes) setEmpAnalytics(anaRes.data)
     } catch {
-      // Non-employer or public view keeps history empty
+      // Public or unauthorized roles keep private history empty
     }
-  }, [isAuthenticated, user?.role])
+  }, [
+    canUseEmployerHistory,
+    historyMethodFilter,
+    historySearch,
+    historyStatusFilter,
+    isAuthenticated,
+    receiptSearch,
+  ])
 
   useEffect(() => {
     loadHistory()
   }, [loadHistory])
 
   const navItems = [
-    { id: 'verify', label: 'Verify Certificate', icon: Search },
+    { id: 'verify', label: 'Verify by ID', icon: Search },
+    { id: 'scan', label: 'Scan QR Code', icon: QrCode },
+    { id: 'qr-image', label: 'Upload QR Image', icon: ImagePlus },
     { id: 'pdf', label: 'PDF Integrity Check', icon: Upload },
     { id: 'history', label: 'Verification Analytics & History', icon: BarChart3, badge: historyRows.length },
+    ...(isAuthenticated
+      ? [
+          { id: 'receipts', label: 'Verification Receipts', icon: Receipt, badge: myReceipts.length },
+          { id: 'security', label: 'Security & MFA', icon: KeyRound },
+        ]
+      : []),
     { id: 'legacy', label: 'Legacy Guide', icon: Lock },
-    ...(isAuthenticated ? [{ id: 'security', label: 'Security & MFA', icon: KeyRound }] : []),
   ]
+
+  const runLookup = useCallback(
+    async (codeToVerify, method = 'ID_LOOKUP') => {
+      const clean = (codeToVerify || '').trim()
+      if (!clean) return
+      setErrorMsg('')
+      setLoading(true)
+      try {
+        const { data } = await api.get(`/verifications/public/${encodeURIComponent(clean)}`, {
+          params: { method },
+        })
+        setCertCode(clean)
+        setResult(normalizeVerifyPayload(data))
+        await loadHistory()
+      } catch (err) {
+        setErrorMsg(err.message || 'Verification lookup failed.')
+      } finally {
+        setLoading(false)
+      }
+    },
+    [loadHistory],
+  )
 
   const handleLookup = async (e) => {
     e.preventDefault()
-    if (!certCode.trim()) return
-    setErrorMsg('')
-    setLoading(true)
-    try {
-      const { data } = await api.get(`/verifications/public/${encodeURIComponent(certCode.trim())}`)
-      setResult(mapResult(data))
-      await loadHistory()
-    } catch (err) {
-      setErrorMsg(err.message || 'Verification lookup failed.')
-    } finally {
-      setLoading(false)
-    }
+    await runLookup(certCode, 'ID_LOOKUP')
   }
+
+  const handleQrResolved = useCallback(
+    (parsed, method) => {
+      setErrorMsg('')
+      if (!parsed?.valid || !parsed.code) return
+      if (parsed.kind === 'receipt') {
+        navigate(`/receipts/${encodeURIComponent(parsed.code)}`)
+        return
+      }
+      runLookup(parsed.code, method || 'QR_SCAN')
+    },
+    [navigate, runLookup],
+  )
 
   const handlePdfUploadVerify = async (e) => {
     e.preventDefault()
@@ -111,12 +164,50 @@ export default function EmployerDashboard() {
       const { data } = await api.post('/verifications/public/verify-pdf', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
-      setResult(mapResult(data))
+      setResult(normalizeVerifyPayload(data))
       await loadHistory()
     } catch (err) {
       setErrorMsg(err.message || 'PDF verification failed.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const downloadReceiptPdf = async (receiptCode) => {
+    setDownloadingReceiptCode(receiptCode)
+    setErrorMsg('')
+    try {
+      const res = await api.get(`/verifications/public/receipts/${encodeURIComponent(receiptCode)}/pdf`, {
+        responseType: 'blob',
+      })
+      const blobUrl = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
+      const a = document.createElement('a')
+      a.href = blobUrl
+      a.download = `CertiChain_Receipt_${receiptCode}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000)
+      await loadHistory()
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to download receipt PDF.')
+    } finally {
+      setDownloadingReceiptCode('')
+    }
+  }
+
+  const generateReceiptFromHistoryRow = async (row) => {
+    setDownloadingReceiptCode(row.id)
+    setErrorMsg('')
+    try {
+      const { data } = await api.post('/verifications/public/receipts', {
+        certificate_code: row.certificate_code,
+        verification_method: row.verification_method || 'ID_LOOKUP',
+      })
+      await downloadReceiptPdf(data.receipt_code)
+    } catch (err) {
+      setErrorMsg(err.message || 'Unable to issue receipt from history row.')
+      setDownloadingReceiptCode('')
     }
   }
 
@@ -134,10 +225,12 @@ export default function EmployerDashboard() {
       onSelectTab={setActiveTab}
     >
       {errorMsg && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">{errorMsg}</div>
+        <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          {errorMsg}
+        </div>
       )}
 
-      {(activeTab === 'verify' || activeTab === 'pdf') && (
+      {VERIFY_TABS.includes(activeTab) && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
             <StatCard title="Checks Recorded" value={historyRows.length} icon={FileCheck2} accent="indigo" />
@@ -145,7 +238,7 @@ export default function EmployerDashboard() {
             <StatCard title="Privacy Policy" value="Masked PII" subtitle="Zero gas • Read-only RPC" icon={Lock} accent="sky" />
           </div>
 
-          {activeTab === 'verify' ? (
+          {activeTab === 'verify' && (
             <form
               onSubmit={handleLookup}
               className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row"
@@ -154,6 +247,7 @@ export default function EmployerDashboard() {
                 <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
+                  aria-label="Certificate ID"
                   value={certCode}
                   onChange={(e) => setCertCode(e.target.value)}
                   placeholder="Enter Certificate ID (e.g. CC-2026-...)"
@@ -163,12 +257,34 @@ export default function EmployerDashboard() {
               <button
                 type="submit"
                 disabled={loading}
-                className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
                 {loading ? 'Verifying...' : 'Verify Credential'}
               </button>
             </form>
-          ) : (
+          )}
+
+          {activeTab === 'scan' && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <QrScannerPanel
+                active={activeTab === 'scan'}
+                onQrResolved={handleQrResolved}
+                onFallbackToId={() => setActiveTab('verify')}
+                onFallbackToImage={() => setActiveTab('qr-image')}
+              />
+            </div>
+          )}
+
+          {activeTab === 'qr-image' && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+              <QrImageUploadBox
+                onQrResolved={handleQrResolved}
+                onError={(msg) => setErrorMsg(msg)}
+              />
+            </div>
+          )}
+
+          {activeTab === 'pdf' && (
             <form onSubmit={handlePdfUploadVerify} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
               <input
                 type="text"
@@ -199,9 +315,13 @@ export default function EmployerDashboard() {
             </form>
           )}
 
+          <VerificationProgressStepper loading={loading} steps={result?.verificationSteps || []} />
+
           <VerificationResultCard
             result={result}
             onSwitchToPdfUpload={() => setActiveTab('pdf')}
+            onReset={() => setResult(null)}
+            onReceiptGenerated={() => loadHistory()}
           />
         </div>
       )}
@@ -236,53 +356,205 @@ export default function EmployerDashboard() {
           )}
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div className="border-b border-slate-100 px-5 py-4">
-              <h2 className="text-sm font-bold text-slate-900">Your Private Employer Verification History</h2>
+            <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Your Private Employer Verification History</h2>
+                <p className="text-xs text-slate-500">
+                  Public PDF uploads are never persisted. Only your own verification audit summaries appear here.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  aria-label="Search verification history"
+                  value={historySearch}
+                  onChange={(e) => setHistorySearch(e.target.value)}
+                  placeholder="Search ID, institution..."
+                  className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-indigo-500"
+                />
+                <select
+                  aria-label="Filter by method"
+                  value={historyMethodFilter}
+                  onChange={(e) => setHistoryMethodFilter(e.target.value)}
+                  className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                >
+                  <option value="">All Methods</option>
+                  <option value="ID_LOOKUP">Certificate ID</option>
+                  <option value="QR_SCAN">Live QR Scan</option>
+                  <option value="QR_IMAGE">QR Image</option>
+                  <option value="PDF_UPLOAD">PDF Upload</option>
+                </select>
+                <select
+                  aria-label="Filter by status"
+                  value={historyStatusFilter}
+                  onChange={(e) => setHistoryStatusFilter(e.target.value)}
+                  className="rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs outline-none focus:border-indigo-500"
+                >
+                  <option value="">All Results</option>
+                  <option value="DOCUMENT_INTEGRITY_VERIFIED">PDF Verified</option>
+                  <option value="BLOCKCHAIN_REGISTRATION_CONFIRMED">Chain Confirmed</option>
+                  <option value="DOCUMENT_HASH_MISMATCH">Tampered / Mismatch</option>
+                  <option value="CERTIFICATE_REVOKED">Revoked</option>
+                  <option value="CERTIFICATE_NOT_FOUND">Not Found</option>
+                </select>
+              </div>
+            </div>
+            {historyRows.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={History}
+                  title="No Verification History Recorded"
+                  description={
+                    isAuthenticated
+                      ? 'Verified lookups matching your current filters appear here.'
+                      : 'Sign in with an Employer account to persist verification audit history.'
+                  }
+                />
+              </div>
+            ) : (
+              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                <thead className="bg-slate-50 font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th className="px-5 py-3.5">Certificate ID</th>
+                    <th className="px-5 py-3.5">Masked Name</th>
+                    <th className="px-5 py-3.5">Institution</th>
+                    <th className="px-5 py-3.5">Method</th>
+                    <th className="px-5 py-3.5">Result</th>
+                    <th className="px-5 py-3.5">Checked At</th>
+                    <th className="px-5 py-3.5">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {historyRows.map((row) => (
+                    <tr key={row.id} className="hover:bg-slate-50">
+                      <td className="px-5 py-3.5 font-mono font-semibold text-indigo-700">{row.certificate_code}</td>
+                      <td className="px-5 py-3.5">{row.masked_student_name || '—'}</td>
+                      <td className="px-5 py-3.5 text-slate-700">{row.institution_name || '—'}</td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={row.verification_method} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={row.result_status} />
+                      </td>
+                      <td className="px-5 py-3.5 text-slate-500">{formatUtcTimestamp(row.created_at)}</td>
+                      <td className="px-5 py-3.5">
+                        {row.receipt_code ? (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => downloadReceiptPdf(row.receipt_code)}
+                              disabled={downloadingReceiptCode === row.receipt_code}
+                              className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800"
+                            >
+                              <Download className="h-3 w-3" />
+                              PDF
+                            </button>
+                            <Link
+                              to={`/receipts/${encodeURIComponent(row.receipt_code)}`}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-700 hover:underline"
+                            >
+                              Validate
+                              <ExternalLink className="h-3 w-3" />
+                            </Link>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => generateReceiptFromHistoryRow(row)}
+                            disabled={downloadingReceiptCode === row.id}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                          >
+                            <Receipt className="h-3 w-3" />
+                            {downloadingReceiptCode === row.id ? 'Issuing...' : 'Issue Receipt'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'receipts' && isAuthenticated && (
+        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Your Issued Verification Receipts</h2>
               <p className="text-xs text-slate-500">
-                Public PDF uploads are never persisted. Only your own verification audit summaries appear here.
+                Download cryptographically signed PDF receipts or open the public validation view to verify receipt
+                integrity.
               </p>
             </div>
-          {historyRows.length === 0 ? (
+            <input
+              type="text"
+              aria-label="Search receipts"
+              value={receiptSearch}
+              onChange={(e) => setReceiptSearch(e.target.value)}
+              placeholder="Filter receipt or certificate ID..."
+              className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-indigo-500"
+            />
+          </div>
+
+          {myReceipts.length === 0 ? (
             <div className="p-6">
               <EmptyState
-                icon={History}
-                title="No Verification History Recorded"
-                description={
-                  isAuthenticated
-                    ? 'Verified lookups performed while signed in appear here.'
-                    : 'Sign in with an Employer account to persist verification audit history.'
-                }
+                icon={Receipt}
+                title="No Verification Receipts Issued Yet"
+                description="Verify any certificate and click Download Verification Receipt to generate your signed PDF audit record."
               />
             </div>
           ) : (
             <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
               <thead className="bg-slate-50 font-semibold uppercase tracking-wider text-slate-500">
                 <tr>
+                  <th className="px-5 py-3.5">Receipt ID</th>
                   <th className="px-5 py-3.5">Certificate ID</th>
-                  <th className="px-5 py-3.5">Masked Name</th>
-                  <th className="px-5 py-3.5">Institution</th>
                   <th className="px-5 py-3.5">Method</th>
-                  <th className="px-5 py-3.5">Result</th>
-                  <th className="px-5 py-3.5">Checked At</th>
+                  <th className="px-5 py-3.5">Snapshot Outcome</th>
+                  <th className="px-5 py-3.5">Verified (UTC)</th>
+                  <th className="px-5 py-3.5">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {historyRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-mono font-semibold text-indigo-700">{row.certificate_code}</td>
-                    <td className="px-5 py-3.5">{row.masked_student_name || '—'}</td>
-                    <td className="px-5 py-3.5 text-slate-700">{row.institution_name || '—'}</td>
-                    <td className="px-5 py-3.5">{row.verification_method}</td>
+                {myReceipts.map((rcp) => (
+                  <tr key={rcp.id} className="hover:bg-slate-50">
+                    <td className="px-5 py-3.5 font-mono font-bold text-slate-900">{rcp.receipt_code}</td>
+                    <td className="px-5 py-3.5 font-mono text-indigo-700">{rcp.certificate_code || 'Unlinked PDF'}</td>
                     <td className="px-5 py-3.5">
-                      <StatusBadge status={row.result_status} />
+                      <StatusBadge status={rcp.verification_method} />
                     </td>
-                    <td className="px-5 py-3.5 text-slate-500">{new Date(row.created_at).toLocaleString()}</td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge status={rcp.verification_status} />
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-500">{formatUtcTimestamp(rcp.verified_at)}</td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => downloadReceiptPdf(rcp.receipt_code)}
+                          disabled={downloadingReceiptCode === rcp.receipt_code}
+                          className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-slate-800"
+                        >
+                          <Download className="h-3 w-3" />
+                          Download PDF
+                        </button>
+                        <Link
+                          to={`/receipts/${encodeURIComponent(rcp.receipt_code)}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-50"
+                        >
+                          Validate
+                          <ExternalLink className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
-          </div>
         </div>
       )}
 
@@ -290,9 +562,9 @@ export default function EmployerDashboard() {
         <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-6 space-y-3 text-xs text-sky-950">
           <h2 className="text-sm font-bold">How Legacy Pre-CertiChain Verification Works</h2>
           <p>
-            Employers can verify legacy certificates directly in the <strong>Verify Certificate</strong> tab (using a{' '}
-            <code className="rounded bg-white px-1.5 py-0.5 font-mono">LEG-...</code> verification ID or QR link) or upload
-            the original unmodified PDF under <strong>PDF Integrity Check</strong>.
+            Employers can verify legacy certificates directly via <strong>Verify by ID</strong>,{' '}
+            <strong>Scan QR Code</strong>, or <strong>Upload QR Image</strong>, and check exact unmodified PDF bytes under{' '}
+            <strong>PDF Integrity Check</strong>.
           </p>
           <ul className="list-disc pl-5 space-y-1">
             <li>

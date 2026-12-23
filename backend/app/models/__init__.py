@@ -7,6 +7,7 @@ from app.models.blockchain import (
     BlockchainTransaction,
     InstitutionWallet,
     VerificationHistory,
+    VerificationReceipt,
     WalletOwnershipChallenge,
 )
 from app.models.certificate import Certificate
@@ -61,4 +62,5 @@ __all__ = [
     "BlockchainTransaction",
     "BlockchainReconciliationRecord",
     "VerificationHistory",
+    "VerificationReceipt",
 ]

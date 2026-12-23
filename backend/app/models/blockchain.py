@@ -281,3 +281,56 @@ class VerificationHistory(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     tx_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
     chain_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     pdf_sha256_checked: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    receipt_code: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+
+
+class VerificationReceipt(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    __tablename__ = "verification_receipts"
+    __table_args__ = (
+        Index("ix_verification_receipts_verifier_created", "verifier_user_id", "created_at"),
+    )
+
+    receipt_code: Mapped[str] = mapped_column(String(64), unique=True, nullable=False, index=True)
+    verifier_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    certificate_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificates.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    legacy_request_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("certificate_verification_requests.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    certificate_code: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    verification_method: Mapped[str] = mapped_column(String(32), nullable=False)
+    verification_status: Mapped[str] = mapped_column(String(48), nullable=False, index=True)
+    verification_label: Mapped[str] = mapped_column(String(160), nullable=False)
+    masked_student_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    institution_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    network_name: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    chain_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    contract_address: Mapped[str | None] = mapped_column(String(42), nullable=True)
+    tx_hash: Mapped[str | None] = mapped_column(String(66), nullable=True)
+    block_number: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    is_development_network: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    document_integrity_checked: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    document_integrity_status: Mapped[str] = mapped_column(String(32), default="NOT_CHECKED", nullable=False)
+    registered_hash_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    uploaded_pdf_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    receipt_validation_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    verified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    snapshot_payload: Mapped[dict] = mapped_column(
+        JSON().with_variant(JSONB, "postgresql"),
+        nullable=False,
+    )
+    snapshot_hash_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    signature_hmac: Mapped[str] = mapped_column(String(64), nullable=False)
+    download_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
