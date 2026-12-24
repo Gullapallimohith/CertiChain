@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Check, Copy, ExternalLink, Blocks, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import StatusBadge from '../common/StatusBadge'
 
 function CopyButton({ value }) {
+  const { t } = useTranslation('common')
   const [copied, setCopied] = useState(false)
   if (!value) return null
   return (
@@ -14,15 +16,16 @@ function CopyButton({ value }) {
         setTimeout(() => setCopied(false), 1500)
       }}
       className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-50"
-      title="Copy to clipboard"
+      title={t('actions.copy')}
     >
       {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? t('actions.copied') : t('actions.copy')}
     </button>
   )
 }
 
 export default function TransactionDetailsModal({ tx, explorerBaseUrl = '', onClose }) {
+  const { t } = useTranslation(['dashboards', 'common'])
   if (!tx) return null
 
   const explorerTxUrl =
@@ -61,8 +64,8 @@ export default function TransactionDetailsModal({ tx, explorerBaseUrl = '', onCl
               <Blocks className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Blockchain Transaction Details</h3>
-              <p className="text-xs text-slate-500">Live RPC-verified transaction telemetry</p>
+              <h3 className="text-sm font-bold text-slate-900">{t('panels.txModalTitle')}</h3>
+              <p className="text-xs text-slate-500">{t('panels.txModalSubtitle')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -104,7 +107,7 @@ export default function TransactionDetailsModal({ tx, explorerBaseUrl = '', onCl
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
             >
-              View on Block Explorer
+              {t('panels.txExplorerBtn')}
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           ) : (

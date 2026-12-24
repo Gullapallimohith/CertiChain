@@ -18,6 +18,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
+import { useTranslation } from 'react-i18next'
 import StatusBadge from '../common/StatusBadge'
 import EmptyState from '../common/EmptyState'
 import { useAuth } from '../../context/AuthContext'
@@ -35,6 +36,7 @@ const CERT_TYPES = [
 ]
 
 export default function StudentLegacyPanel({ onDataChanged }) {
+  const { t } = useTranslation('dashboards')
   const { user } = useAuth()
   const [requests, setRequests] = useState([])
   const [institutions, setInstitutions] = useState([])
@@ -215,7 +217,7 @@ export default function StudentLegacyPanel({ onDataChanged }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
         <div>
-          <h2 className="text-base font-bold text-slate-900">Legacy Pre-CertiChain Certificates</h2>
+          <h2 className="text-base font-bold text-slate-900">{t('panels.studentLegacyTitle')}</h2>
           <p className="text-xs text-slate-500">
             Submit credentials issued prior to your institution joining CertiChain. Your original PDF is preserved
             byte-for-byte without modification; a separate Digital Verification Report is issued after approval.
@@ -253,7 +255,7 @@ export default function StudentLegacyPanel({ onDataChanged }) {
         <form onSubmit={handleSubmit} className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-xs space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900">Submit Pre-CertiChain Certificate for Institutional Validation</h3>
+              <h3 className="text-sm font-bold text-slate-900">{t('panels.studentLegacyFormTitle')}</h3>
               <p className="text-xs text-slate-500">
                 Legacy certificates require manual verification against official registrar records; OCR alone never
                 authenticates credentials.
@@ -660,7 +662,7 @@ export default function StudentLegacyPanel({ onDataChanged }) {
 
                 {selectedReq.documents?.length > 0 && (
                   <div className="space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Attached Documents</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('panels.studentLegacyAttached')}</h4>
                     <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                       {selectedReq.documents.map((doc) => (
                         <div key={doc.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs">
@@ -751,7 +753,7 @@ export default function StudentLegacyPanel({ onDataChanged }) {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-center space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-900">Legacy Verification QR</h3>
+              <h3 className="text-sm font-bold text-slate-900">{t('panels.studentLegacyQrTitle')}</h3>
               <button
                 type="button"
                 onClick={() => {

@@ -1,0 +1,195 @@
+{
+  "page": {
+    "badge": "शून्य गैस • लॉगिन आवश्यक नहीं • गोपनीयता-सुरक्षित सार्वजनिक सत्यापन",
+    "title": "सार्वजनिक प्रमाणपत्र सत्यापन",
+    "subtitle": "ID, लाइव कैमरा QR स्कैन, PDF अपलोड या QR छवि अपलोड के माध्यम से PostgreSQL और CertificateRegistry के विरुद्ध प्रमाणपत्र सत्यापित करें।",
+    "validateReceiptBtn": "रसीद सत्यापित करें",
+    "tabs": {
+      "id": "प्रमाणपत्र ID दर्ज करें",
+      "camera": "QR कोड स्कैन करें",
+      "pdf": "प्रमाणपत्र PDF अपलोड करें",
+      "qrImage": "QR छवि अपलोड करें"
+    },
+    "idPlaceholder": "प्रमाणपत्र ID दर्ज करें (जैसे CC-2026-HIT2026-...)",
+    "verifyBtn": "प्रमाणपत्र सत्यापित करें",
+    "verifyingBtn": "सत्यापन हो रहा है...",
+    "idHint": "ID या QR जांच केवल ब्लॉकचेन पंजीकरण व निरस्तीकरण देखती है। फ़ाइल की अखंडता जांचने के लिए PDF अपलोड करें।",
+    "pdfUploadTitle": "प्रमाणपत्र PDF फ़ाइल चुनें या छोड़ें",
+    "pdfUploadSubtitle": "मेमोरी में ही SHA-256 द्वारा हैश किया जाता है — सत्यापन PDF सर्वर पर सहेजी नहीं जाती।",
+    "pdfCodeOptional": "प्रमाणपत्र ID (रजिस्टर्ड हैश मिलाते समय वैकल्पिक)",
+    "verifyPdfBtn": "PDF अखंडता सत्यापित करें",
+    "choosePdfFile": "PDF फ़ाइल चुनें",
+    "selectedFile": "चयनित फ़ाइल",
+    "missingIdError": "कृपया पहले CertiChain प्रमाणपत्र ID दर्ज करें।",
+    "missingPdfError": "कृपया पहले एक .pdf प्रमाणपत्र फ़ाइल चुनें।",
+    "networkError": "नेटवर्क या सर्वर त्रुटि के कारण सत्यापन विफल रहा।"
+  },
+  "scanner": {
+    "cameraLabel": "कैमरा डिवाइस",
+    "startCamera": "कैमरा शुरू करें",
+    "stopCamera": "कैमरा रोकें",
+    "switchCamera": "कैमरा बदलें",
+    "flashlightOn": "फ़्लैश चालू",
+    "flashlightOff": "फ़्लैश बंद",
+    "scanningHint": "CertiChain QR कोड को फ़्रेम के भीतर रखें। पहचान होते ही कैमरा अपने आप बंद हो जाएगा।",
+    "cameraStopped": "कैमरा बंद है। स्कैन करने के लिए कैमरा शुरू करें दबाएँ।",
+    "qrImageHint": "CertiChain QR कोड वाली PNG, JPG या स्क्रीनशॉट छवि अपलोड करें।",
+    "chooseQrImage": "QR छवि अपलोड करें",
+    "mobileHttpsNotice": "कैमरा सूचना: मोबाइल ब्राउज़र असुरक्षित http:// स्थानीय IP पर कैमरा ब्लॉक कर सकते हैं। HTTPS या localhost का उपयोग करें, या QR छवि / प्रमाणपत्र ID विकल्प चुनें।",
+    "errors": {
+      "permissionDenied": "कैमरा अनुमति अस्वीकार की गई। ब्राउज़र सेटिंग्स में अनुमति दें या नीचे QR छवि अपलोड करें।",
+      "noCamera": "इस डिवाइस पर कोई कैमरा नहीं मिला। QR छवि अपलोड करें या प्रमाणपत्र ID मैन्युअल रूप से दर्ज करें।",
+      "cameraInUse": "कैमरा किसी अन्य ऐप द्वारा उपयोग किया जा रहा है। उसे बंद करें या QR छवि अपलोड करें।",
+      "browserRestricted": "ब्राउज़र सुरक्षा नीति द्वारा कैमरा अवरुद्ध है (HTTPS या localhost आवश्यक)।",
+      "invalidQr": "QR कोड पढ़ा गया, लेकिन यह मान्य CertiChain सत्यापन कोड नहीं है।",
+      "unsupportedQr": "QR कोड में बाहरी URL पाया गया। CertiChain अनजान बाहरी लिंक स्वतः नहीं खोलता।",
+      "noQrInImage": "चयनित छवि में कोई पठनीय QR कोड नहीं मिला। स्पष्ट छवि आज़माएँ या ID दर्ज करें।"
+    }
+  },
+  "stepper": {
+    "title": "लाइव सत्यापन पाइपलाइन",
+    "steps": {
+      "record_lookup": "प्रमाणपत्र रिकॉर्ड खोज",
+      "institution_validation": "संस्थान रिकॉर्ड सत्यापन",
+      "blockchain_verification": "ब्लॉकचेन रिकॉर्ड सत्यापन",
+      "document_integrity": "दस्तावेज़ अखंडता सत्यापन",
+      "final_result": "अंतिम सत्यापन परिणाम"
+    },
+    "statusTags": {
+      "COMPLETED": "सत्यापित",
+      "FAILED": "विफल",
+      "PENDING": "लंबित",
+      "SKIPPED": "जाँचा नहीं गया",
+      "NOT_CHECKED": "जाँचा नहीं गया"
+    }
+  },
+  "result": {
+    "statuses": {
+      "DOCUMENT_INTEGRITY_VERIFIED": {
+        "heading": "सत्यापित",
+        "badge": "ब्लॉकचेन एवं PDF सत्यापित",
+        "explanation": "यह प्रमाणपत्र ब्लॉकचेन पर पंजीकृत है और अपलोड किए गए दस्तावेज़ का हैश पंजीकृत हैश से मेल खाता है।"
+      },
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": {
+        "heading": "ब्लॉकचेन पंजीकरण पुष्ट",
+        "badge": "ब्लॉकचेन पुष्ट • PDF जाँचा नहीं गया",
+        "explanation": "ब्लॉकचेन पंजीकरण की पुष्टि हो गई है। दस्तावेज़ की अखंडता जांचने के लिए मूल PDF अपलोड करें।"
+      },
+      "DOCUMENT_HASH_MISMATCH": {
+        "heading": "छेड़छाड़ की गई (TAMPERED)",
+        "badge": "हैश मेल नहीं खाया",
+        "explanation": "अपलोड किया गया दस्तावेज़ ब्लॉकचेन पर पंजीकृत मूल प्रमाणपत्र से मेल नहीं खाता।"
+      },
+      "CERTIFICATE_REVOKED": {
+        "heading": "रद्द किया गया (REVOKED)",
+        "badge": "आधिकारिक रूप से रद्द",
+        "explanation": "यह प्रमाणपत्र आधिकारिक रूप से रद्द कर दिया गया है और अब मान्य नहीं है।"
+      },
+      "BLOCKCHAIN_REGISTRATION_PENDING": {
+        "heading": "लंबित (PENDING)",
+        "badge": "ब्लॉकचेन पुष्टिकरण लंबित",
+        "explanation": "यह प्रमाणपत्र संस्थागत सत्यापन या ब्लॉकचेन पुष्टि की प्रतीक्षा में है।"
+      },
+      "PENDING_BLOCKCHAIN_REGISTRATION": {
+        "heading": "लंबित (PENDING)",
+        "badge": "ब्लॉकचेन पुष्टिकरण लंबित",
+        "explanation": "यह प्रमाणपत्र संस्थागत सत्यापन या ब्लॉकचेन पुष्टि की प्रतीक्षा में है।"
+      },
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": {
+        "heading": "लंबित (PENDING)",
+        "badge": "संस्थान सत्यापित • ब्लॉकचेन लंबित",
+        "explanation": "जारी करने वाले संस्थान द्वारा सत्यापित; ब्लॉकचेन पुष्टि की प्रतीक्षा है।"
+      },
+      "LEGACY_VERIFICATION_PENDING": {
+        "heading": "लंबित (PENDING)",
+        "badge": "संस्थागत समीक्षा लंबित",
+        "explanation": "यह पुराना प्रमाणपत्र संस्थागत सत्यापन की प्रतीक्षा में है।"
+      },
+      "CERTIFICATE_NOT_FOUND": {
+        "heading": "नहीं मिला (NOT FOUND)",
+        "badge": "कोई रिकॉर्ड नहीं मिला",
+        "explanation": "CertiChain में कोई मेल खाने वाला प्रमाणपत्र रिकॉर्ड नहीं मिला।"
+      },
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": {
+        "heading": "सत्यापन अनुपलब्ध",
+        "badge": "सेवा अस्थायी रूप से अनुपलब्ध",
+        "explanation": "एक आवश्यक सेवा अस्थायी रूप से अनुपलब्ध होने के कारण सत्यापन पूरा नहीं हो सका।"
+      },
+      "VERIFICATION_REQUIRES_RECONCILIATION": {
+        "heading": "सत्यापन अनुपलब्ध",
+        "badge": "समन्वय आवश्यक",
+        "explanation": "आवश्यक सेवा में समन्वय की आवश्यकता होने से सत्यापन पूरा नहीं हो सका।"
+      },
+      "LEGACY_VERIFICATION_REJECTED": {
+        "heading": "अस्वीकृत (REJECTED)",
+        "badge": "पुराना दावा अस्वीकृत",
+        "explanation": "संस्थागत समीक्षा के दौरान यह पुराना प्रमाणपत्र दावा अस्वीकृत किया गया।"
+      }
+    },
+    "qrOnlyWarningTitle": "दस्तावेज़ अखंडता जाँची नहीं गई",
+    "qrOnlyWarningBody": "QR कोड या प्रमाणपत्र ID केवल ब्लॉकचेन उपस्थिति की पुष्टि करता है। फ़ाइल की वास्तविकता सिद्ध करने के लिए मूल PDF अपलोड करें।",
+    "uploadPdfAction": "अभी PDF अपलोड करें",
+    "devNetworkTitle": "स्थानीय विकास ब्लॉकचेन सूचना",
+    "devNetworkBody": "स्थानीय परीक्षण नेटवर्क (Chain ID {{chainId}}) पर सत्यापित। Ethereum Mainnet नहीं।",
+    "summarySection": "सत्यापित प्रमाणपत्र सारांश",
+    "fields": {
+      "certificateId": "प्रमाणपत्र ID",
+      "origin": "प्रमाणपत्र स्रोत",
+      "certificateType": "प्रमाणपत्र प्रकार",
+      "maskedStudent": "छात्र का नाम (आंशिक छिपा हुआ)",
+      "institution": "जारीकर्ता संस्थान",
+      "degreeCourse": "डिग्री / पाठ्यक्रम",
+      "issueDate": "जारी तिथि",
+      "instStatus": "संस्थागत सत्यापन स्थिति",
+      "chainStatus": "ब्लॉकचेन पंजीकरण स्थिति",
+      "docStatus": "दस्तावेज़ अखंडता स्थिति",
+      "verifiedAt": "सत्यापन समय (UTC)",
+      "revocationDate": "निरस्तीकरण तिथि",
+      "revocationCategory": "निरस्तीकरण श्रेणी",
+      "supersededNote": "प्रतिस्थापन स्थिति"
+    },
+    "originNative": "मूल CertiChain प्रमाणपत्र",
+    "originLegacy": "पुराना प्रमाणपत्र (पूर्व-मंच मूल)",
+    "privacyFooter": "गोपनीयता सुरक्षा: सार्वजनिक दृश्य में छात्रों के पूरे नाम, पंजीकरण संख्या और निजी फ़ाइलें छिपी रहती हैं।",
+    "advancedToggleShow": "उन्नत ब्लॉकचेन एवं क्रिप्टोग्राफ़िक प्रमाण दिखाएँ",
+    "advancedToggleHide": "उन्नत ब्लॉकचेन प्रमाण छिपाएँ",
+    "advanced": {
+      "network": "ब्लॉकचेन नेटवर्क",
+      "contract": "CertificateRegistry अनुबंध",
+      "txHash": "पंजीकरण लेनदेन हैश",
+      "blockNumber": "ब्लॉक संख्या",
+      "regHash": "पंजीकृत SHA-256 दस्तावेज़ हैश",
+      "upHash": "अपलोड किए गए PDF का SHA-256 हैश",
+      "method": "सत्यापन विधि"
+    },
+    "receiptBoxTitle": "क्रिप्टोग्राफ़िक सत्यापन रसीद डाउनलोड करें (PDF)",
+    "receiptLanguageLabel": "रसीद की भाषा",
+    "receiptModeLabel": "रसीद संस्करण",
+    "modes": {
+      "selected": "चयनित भाषा ({{lang}})",
+      "bilingual": "द्विभाषी ({{lang}} + English)",
+      "english": "केवल English"
+    },
+    "downloadReceiptBtn": "सत्यापन रसीद डाउनलोड करें",
+    "generatingReceipt": "हस्ताक्षरित PDF रसीद बन रही है...",
+    "receiptIssued": "रसीद {{code}} जारी और डाउनलोड हो गई",
+    "validateReceiptLink": "ऑनलाइन रसीद जांचें / सत्यापित करें",
+    "verifyAnother": "अन्य प्रमाणपत्र सत्यापित करें"
+  },
+  "receiptValidation": {
+    "badge": "क्रिप्टोग्राफ़िक रसीद प्रामाणिकता जांचकर्ता",
+    "title": "सत्यापन रसीद जांचें",
+    "subtitle": "HMAC हस्ताक्षर और लाइव प्रमाणपत्र स्थिति से तुलना करने के लिए CertiChain रसीद ID (RCP-...) दर्ज करें या QR स्कैन करें।",
+    "placeholder": "रसीद ID दर्ज करें (जैसे RCP-2026-...)",
+    "validateBtn": "रसीद जांचें",
+    "checking": "जाँच जारी है...",
+    "authenticTitle": "प्रामाणिक सर्वर रसीद",
+    "tamperedTitle": "छेड़छाड़ की गई या अमान्य रसीद",
+    "statusChangedBanner": "लाइव स्थिति अपडेट: यह रसीद जारी होने के बाद प्रमाणपत्र स्थिति में परिवर्तन हुआ है।",
+    "statusUnchangedBanner": "लाइव जांच संगत: वर्तमान प्रमाणपत्र स्थिति ऐतिहासिक रसीद से मेल खाती है।",
+    "historicalSection": "ऐतिहासिक स्नैपशॉट",
+    "liveSection": "वर्तमान लाइव स्थिति",
+    "downloadLanguageLabel": "रसीद भाषा / संस्करण डाउनलोड करें",
+    "downloadPdfBtn": "PDF रसीद डाउनलोड करें"
+  }
+}

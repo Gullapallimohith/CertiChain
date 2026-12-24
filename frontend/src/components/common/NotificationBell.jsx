@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Bell, CheckCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 
 export default function NotificationBell() {
   const { isAuthenticated } = useAuth()
+  const { t, i18n } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [items, setItems] = useState([])
   const [unreadCount, setUnreadCount] = useState(0)
@@ -18,7 +20,7 @@ export default function NotificationBell() {
     } catch {
       // Ignore transient load error in header bell
     }
-  }, [isAuthenticated])
+  }, [isAuthenticated, i18n.resolvedLanguage])
 
   useEffect(() => {
     loadNotifications()
@@ -53,20 +55,22 @@ export default function NotificationBell() {
           loadNotifications()
         }}
         className="relative rounded-xl border border-slate-200 bg-white p-2 text-slate-600 hover:bg-slate-50"
-        aria-label="Notifications"
+        aria-label={t('notifications.title')}
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
             {unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div className="absolute end-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <span className="text-xs font-bold text-slate-900">Notifications ({unreadCount} unread)</span>
+            <span className="text-xs font-bold text-slate-900">
+              {t('notifications.title')} ({t('notifications.unreadCount', { count: unreadCount })})
+            </span>
             {unreadCount > 0 && (
               <button
                 type="button"
@@ -74,13 +78,13 @@ export default function NotificationBell() {
                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
-                Mark all read
+                {t('notifications.markAllRead')}
               </button>
             )}
           </div>
           <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="p-4 text-center text-xs text-slate-500">No notifications yet.</p>
+              <p className="p-4 text-center text-xs text-slate-500">{t('notifications.empty')}</p>
             ) : (
               items.map((item) => (
                 <div

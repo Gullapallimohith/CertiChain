@@ -3,6 +3,10 @@ import { AuthProvider } from './context/AuthContext'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import PublicLayout from './layouts/PublicLayout'
 import LandingPage from './pages/LandingPage'
+import AboutPage from './pages/AboutPage'
+import InstitutionDirectoryPage from './pages/InstitutionDirectoryPage'
+import FaqPage from './pages/FaqPage'
+import ContactPage from './pages/ContactPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import InstitutionRegisterPage from './pages/InstitutionRegisterPage'
@@ -25,6 +29,11 @@ export default function App() {
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/institutions" element={<InstitutionDirectoryPage />} />
+            <Route path="/directory" element={<InstitutionDirectoryPage />} />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/register-institution" element={<InstitutionRegisterPage />} />
@@ -36,6 +45,7 @@ export default function App() {
             <Route path="/verify" element={<PublicVerifyPage />} />
             <Route path="/verify/:certificateCode" element={<PublicVerifyPage />} />
             <Route path="/receipts" element={<ReceiptValidationPage />} />
+            <Route path="/receipts/validate" element={<ReceiptValidationPage />} />
             <Route path="/receipts/:receiptCode" element={<ReceiptValidationPage />} />
           </Route>
 

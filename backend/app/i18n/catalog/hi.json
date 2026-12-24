@@ -1,0 +1,195 @@
+{
+  "verification": {
+    "labels": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "सत्यापित",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "ब्लॉकचेन पंजीकरण पुष्टि",
+      "DOCUMENT_HASH_MISMATCH": "छेड़छाड़ की गई",
+      "CERTIFICATE_REVOKED": "निरस्त",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "लंबित",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "लंबित",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "लंबित — संस्था द्वारा सत्यापित",
+      "LEGACY_VERIFICATION_PENDING": "लंबित — संस्थागत समीक्षा शेष",
+      "CERTIFICATE_NOT_FOUND": "नहीं मिला",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "सत्यापन अनुपलब्ध",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "सत्यापन अनुपलब्ध",
+      "LEGACY_VERIFICATION_REJECTED": "अस्वीकृत"
+    },
+    "messages": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "यह प्रमाणपत्र ब्लॉकचेन पर पंजीकृत है और अपलोड किए गए दस्तावेज़ का हैश पंजीकृत हैश से मेल खाता है।",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "ब्लॉकचेन पंजीकरण की पुष्टि हो गई है। दस्तावेज़ की अखंडता जांचने के लिए मूल PDF अपलोड करें।",
+      "DOCUMENT_HASH_MISMATCH": "अपलोड किया गया दस्तावेज़ ब्लॉकचेन पर पंजीकृत मूल प्रमाणपत्र से मेल नहीं खाता है।",
+      "CERTIFICATE_REVOKED": "यह प्रमाणपत्र आधिकारिक रूप से निरस्त कर दिया गया है और अब मान्य नहीं है।",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "यह प्रमाणपत्र संस्थागत सत्यापन या ब्लॉकचेन पुष्टि की प्रतीक्षा कर रहा है।",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "यह प्रमाणपत्र संस्थागत सत्यापन या ब्लॉकचेन पुष्टि की प्रतीक्षा कर रहा है।",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "संस्था द्वारा सत्यापित; ब्लॉकचेन पुष्टि की प्रतीक्षा है।",
+      "LEGACY_VERIFICATION_PENDING": "यह पुराना प्रमाणपत्र संस्थागत समीक्षा की प्रतीक्षा कर रहा है।",
+      "CERTIFICATE_NOT_FOUND": "CertiChain में कोई मेल खाने वाला प्रमाणपत्र रिकॉर्ड नहीं मिला।",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "आवश्यक सेवा अस्थायी रूप से अनुपलब्ध होने के कारण सत्यापन पूरा नहीं हो सका।",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "ब्लॉकचेन स्थिति मिलान आवश्यक होने के कारण सत्यापन पूरा नहीं हो सका।",
+      "LEGACY_VERIFICATION_REJECTED": "संस्थागत समीक्षा के दौरान यह पुराना प्रमाणपत्र अनुरोध अस्वीकृत कर दिया गया था।"
+    },
+    "origin": {
+      "NATIVE": "मूल CertiChain प्रमाणपत्र",
+      "LEGACY": "पुराना (लीगेसी) प्रमाणपत्र"
+    }
+  },
+  "steps": {
+    "labels": {
+      "record_lookup": "प्रमाणपत्र रिकॉर्ड खोज",
+      "institution_validation": "संस्था रिकॉर्ड सत्यापन",
+      "blockchain_verification": "ब्लॉकचेन रिकॉर्ड सत्यापन",
+      "document_integrity": "दस्तावेज़ अखंडता सत्यापन",
+      "final_result": "अंतिम सत्यापन परिणाम"
+    },
+    "details": {
+      "record_lookup": {
+        "COMPLETED": "CertiChain में प्रमाणपत्र रिकॉर्ड प्राप्त हुआ।",
+        "FAILED": "कोई मेल खाने वाला प्रमाणपत्र रिकॉर्ड नहीं मिला।"
+      },
+      "institution_validation": {
+        "COMPLETED": "जारीकर्ता संस्था का रिकॉर्ड मान्य पाया गया।",
+        "PENDING": "संस्थागत सत्यापन की प्रतीक्षा है।",
+        "FAILED": "जारीकर्ता संस्था सत्यापन विफल रहा।",
+        "SKIPPED": "संस्था सत्यापन छोड़ा गया।"
+      },
+      "blockchain_verification": {
+        "COMPLETED": "स्मार्ट कॉन्ट्रैक्ट पर ब्लॉकचेन रिकॉर्ड की पुष्टि हो गई।",
+        "PENDING": "ब्लॉकचेन पंजीकरण पुष्टि की प्रतीक्षा है।",
+        "FAILED": "ब्लॉकचेन सत्यापन विफल रहा या नोड अनुपलब्ध है।",
+        "SKIPPED": "ब्लॉकचेन जांच छोड़ी गई।"
+      },
+      "document_integrity": {
+        "COMPLETED": "अपलोड की गई PDF का SHA-256 हैश पंजीकृत ब्लॉकचेन हैश से मेल खाता है।",
+        "FAILED": "अपलोड की गई PDF का SHA-256 हैश पंजीकृत हैश से मेल नहीं खाता।",
+        "SKIPPED": "कोई PDF अपलोड नहीं की गई; दस्तावेज़ अखंडता जांची नहीं गई।"
+      },
+      "final_result": {
+        "COMPLETED": "{verification_label}",
+        "PENDING": "{verification_label}",
+        "FAILED": "{verification_label}"
+      }
+    }
+  },
+  "receipt": {
+    "title": "CertiChain सत्यापन रसीद",
+    "subtitle": "सार्वभौमिक ब्लॉकचेन-आधारित प्रमाणपत्र सत्यापन मंच",
+    "receipt_id": "रसीद आईडी",
+    "verified_utc": "सत्यापित (UTC)",
+    "overall_status": "समग्र स्थिति",
+    "authenticity": "रसीद हस्ताक्षर",
+    "authenticity_valid": "प्रामाणिक (HMAC सत्यापित)",
+    "authenticity_invalid": "छेड़छाड़ चेतावनी (हस्ताक्षर असंगत)",
+    "qr_warning": "दस्तावेज़ अखंडता जांची नहीं गई: केवल ID/QR द्वारा सत्यापित, PDF अपलोड नहीं हुई।",
+    "dev_warning": "विकास नेटवर्क सूचना: स्थानीय परीक्षण ब्लॉकचेन (Chain ID {chain_id}) पर सत्यापित, Mainnet नहीं।",
+    "section_cert": "1. प्रमाणपत्र जानकारी (गोपनीयता-संरक्षित)",
+    "section_ver": "2. सत्यापन विवरण और ब्लॉकचेन प्रमाण",
+    "section_auth": "3. सर्वर रसीद प्रामाणिकता प्रमाण",
+    "certificate_id": "प्रमाणपत्र आईडी",
+    "masked_student": "मास्क किया गया छात्र नाम",
+    "institution": "जारीकर्ता संस्था",
+    "cert_type": "प्रमाणपत्र प्रकार",
+    "degree": "डिग्री / पाठ्यक्रम",
+    "issue_date": "जारी दिनांक",
+    "origin": "प्रमाणपत्र स्रोत",
+    "method": "सत्यापन विधि",
+    "inst_status": "संस्थागत सत्यापन",
+    "chain_status": "ब्लॉकचेन पंजीकरण",
+    "doc_status": "दस्तावेज़ अखंडता",
+    "rev_status": "निरस्तीकरण स्थिति",
+    "not_revoked": "निरस्त नहीं",
+    "revoked": "निरस्त",
+    "network": "ब्लॉकचेन नेटवर्क",
+    "contract": "स्मार्ट कॉन्ट्रैक्ट",
+    "tx_hash": "लेन-देन हैश",
+    "block_number": "ब्लॉक संख्या",
+    "reg_sha256": "पंजीकृत SHA-256 हैश",
+    "up_sha256": "अपलोड PDF SHA-256 हैश",
+    "not_uploaded": "अपलोड नहीं किया गया (केवल ID / QR जांच)",
+    "validation_url": "सत्यापन URL",
+    "snapshot_hash": "स्नैपशॉट SHA-256",
+    "hmac_sig": "HMAC-SHA256 हस्ताक्षर",
+    "scan_qr_hint": "रसीद की प्रामाणिकता जांचने और वर्तमान स्थिति से तुलना करने के लिए QR कोड स्कैन करें।",
+    "disclaimer": "यह रसीद निर्दिष्ट UTC समय पर सत्यापन स्थिति को सुरक्षित रखती है। प्लेटफॉर्म सत्यापन सरकारी मान्यता का स्थान नहीं लेता।",
+    "bilingual_note": "द्विभाषी रसीद संस्करण (अंग्रेज़ी + हिन्दी)"
+  },
+  "receipt_validation": {
+    "authentic_message": "सर्वर HMAC-SHA256 हस्ताक्षर और स्नैपशॉट हैश सत्यापित हैं। रसीद में कोई बदलाव नहीं हुआ है।",
+    "tampered_message": "रसीद अखंडता जांच विफल रही। संग्रहीत डेटा सर्वर हस्ताक्षर से मेल नहीं खाता।"
+  },
+  "notifications": {
+    "APPROVED": {
+      "title": "संस्था आवेदन स्वीकृत",
+      "message": "आपकी संस्था को CertiChain पर वॉलेट सत्यापन और प्रमाणपत्र जारी करने की अनुमति मिल गई है।"
+    },
+    "REJECTED": {
+      "title": "संस्था आवेदन अस्वीकृत",
+      "message": "पुनः सबमिशन से पहले आपके संस्था आवेदन में सुधार आवश्यक है।"
+    },
+    "SUSPENDED": {
+      "title": "संस्था के प्रमाणपत्र जारी करने के अधिकार निलंबित",
+      "message": "नए प्रमाणपत्र जारी करना रोका गया है; पहले जारी प्रमाणपत्र मान्य बने रहेंगे।"
+    },
+    "REACTIVATED": {
+      "title": "संस्था पुनः सक्रिय",
+      "message": "CertiChain पर आपकी संस्था पुनः सक्रिय कर दी गई है।"
+    },
+    "DOCUMENTS_REQUESTED": {
+      "title": "सहायक दस्तावेज़ अनुरोधित",
+      "message": "सुपर एडमिन ने आपकी संस्था से अतिरिक्त दस्तावेज़ मांगे हैं।"
+    },
+    "CERTIFICATE_AVAILABLE": {
+      "title": "प्रमाणपत्र जारी",
+      "message": "आपका नया प्रमाणपत्र तैयार है और छात्र वॉलेट में उपलब्ध है।"
+    },
+    "CERTIFICATE_BLOCKCHAIN_REGISTERED": {
+      "title": "प्रमाणपत्र ब्लॉकचेन पर दर्ज",
+      "message": "आपके प्रमाणपत्र का SHA-256 हैश CertificateRegistry पर पुष्ट हो गया है।"
+    },
+    "LEGACY_INSTITUTION_VERIFIED": {
+      "title": "संस्था द्वारा लीगेसी प्रमाणपत्र स्वीकृत",
+      "message": "आपका पुराना प्रमाणपत्र संस्था द्वारा सत्यापित किया गया है।"
+    },
+    "LEGACY_REQUEST_REJECTED": {
+      "title": "लीगेसी प्रमाणपत्र अनुरोध अस्वीकृत",
+      "message": "आपका पुराना प्रमाणपत्र सत्यापन अनुरोध अस्वीकृत कर दिया गया।"
+    },
+    "LEGACY_ADDITIONAL_INFO_REQUIRED": {
+      "title": "अतिरिक्त जानकारी आवश्यक",
+      "message": "संस्था ने आपके लीगेसी अनुरोध के लिए अतिरिक्त प्रमाण मांगे हैं।"
+    },
+    "LEGACY_BLOCKCHAIN_REGISTERED": {
+      "title": "लीगेसी प्रमाणपत्र ब्लॉकचेन पर दर्ज",
+      "message": "आपका सत्यापित लीगेसी प्रमाणपत्र ब्लॉकचेन पर पंजीकृत हो गया है।"
+    },
+    "REVOCATION_CONFIRMED": {
+      "title": "प्रमाणपत्र निरस्तीकरण पुष्ट",
+      "message": "ब्लॉकचेन पर प्रमाणपत्र निरस्तीकरण की पुष्टि हो गई है।"
+    }
+  },
+  "emails": {
+    "brand": "CertiChain ट्रस्ट प्लेटफॉर्म",
+    "subject_prefix": "CertiChain",
+    "greeting": "नमस्ते {name},",
+    "cta_label": "CertiChain पोर्टल खोलें",
+    "footer": "CertiChain से स्वचालित सूचना। पासवर्ड, OTP या प्राइवेट कुंजी कभी साझा न करें।"
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "अमान्य ईमेल या पासवर्ड।",
+    "AUTH_ACCOUNT_DISABLED": "यह खाता निष्क्रिय है। व्यवस्थापक से संपर्क करें।",
+    "AUTH_ACCOUNT_LOCKED": "बहुत अधिक असफल लॉगिन प्रयास। कृपया बाद में पुनः प्रयास करें।",
+    "AUTH_MFA_REQUIRED": "दो-चरणीय प्रमाणीकरण कोड आवश्यक है।",
+    "AUTH_INVALID_MFA": "अमान्य OTP या रिकवरी कोड।",
+    "AUTH_DUPLICATE_EMAIL": "इस ईमेल के साथ खाता पहले से मौजूद है।",
+    "AUTH_INVALID_REFRESH": "अमान्य या समाप्त रिफ्रेश टोकन। कृपया फिर से लॉगिन करें।",
+    "WALLET_ADDRESS_MISMATCH": "जुड़ा हुआ वॉलेट पता चुनौती पते से मेल नहीं खाता।",
+    "WALLET_CHALLENGE_EXPIRED": "वॉलेट स्वामित्व चुनौती समाप्त हो गई है। नई चुनौती मांगें।",
+    "WALLET_INSTITUTION_MISMATCH": "जुड़ा हुआ वॉलेट आपकी संस्था के अधिकृत वॉलेट से मेल नहीं खाता।",
+    "CERT_NOT_FOUND": "प्रमाणपत्र रिकॉर्ड नहीं मिला।",
+    "INSTITUTION_NOT_APPROVED": "केवल स्वीकृत संस्थाएं यह कार्य कर सकती हैं।",
+    "INSTITUTION_SUSPENDED": "निलंबित संस्थाएं नए प्रमाणपत्र जारी नहीं कर सकतीं।",
+    "BLOCKCHAIN_RPC_UNAVAILABLE": "ब्लॉकचेन नोड अस्थायी रूप से अनुपलब्ध है।",
+    "UPLOAD_MALWARE_DETECTED": "सुरक्षा स्कैन ने अपलोड की गई फ़ाइल को अस्वीकार कर दिया।",
+    "UPLOAD_INVALID_PDF": "केवल मान्य PDF फ़ाइलें स्वीकार की जाती हैं।",
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "चयनित भाषा समर्थित नहीं है।"
+  }
+}

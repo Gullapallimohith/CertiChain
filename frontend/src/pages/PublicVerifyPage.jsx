@@ -1,21 +1,25 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Search, Upload, QrCode, ShieldCheck, FileText, ImagePlus, Activity, Receipt } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 import VerificationResultCard from '../components/verification/VerificationResultCard'
 import VerificationProgressStepper from '../components/verification/VerificationProgressStepper'
 import QrScannerPanel, { QrImageUploadBox } from '../components/verification/QrScannerPanel'
 import StatusBadge from '../components/common/StatusBadge'
 import { normalizeVerifyPayload } from '../utils/verifyMapping'
+import { normalizeLanguageCode } from '../i18n/languages'
 
-const VERIFICATION_MODES = [
-  { id: 'id', label: 'Enter Certificate ID', icon: Search },
-  { id: 'camera', label: 'Scan QR Code', icon: QrCode },
-  { id: 'pdf', label: 'Upload Certificate PDF', icon: Upload },
-  { id: 'qr-image', label: 'Upload QR Code Image', icon: ImagePlus },
+const VERIFICATION_TAB_META = [
+  { id: 'id', labelKey: 'page.tabs.id', icon: Search },
+  { id: 'camera', labelKey: 'page.tabs.camera', icon: QrCode },
+  { id: 'pdf', labelKey: 'page.tabs.pdf', icon: Upload },
+  { id: 'qr-image', labelKey: 'page.tabs.qrImage', icon: ImagePlus },
 ]
 
 export default function PublicVerifyPage() {
+  const { t, i18n } = useTranslation(['verify', 'common'])
+  const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { certificateCode: paramCode } = useParams()
   const navigate = useNavigate()
   const [activeMode, setActiveMode] = useState('id')
@@ -34,27 +38,30 @@ export default function PublicVerifyPage() {
       .catch(() => setChainHealth(null))
   }, [])
 
-  const runLiveLookup = useCallback(async (codeToCheck, method = 'ID_LOOKUP') => {
-    setErrorMsg('')
-    const normalized = (codeToCheck || '').trim()
-    if (!normalized) {
-      setErrorMsg('Enter a CertiChain Certificate ID first.')
-      return
-    }
+  const runLiveLookup = useCallback(
+    async (codeToCheck, method = 'ID_LOOKUP') => {
+      setErrorMsg('')
+      const normalized = (codeToCheck || '').trim()
+      if (!normalized) {
+        setErrorMsg(t('verify:page.missingIdError'))
+        return
+      }
 
-    setLoading(true)
-    try {
-      const { data } = await api.get(`/verifications/public/${encodeURIComponent(normalized)}`, {
-        params: { method },
-      })
-      setResult(normalizeVerifyPayload(data))
-      setPdfCertCode(normalized)
-    } catch (err) {
-      setErrorMsg(err.message || 'Verification failed due to a network or server error.')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
+      setLoading(true)
+      try {
+        const { data } = await api.get(`/verifications/public/${encodeURIComponent(normalized)}`, {
+          params: { method, lang: activeLang },
+        })
+        setResult(normalizeVerifyPayload(data))
+        setPdfCertCode(normalized)
+      } catch (err) {
+        setErrorMsg(err.message || t('verify:page.networkError'))
+      } finally {
+        setLoading(false)
+      }
+    },
+    [activeLang, t],
+  )
 
   useEffect(() => {
     if (paramCode) {
@@ -82,7 +89,7 @@ export default function PublicVerifyPage() {
   const handlePdfVerify = async (e) => {
     e.preventDefault()
     if (!uploadedFile) {
-      setErrorMsg('Select a .pdf certificate file first.')
+      setErrorMsg(t('verify:page.missingPdfError'))
       return
     }
     setErrorMsg('')
@@ -90,6 +97,7 @@ export default function PublicVerifyPage() {
     try {
       const formData = new FormData()
       formData.append('file', uploadedFile)
+      formData.append('lang', activeLang)
       if (pdfCertCode.trim()) {
         formData.append('certificate_code', pdfCertCode.trim())
       }
@@ -98,7 +106,7 @@ export default function PublicVerifyPage() {
       })
       setResult(normalizeVerifyPayload(data))
     } catch (err) {
-      setErrorMsg(err.message || 'PDF verification failed.')
+      setErrorMsg(err.message || t('verify:page.networkError'))
     } finally {
       setLoading(false)
     }
@@ -115,17 +123,13 @@ export default function PublicVerifyPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-            <ShieldCheck className="h-4 w-4" />
-            Zero Gas • No Login Required • Privacy-Preserving Public Disclosure
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            <span>{t('verify:page.badge')}</span>
           </div>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-            Public Certificate Verification
+            {t('verify:page.title')}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Verify academic and legacy credentials live against PostgreSQL and{' '}
-            <code className="rounded bg-slate-100 px-1 py-0.5 text-xs">CertificateRegistry</code> using an ID,
-            live camera QR scan, PDF upload, or QR image upload.
-          </p>
+          <p className="mt-1.5 text-sm text-slate-600">{t('verify:page.subtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -134,14 +138,14 @@ export default function PublicVerifyPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
           >
             <Receipt className="h-4 w-4 text-indigo-600" />
-            Validate Receipt
+            {t('verify:page.validateReceiptBtn')}
           </Link>
 
           {chainHealth && (
             <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs shadow-xs">
               <Activity className="h-4 w-4 text-indigo-600" />
               <div>
-                <p className="font-semibold text-slate-700">
+                <p className="font-semibold text-slate-700" data-ltr="true">
                   Chain {chainHealth.expected_chain_id} ({chainHealth.network_name})
                 </p>
                 <StatusBadge status={chainHealth.status_label} className="mt-0.5" />
@@ -153,8 +157,12 @@ export default function PublicVerifyPage() {
 
       {/* 4 Verification Methods */}
       <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-        <div role="tablist" aria-label="Verification methods" className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-4 sm:grid-cols-4">
-          {VERIFICATION_MODES.map((tab) => {
+        <div
+          role="tablist"
+          aria-label={t('verify:page.title')}
+          className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-4 sm:grid-cols-4"
+        >
+          {VERIFICATION_TAB_META.map((tab) => {
             const Icon = tab.icon
             const selected = activeMode === tab.id
             return (
@@ -174,7 +182,7 @@ export default function PublicVerifyPage() {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                <span>{tab.label}</span>
+                <span>{t(`verify:${tab.labelKey}`)}</span>
               </button>
             )
           })}
@@ -196,14 +204,14 @@ export default function PublicVerifyPage() {
           >
             <div className="flex flex-col gap-3 sm:flex-row">
               <div className="relative flex-1">
-                <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
+                <Search className="absolute top-3 start-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   aria-label="Certificate ID"
                   value={queryCode}
                   onChange={(e) => setQueryCode(e.target.value)}
-                  placeholder="Enter Certificate ID (e.g., CC-2026-... or CC-LEG-2026-...)"
-                  className="w-full rounded-xl border border-slate-300 py-2.5 pr-4 pl-10 font-mono text-sm outline-none focus:border-indigo-500"
+                  placeholder={t('verify:page.idPlaceholder')}
+                  className="w-full rounded-xl border border-slate-300 py-2.5 pe-4 ps-10 font-mono text-sm outline-none focus:border-indigo-500"
                 />
               </div>
               <button
@@ -211,13 +219,10 @@ export default function PublicVerifyPage() {
                 disabled={loading}
                 className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
-                {loading ? 'Verifying...' : 'Verify Certificate'}
+                {loading ? t('verify:page.verifyingBtn') : t('verify:page.verifyBtn')}
               </button>
             </div>
-            <p className="text-[11px] text-slate-500">
-              Supports native CertiChain IDs and institution-verified Legacy Certificate IDs. Upload the original PDF to
-              verify exact file integrity.
-            </p>
+            <p className="text-[11px] text-slate-500">{t('verify:page.idHint')}</p>
           </form>
         )}
 
@@ -234,7 +239,7 @@ export default function PublicVerifyPage() {
           <form onSubmit={handlePdfVerify} className="space-y-4">
             <div>
               <label htmlFor="public-pdf-cert-code" className="block text-xs font-semibold text-slate-700">
-                Certificate ID (Optional — include to check a modified PDF against a specific credential)
+                {t('verify:page.pdfCodeOptional')}
               </label>
               <input
                 id="public-pdf-cert-code"
@@ -249,12 +254,9 @@ export default function PublicVerifyPage() {
             <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center hover:border-indigo-400">
               <FileText className="h-8 w-8 text-indigo-600" />
               <span className="mt-2 text-sm font-semibold text-slate-800">
-                {uploadedFile ? uploadedFile.name : 'Select or drop a certificate PDF file (.pdf)'}
+                {uploadedFile ? uploadedFile.name : t('verify:page.pdfUploadTitle')}
               </span>
-              <span className="mt-1 text-xs text-slate-500">
-                SHA-256 hash is computed cleanly against CertificateRegistry; uploaded verification PDFs are never
-                stored on disk.
-              </span>
+              <span className="mt-1 text-xs text-slate-500">{t('verify:page.pdfUploadSubtitle')}</span>
               <input
                 type="file"
                 accept=".pdf,application/pdf"
@@ -268,7 +270,7 @@ export default function PublicVerifyPage() {
               disabled={loading || !uploadedFile}
               className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
             >
-              {loading ? 'Checking PDF Hash On-Chain...' : 'Verify Uploaded PDF Integrity'}
+              {loading ? t('verify:page.verifyingBtn') : t('verify:page.verifyPdfBtn')}
             </button>
           </form>
         )}

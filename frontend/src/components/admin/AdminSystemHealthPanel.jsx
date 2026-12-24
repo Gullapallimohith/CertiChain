@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Activity, Database, HardDrive, Mail, RefreshCw, ShieldAlert, Blocks, Cpu } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 
 export default function AdminSystemHealthPanel() {
+  const { t } = useTranslation('dashboards')
   const [health, setHealth] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -49,7 +51,7 @@ export default function AdminSystemHealthPanel() {
             <Activity className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-slate-900">Restricted System Health &amp; Service Readiness</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('panels.adminHealthTitle')}</h2>
             <p className="text-xs text-slate-500">
               Live telemetry across PostgreSQL, ClamAV malware scanner, SMTP/Mailpit queue, storage, and Ethereum RPC.
             </p>
@@ -173,7 +175,7 @@ export default function AdminSystemHealthPanel() {
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-sm font-bold text-slate-900">Recent SMTP Email Delivery Queue</h3>
+              <h3 className="text-sm font-bold text-slate-900">{t('panels.adminHealthEmailQueue')}</h3>
               <button
                 type="button"
                 disabled={flushing}

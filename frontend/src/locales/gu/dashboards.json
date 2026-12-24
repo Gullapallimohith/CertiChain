@@ -1,0 +1,305 @@
+{
+  "shell": {
+    "roleLabels": {
+      "admin": "સુપર એડમિન",
+      "institution": "સંસ્થા વર્કસ્પેસ",
+      "student": "વિદ્યાર્થી વોલેટ",
+      "employer": "નોકરીદાતા ચકાસણીકર્તા"
+    },
+    "workspaceStatus": "જોડાયેલ વર્કસ્પેસ",
+    "languagePrefs": {
+      "title": "ભાષા અને પ્રાદેશિક પસંદગીઓ",
+      "subtitle": "તમારી પસંદગીની CertiChain ભાષા પસંદ કરો. લોગિન એકાઉન્ટ્સ માટે PostgreSQL માં સાચવીને બધા ઉપકરણોમાં સિંક થાય છે.",
+      "selectLabel": "ઇન્ટરફેસ ભાષા",
+      "directionLabel": "લખાણની દિશા (Layout Direction)",
+      "ltrValue": "ડાબેથી જમણે (LTR)",
+      "rtlValue": "જમણેથી ડાબે (RTL)",
+      "samplePreview": "સ્થાનિક તારીખ અને સંખ્યા પૂર્વાવલોકન",
+      "saveBtn": "ભાષા પસંદગી સાચવો",
+      "savingBtn": "સાચવાઈ રહ્યું છે...",
+      "savedDb": "તમારા PostgreSQL એકાઉન્ટમાં સાચવેલ અને સિંક થયેલ.",
+      "savedLocal": "બ્રાઉઝરમાં સ્થાનિક રીતે સાચવેલ.",
+      "errorSaving": "ભાષા પસંદગી સાચવવામાં નિષ્ફળ.",
+      "disclaimer": "ઓફલાઇન અનુવાદ કેટલોગ સક્રિય છે. પ્રાદેશિક શૈક્ષણિક પરિભાષા માટે મૂળ ભાષા નિષ્ણાત સમીક્ષા ભલામણ કરાય છે."
+    }
+  },
+  "security": {
+    "title": "સુરક્ષા અને ટુ-ફેક્ટર ઓથેન્ટિકેશન (TOTP MFA)",
+    "subtitle": "સંવેદનશીલ કાર્યો માટે પાસવર્ડ અને RFC 6238 ઓથેન્ટિકેટર MFA સંચાલિત કરો.",
+    "mfaEnabled": "MFA સક્રિય છે",
+    "mfaDisabled": "MFA નિષ્ક્રિય છે",
+    "mfaRecommended": "સુપર એડમિન, સંસ્થા સંચાલકો અને પ્રતિનિધિઓ માટે ભલામણ કરેલ.",
+    "recoveryRemaining": "બાકી રિકવરી કોડ્સ: {{count}}",
+    "setupBtn": "ઓથેન્ટિકેટર MFA સક્રિય કરો",
+    "verifyEnrollBtn": "પુષ્ટિ કરી MFA સક્રિય કરો",
+    "disableBtn": "MFA બંધ કરો",
+    "changePasswordTitle": "એકાઉન્ટ પાસવર્ડ બદલો",
+    "currentPassword": "વર્તમાન પાસવર્ડ",
+    "newPassword": "નવો પાસવર્ડ",
+    "totpCode": "ઓથેન્ટિકેટર ૬-અંકનો OTP",
+    "recoveryCode": "રિકવરી કોડ",
+    "updatePasswordBtn": "પાસવર્ડ અપડેટ કરો"
+  },
+  "admin": {
+    "nav": {
+      "overview": "સારાંશ",
+      "institutions": "સંસ્થા અરજીઓ",
+      "blockchain": "બ્લોકચેન અને શાસન",
+      "revocations": "રદબાતલ અને કટોકટી",
+      "legacy": "જૂના પ્રમાણપત્ર દેખરેખ",
+      "analytics": "વિશ્લેષણ અને અહેવાલો",
+      "auditLogs": "ઓડિટ લોગ્સ",
+      "security": "સુરક્ષા અને ભાષા",
+      "systemHealth": "સિસ્ટમ સ્વાસ્થ્ય"
+    },
+    "headerTitle": "સુપર એડમિન શાસન કન્સોલ",
+    "headerSubtitle": "સંસ્થા ઓનબોર્ડિંગ, સ્માર્ટ કોન્ટ્રાક્ટ અધિકાર, રદબાતલ દેખરેખ અને ઓડિટ લોગ્સ.",
+    "metrics": {
+      "totalInstitutions": "કુલ સંસ્થાઓ",
+      "pendingReview": "બાકી અને સમીક્ષા",
+      "approvedInstitutions": "મંજૂર સંસ્થાઓ",
+      "rejectedSuspended": "નામંજૂર / સ્થગિત",
+      "totalCertificates": "જારી પ્રમાણપત્રો",
+      "onChainAnchored": "ઓન-ચેઇન નોંધાયેલ",
+      "legacySubmissions": "જૂની અરજીઓ",
+      "openReconciliations": "બાકી સમાધાનો"
+    },
+    "institutions": {
+      "title": "સંસ્થા વિશ્વાસ અરજીઓ",
+      "searchPlaceholder": "સંસ્થાનું નામ, કોડ અથવા ઇમેઇલ શોધો...",
+      "statusFilter": "સ્થિતિ ફિલ્ટર",
+      "reviewBtn": "અરજી સમીક્ષા",
+      "actions": {
+        "markUnderReview": "સમીક્ષા હેઠળ મૂકો",
+        "requestCorrections": "સુધારા / દસ્તાવેજો મંગાવો",
+        "approve": "સંસ્થા મંજૂર કરો",
+        "reject": "અરજી નામંજૂર કરો",
+        "suspend": "સંસ્થા સ્થગિત કરો",
+        "reactivate": "ફરીથી સક્રિય કરો"
+      },
+      "reviewDrawerTitle": "સંસ્થા વિશ્વાસ સમીક્ષા",
+      "profileSection": "સંસ્થા વિગતો",
+      "repSection": "અધિકૃત પ્રતિનિધિ",
+      "docsSection": "અપલોડ દસ્તાવેજો",
+      "historySection": "ચકાસણી ઇતિહાસ",
+      "disclaimerNote": "સૂચના: CertiChain મંજૂરી માત્ર પ્લેટફોર્મ ઉપયોગ માટે છે — તે સરકારી માન્યતા નથી."
+    },
+    "blockchain": {
+      "title": "સ્માર્ટ કોન્ટ્રાક્ટ શાસન અને વોલેટ અધિકાર",
+      "authorizeWallet": "ઓન-ચેઇન અધિકૃત કરો",
+      "suspendWallet": "ઓન-ચેઇન સ્થગિત કરો",
+      "reactivateWallet": "ઓન-ચેઇન ફરી સક્રિય કરો",
+      "syncHealth": "નોડ સ્થિતિ તાજી કરો",
+      "txMonitor": "ટ્રાન્ઝેક્શન મોનિટર",
+      "reconcileQueue": "સમાધાન કતાર"
+    },
+    "revocations": {
+      "title": "રદબાતલ શાસન અને કટોકટી હસ્તક્ષેપ",
+      "approveRevocation": "મંજૂર કરી ઓન-ચેઇન રદ કરો",
+      "rejectRevocation": "વિનંતી નામંજૂર કરો",
+      "emergencyRevoke": "કટોકટી સુપર એડમિન રદ"
+    }
+  },
+  "institution": {
+    "nav": {
+      "overview": "વિશ્વાસ પ્રોફાઇલ અને સ્થિતિ",
+      "blockchain": "બ્લોકચેન અને વોલેટ",
+      "students": "વિદ્યાર્થી સંચાલન",
+      "certificates": "પ્રમાણપત્ર સ્ટુડિયો",
+      "bulk": "બલ્ક વિતરણ",
+      "revocations": "રદબાતલ શાસન",
+      "legacy": "જૂના પ્રમાણપત્ર સમીક્ષા",
+      "analytics": "વિશ્લેષણ અને અહેવાલો",
+      "documents": "સહાયક દસ્તાવેજો",
+      "representatives": "પ્રતિનિધિઓ",
+      "timeline": "ચકાસણી સમયરેખા",
+      "logs": "પ્રવૃત્તિ લોગ્સ",
+      "security": "સુરક્ષા અને ભાષા"
+    },
+    "headerTitle": "સંસ્થા પ્રમાણપત્ર કન્સોલ",
+    "headerSubtitle": "વિદ્યાર્થીઓનું સંચાલન કરો, SHA-256 પ્રમાણપત્રો બનાવો અને બ્લોકચેન પર નોંધો.",
+    "statusBanners": {
+      "PENDING": {
+        "title": "અરજી સુપર એડમિન સમીક્ષાની રાહ જોઈ રહી છે",
+        "body": "તમારા દસ્તાવેજો કતારમાં છે. મંજૂરી મળે ત્યાં સુધી પ્રમાણપત્ર વિતરણ બંધ રહેશે."
+      },
+      "UNDER_REVIEW": {
+        "title": "અરજી હાલમાં સમીક્ષા હેઠળ છે",
+        "body": "સંચાલકો તમારી સંસ્થાની ઓળખ અને દસ્તાવેજોની ચકાસણી કરી રહ્યા છે."
+      },
+      "APPROVED": {
+        "title": "CertiChain મંજૂર સંસ્થા",
+        "body": "તમારી સંસ્થા ચકાસાયેલ છે. ઓન-ચેઇન નોંધણી માટે બ્લોકચેન વોલેટ અધિકૃત કરો."
+      },
+      "REJECTED": {
+        "title": "અરજી પરત મોકલી / નામંજૂર",
+        "body": "નીચે સુપર એડમિનની ટિપ્પણીઓ જુઓ, દસ્તાવેજો સુધારો અને ફરીથી સબમિટ કરો."
+      },
+      "SUSPENDED": {
+        "title": "વિતરણ અધિકારો સ્થગિત",
+        "body": "નવા પ્રમાણપત્રો આપવા અટકાવેલ છે. અગાઉના પ્રમાણપત્રો માન્ય રહેશે અને રદ કરવાની વિનંતી મોકલી શકાય છે."
+      }
+    },
+    "wallet": {
+      "title": "સંસ્થાકીય બ્લોકચેન વોલેટ માલિકી અને અધિકાર",
+      "connectMetaMask": "MetaMask વોલેટ જોડો",
+      "signChallenge": "માલિકી ચેલેન્જ પર સહી કરો",
+      "connectedAddress": "નોંધાયેલ વોલેટ સરનામું",
+      "ownershipStatus": "માલિકી ચકાસણી",
+      "chainAuthStatus": "ઓન-ચેઇન અધિકાર",
+      "devWalletNotice": "સ્થાનિક ટેસ્ટ નેટવર્ક સૂચના: મેઇનનેટ પર Hardhat/Anvil કી વાપરશો નહીં."
+    },
+    "students": {
+      "title": "ચકાસાયેલ વિદ્યાર્થી ડિરેક્ટરી",
+      "addStudent": "વિદ્યાર્થી ઉમેરો",
+      "importExcel": "Excel / CSV આયાત",
+      "downloadTemplate": "નમૂના ટેમ્પલેટ ડાઉનલોડ",
+      "searchPlaceholder": "નામ, નોંધણી નં., રોલ નં. અથવા ઇમેઇલ શોધો...",
+      "inviteAccount": "એકાઉન્ટ આમંત્રણ મોકલો"
+    },
+    "certificates": {
+      "title": "ડિજિટલ પ્રમાણપત્ર સ્ટુડિયો",
+      "createDraft": "ડ્રાફ્ટ બનાવો",
+      "finalizePdf": "PDF અને SHA-256 અંતિમ કરો",
+      "registerOnChain": "બ્લોકચેન પર નોંધો",
+      "downloadPdf": "પ્રમાણપત્ર PDF ડાઉનલોડ",
+      "replaceCert": "નિયંત્રિત બદલો જારી કરો",
+      "templatesTitle": "સત્તાવાર ટેમ્પલેટ પસંદ કરો"
+    },
+    "bulk": {
+      "title": "બલ્ક પ્રમાણપત્ર નિર્માણ અને બ્લોકચેન બેચિંગ",
+      "startWizard": "બલ્ક વિતરણ બેચ શરૂ કરો",
+      "uploadSpreadsheet": "સ્પ્રેડશીટ અપલોડ (.xlsx / .csv)",
+      "processBatch": "બેચ પ્રક્રિયા ચલાવો",
+      "batchRegister": "બેચ ઓન-ચેઇન નોંધો"
+    },
+    "legacy": {
+      "title": "જૂના પ્રમાણપત્ર ચકાસણી કતાર",
+      "approveBtn": "મૂળ રેકોર્ડ મંજૂર કરો",
+      "requestInfoBtn": "વધારાના પુરાવા મંગાવો",
+      "rejectBtn": "સબમિશન નામંજૂર કરો",
+      "registerChainBtn": "મૂળ PDF ઓન-ચેઇન નોંધો"
+    }
+  },
+  "student": {
+    "nav": {
+      "overview": "સારાંશ",
+      "certificates": "મારા પ્રમાણપત્રો",
+      "legacy": "જૂની પ્રમાણપત્ર અરજીઓ",
+      "notifications": "સૂચનાઓ",
+      "security": "ભાષા અને સુરક્ષા"
+    },
+    "headerTitle": "વિદ્યાર્થી પ્રમાણપત્ર વોલેટ",
+    "headerSubtitle": "ચકાસાયેલ PDF ડાઉનલોડ કરો, QR લિંક શેર કરો અને જૂની વિનંતીઓ ટ્રેક કરો.",
+    "cards": {
+      "issuedCerts": "જારી પ્રમાણપત્રો",
+      "onChainAnchored": "બ્લોકચેન નોંધાયેલ",
+      "legacyRequests": "જૂની વિનંતીઓ",
+      "unreadNotifs": "ન વાંચેલી સૂચનાઓ"
+    },
+    "certs": {
+      "title": "મારા શૈક્ષણિક પ્રમાણપત્રો",
+      "downloadPdf": "સત્તાવાર PDF ડાઉનલોડ",
+      "openPublicVerify": "ચકાસણી પૃષ્ઠ ખોલો",
+      "copyQrLink": "QR ચકાસણી લિંક કોપી કરો",
+      "supersededNote": "{{code}} દ્વારા બદલાયેલ"
+    },
+    "legacy": {
+      "title": "જૂના પ્રમાણપત્રો સબમિટ અને ટ્રેક કરો",
+      "submitBtn": "જૂનું પ્રમાણપત્ર સબમિટ કરો",
+      "fullName": "પ્રમાણપત્ર પર પૂરું નામ",
+      "regNumber": "નોંધણી / રોલ નંબર",
+      "selectInstitution": "સંસ્થા પસંદ કરો",
+      "certType": "પ્રમાણપત્ર પ્રકાર",
+      "degree": "ડિગ્રી / કોર્સનું નામ",
+      "gradYear": "ઉત્તીર્ણ વર્ષ",
+      "origCertNo": "મૂળ પ્રમાણપત્ર નંબર",
+      "origPdf": "મૂળ પ્રમાણપત્ર PDF *",
+      "supportingDoc": "વધારાનો સહાયક દસ્તાવેજ (વૈકલ્પિક)",
+      "downloadOriginal": "મૂળ PDF ડાઉનલોડ",
+      "downloadReport": "અલગ ચકાસણી અહેવાલ ડાઉનલોડ",
+      "timelineTitle": "સમીક્ષા અને બ્લોકચેન સમયરેખા",
+      "uploadMoreBtn": "વિનંતી કરેલ પુરાવા અપલોડ કરો"
+    }
+  },
+  "employer": {
+    "nav": {
+      "verify": "પ્રમાણપત્ર ચકાસો",
+      "history": "ચકાસણી ઇતિહાસ",
+      "receipts": "ચકાસણી રસીદો",
+      "preferences": "ભાષા અને એકાઉન્ટ"
+    },
+    "headerTitle": "નોકરીદાતા અને ચકાસણીકર્તા વર્કસ્પેસ",
+    "headerSubtitle": "PDF/QR ચકાસણી કરો, પાછલી તપાસ જુઓ અને HMAC રસીદો સંચાલિત કરો.",
+    "quickVerifyTitle": "પ્રમાણપત્ર અથવા રસીદ ચકાસણી શરૂ કરો",
+    "openScannerBtn": "QR અને PDF ચકાસણીકર્તા ખોલો",
+    "historyTitle": "સાચવેલ ચકાસણી ઓડિટ ઇતિહાસ",
+    "receiptsTitle": "જારી ક્રિપ્ટોગ્રાફિક રસીદો",
+    "searchPlaceholder": "કોડ, સંસ્થા, છુપાવેલ નામ અથવા રસીદ ID દ્વારા શોધો...",
+    "downloadReceiptBtn": "PDF રસીદ ડાઉનલોડ",
+    "validateOnlineBtn": "રસીદ માન્ય કરો",
+    "maskedNotice": "ગોપનીયતા નીતિ સક્રિય: નોકરીદાતા એકાઉન્ટ્સ માત્ર છુપાવેલી ઓળખ અને હેશ પુરાવા સાચવે છે."
+  },
+  "panels": {
+    "txModalTitle": "બ્લોકચેઈન વ્યવહારની વિગતો",
+    "txModalSubtitle": "લાઈવ RPC-ચકાસાયેલ વ્યવહાર ટેલિમેટ્રી",
+    "txExplorerBtn": "બ્લોક એક્સપ્લોરર પર જુઓ",
+    "adminAnalyticsReports": "સુપર એડમિન અનુપાલન અને શાસન અહેવાલો",
+    "adminAnalyticsMonthly": "માસિક વિતરણ અને રદબાતલ",
+    "adminAnalyticsTypes": "પ્રકાર મુજબ પ્લેટફોર્મ પ્રમાણપત્રો",
+    "adminAnalyticsInstCompare": "સંસ્થા-સ્તરની સરખામણી",
+    "adminChainContinuity": "એથેરિયમ નોડ અને ડિપ્લોયમેન્ટ સાતત્ય",
+    "adminChainWallets": "સંસ્થાકીય વોલેટ અધિકૃતતા શાસન",
+    "adminChainMonitor": "વૈશ્વિક બ્લોકચેઈન વ્યવહાર મોનિટર",
+    "adminLegacyTitle": "જૂના પ્રમાણપત્ર ચકાસણી શાસન મોનિટર",
+    "adminLegacyBreakdown": "સંસ્થા-વાર જૂના પ્રમાણપત્ર વિગતો",
+    "adminLegacyDuplicates": "શંકાસ્પદ અને ડુપ્લિકેટ હેશ નિરીક્ષણ",
+    "adminLegacyAudit": "તાજેતરનો જૂનો ચકાસણી ઓડિટ ટ્રેઇલ",
+    "adminRevEmergency": "મર્યાદિત સુપર એડમિન કટોકટી રદબાતલ",
+    "adminRevQueue": "રદબાતલ શાસન કતાર",
+    "adminHealthTitle": "સિસ્ટમ સ્વાસ્થ્ય અને સેવા તૈયારી",
+    "adminHealthEmailQueue": "તાજેતરની SMTP ઈમેલ કતાર",
+    "adminDashCertByInst": "સંસ્થા અને પ્રકાર મુજબ પ્રમાણપત્રો",
+    "adminDashRecentCerts": "તાજેતરની પ્રમાણપત્ર નિર્માણ પ્રવૃત્તિ (માસ્ક્ડ PII)",
+    "adminDashVerTimeline": "ચકાસણી ઇતિહાસ સમયરેખા",
+    "adminDashAuditTrail": "પ્લેટફોર્મ ઓડિટ ટ્રેઇલ (PostgreSQL)",
+    "bulkBatchesTitle": "સ્થાયી બલ્ક વિતરણ બેચ",
+    "certTemplateStep": "1. પ્રમાણપત્ર ટેમ્પલેટ પસંદ કરો",
+    "certDetailsStep": "2. પ્રમાણપત્ર વિગતો અને સંસ્થા બ્રાન્ડિંગ",
+    "instAnalyticsReports": "ડાઉનલોડ કરી શકાય તેવા સંસ્થાકીય અહેવાલો",
+    "instAnalyticsMonthly": "માસિક વિતરણ, બ્લોકચેઈન અને રદબાતલ",
+    "instAnalyticsDept": "વિભાગ મુજબ પ્રમાણપત્રો",
+    "instAnalyticsChain": "બ્લોકચેઈન નોંધણી વલણો",
+    "instAnalyticsBatch": "બેચ પ્રક્રિયા કામગીરી",
+    "instWalletHistory": "વોલેટ રજિસ્ટ્રી ઇતિહાસ",
+    "instChainTxs": "સંસ્થા બ્લોકચેઈન વ્યવહારો",
+    "instLegacyDocs": "સબમિટ કરેલા દસ્તાવેજો",
+    "instLegacyAudit": "ઓડિટ ટ્રેઇલ",
+    "instRevInitiate": "પ્રમાણપત્ર રદબાતલ શરૂ કરો",
+    "instRevList": "રદબાતલ વિનંતીઓ અને ઓન-ચેઈન સ્થિતિ",
+    "studentImportTitle": "Excel (.xlsx) અને CSV વિદ્યાર્થી આયાત",
+    "studentLegacyTitle": "CertiChain-પૂર્વેના જૂના પ્રમાણપત્રો",
+    "studentLegacyFormTitle": "સંસ્થાકીય ચકાસણી માટે જૂનું પ્રમાણપત્ર સબમિટ કરો",
+    "studentLegacyAttached": "જોડેલા દસ્તાવેજો",
+    "studentLegacyQrTitle": "જૂનો ચકાસણી QR કોડ",
+    "instDashProfile": "સંસ્થા પ્રોફાઇલ અને ખાતાની માહિતી",
+    "instDashResubmit": "વિગતો સુધારી ફરી સબમિટ કરો",
+    "instDashUploadDoc": "સહાયક દસ્તાવેજ અપલોડ કરો",
+    "instDashSubmittedDocs": "સબમિટ કરેલા દસ્તાવેજો",
+    "instDashReps": "અધિકૃત પ્રતિનિધિઓ",
+    "instDashInviteRep": "પ્રતિનિધિને આમંત્રિત કરો",
+    "instDashVerHistory": "ચકાસણી ઇતિહાસ",
+    "instDashLogs": "સંસ્થા પ્રવૃત્તિ લોગ્સ",
+    "studentDashProfiles": "ચકાસાયેલ શૈક્ષણિક પ્રોફાઇલ્સ",
+    "studentDashLinkRecord": "સંસ્થાકીય વિદ્યાર્થી રેકોર્ડ ચકાસી લિંક કરો",
+    "employerBreakdown": "ચકાસણી પરિણામ વિભાજન",
+    "employerHistoryBox": "તમારો ખાનગી નોકરીદાતા ચકાસણી ઇતિહાસ",
+    "employerReceiptsBox": "તમારી જારી કરાયેલ ચકાસણી રસીદો",
+    "employerLegacyInfo": "જૂના પ્રમાણપત્રની ચકાસણી કેવી રીતે કાર્ય કરે છે",
+    "securityRecoveryHeading": "તમારા એક-વારના રિકવરી કોડ્સ હમણાં સાચવો",
+    "securityEnrollHeading": "ઓથેન્ટિકેટર નોંધણીની પુષ્ટિ કરો",
+    "securitySessionControls": "સક્રિય સત્ર નિયંત્રણો",
+    "securitySignOutAll": "બધા સત્રોમાંથી સાઇન આઉટ કરો",
+    "securityRefreshStatus": "સ્થિતિ રિફ્રેશ કરો"
+  }
+}

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 
 export default function ForgotPasswordPage() {
+  const { t } = useTranslation('auth')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
@@ -16,9 +18,9 @@ export default function ForgotPasswordPage() {
     setSubmitting(true)
     try {
       const { data } = await api.post('/auth/forgot-password', { email: email.trim() })
-      setMessage(data.message || 'If an active account matches that email, reset instructions have been queued.')
+      setMessage(data.message || t('recovery.sentMsg'))
     } catch (err) {
-      setError(err.message || 'Unable to process password reset request.')
+      setError(err.message || t('errors.genericFailure'))
     } finally {
       setSubmitting(false)
     }
@@ -29,13 +31,11 @@ export default function ForgotPasswordPage() {
       <form onSubmit={handleSubmit} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm space-y-5">
         <div>
           <Link to="/login" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Sign In
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+            {t('register.signInLink')}
           </Link>
-          <h1 className="mt-3 text-xl font-bold text-slate-900">Reset Account Password</h1>
-          <p className="mt-1 text-xs text-slate-500">
-            Enter your account email. In local development, reset emails are delivered to Mailpit (<code>localhost:8025</code>).
-          </p>
+          <h1 className="mt-3 text-xl font-bold text-slate-900">{t('recovery.forgotTitle')}</h1>
+          <p className="mt-1 text-xs text-slate-500">{t('recovery.forgotSubtitle')}</p>
         </div>
 
         {error && <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{error}</div>}
@@ -47,16 +47,16 @@ export default function ForgotPasswordPage() {
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Email Address</label>
+          <label className="block text-xs font-semibold text-slate-700">{t('login.emailLabel')}</label>
           <div className="relative mt-1.5">
-            <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+            <Mail className="absolute start-3 top-3 h-4 w-4 text-slate-400" />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@institution.edu"
-              className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-indigo-500"
+              placeholder={t('login.emailPlaceholder')}
+              className="w-full rounded-xl border border-slate-300 py-2.5 ps-10 pe-4 text-sm outline-none focus:border-indigo-500"
             />
           </div>
         </div>
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
           disabled={submitting}
           className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {submitting ? 'Sending Reset Email...' : 'Send Reset Instructions'}
+          {submitting ? '...' : t('recovery.sendBtn')}
         </button>
       </form>
     </div>

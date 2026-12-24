@@ -1,0 +1,195 @@
+{
+  "page": {
+    "badge": "గ్యాస్ ఫీజు లేదు • లాగిన్ అవసరం లేదు • గోప్యతా-రక్షిత పబ్లిక్ తనిఖీ",
+    "title": "పబ్లిక్ సర్టిఫికెట్ ధృవీకరణ",
+    "subtitle": "సర్టిఫికెట్ ID, లైవ్ కెమెరా QR స్కాన్, PDF అప్‌లోడ్ లేదా QR చిత్రం అప్‌లోడ్ ద్వారా PostgreSQL మరియు CertificateRegistry పై తనిఖీ చేయండి.",
+    "validateReceiptBtn": "రసీదు తనిఖీ",
+    "tabs": {
+      "id": "సర్టిఫికెట్ ID నమోదు",
+      "camera": "QR కోడ్ స్కాన్",
+      "pdf": "PDF అప్‌లోడ్",
+      "qrImage": "QR చిత్రం అప్‌లోడ్"
+    },
+    "idPlaceholder": "సర్టిఫికెట్ ID నమోదు చేయండి (ఉదా. CC-2026-HIT2026-...)",
+    "verifyBtn": "సర్టిఫికెట్ తనిఖీ చేయండి",
+    "verifyingBtn": "తనిఖీ జరుగుతోంది...",
+    "idHint": "ID లేదా QR తనిఖీ బ్లాక్‌చైన్ స్థితిని మాత్రమే చూస్తుంది. పత్రం మార్పు లేదని నిర్ధారించడానికి అసలు PDFని అప్‌లోడ్ చేయండి.",
+    "pdfUploadTitle": "సర్టిఫికెట్ PDF ఫైల్‌ను ఎంచుకోండి లేదా వదలండి",
+    "pdfUploadSubtitle": "మెమరీలోనే SHA-256 లెక్కించబడుతుంది — పత్రాలు సర్వర్‌లో సేవ్ చేయబడవు.",
+    "pdfCodeOptional": "సర్టిఫికెట్ ID (నమోదైన హాష్ తనిఖీకి ఐచ్ఛికం)",
+    "verifyPdfBtn": "PDF సమగ్రత తనిఖీ",
+    "choosePdfFile": "PDF ఫైల్ ఎంచుకోండి",
+    "selectedFile": "ఎంచుకున్న ఫైల్",
+    "missingIdError": "దయచేసి ముందుగా CertiChain సర్టిఫికెట్ ID నమోదు చేయండి.",
+    "missingPdfError": "దయచేసి ముందుగా .pdf సర్టిఫికెట్ ఫైల్‌ను ఎంచుకోండి.",
+    "networkError": "నెట్‌వర్క్ లేదా సర్వర్ లోపం వల్ల ధృవీకరణ విఫలమైంది."
+  },
+  "scanner": {
+    "cameraLabel": "కెమెరా పరికరం",
+    "startCamera": "కెమెరా ప్రారంభించండి",
+    "stopCamera": "కెమెరా ఆపండి",
+    "switchCamera": "కెమెరా మార్చండి",
+    "flashlightOn": "ఫ్లాష్ ఆన్",
+    "flashlightOff": "ఫ్లాష్ ఆఫ్",
+    "scanningHint": "CertiChain QR కోడ్‌ను ఫ్రేమ్‌లో ఉంచండి. గుర్తించిన వెంటనే కెమెరా స్వయంచాలకంగా ఆగిపోతుంది.",
+    "cameraStopped": "కెమెరా ఆపివేయబడింది. స్కాన్ చేయడానికి కెమెరా ప్రారంభించండి క్లిక్ చేయండి.",
+    "qrImageHint": "CertiChain QR కోడ్ ఉన్న PNG, JPG లేదా స్క్రీన్‌షాట్ అప్‌లోడ్ చేయండి.",
+    "chooseQrImage": "QR చిత్రం అప్‌లోడ్",
+    "mobileHttpsNotice": "కెమెరా గమనిక: మొబైల్ బ్రౌజర్లు అసురక్షిత http:// స్థానిక IP పై కెమెరాను నిరోధించవచ్చు. HTTPS లేదా localhost వాడండి, లేదా QR చిత్రం / ID ఎంచుకోండి.",
+    "errors": {
+      "permissionDenied": "కెమెరా అనుమతి నిరాకరించబడింది. బ్రౌజర్ సెట్టింగులలో అనుమతించండి లేదా QR చిత్రాన్ని అప్‌లోడ్ చేయండి.",
+      "noCamera": "ఈ పరికరంలో కెమెరా కనుగొనబడలేదు. QR చిత్రాన్ని అప్‌లోడ్ చేయండి లేదా ID నమోదు చేయండి.",
+      "cameraInUse": "కెమెరా మరో యాప్‌లో ఉపయోగంలో ఉంది. దానిని మూసివేయండి లేదా QR చిత్రం వాడండి.",
+      "browserRestricted": "బ్రౌజర్ భద్రతా నియమం ద్వారా కెమెరా నిరోధించబడింది (HTTPS లేదా localhost అవసరం).",
+      "invalidQr": "QR కోడ్ చదవబడింది కానీ ఇది గుర్తింపు పొందిన CertiChain ధృవీకరణ కోడ్ కాదు.",
+      "unsupportedQr": "QR కోడ్‌లో బాహ్య URL కనుగొనబడింది. CertiChain తెలియని బాహ్య లింక్‌లను తెరవదు.",
+      "noQrInImage": "ఎంచుకున్న చిత్రంలో QR కోడ్ కనిపించలేదు. స్పష్టమైన చిత్రాన్ని ప్రయత్నించండి లేదా ID నమోదు చేయండి."
+    }
+  },
+  "stepper": {
+    "title": "లైవ్ ధృవీకరణ దశలు",
+    "steps": {
+      "record_lookup": "సర్టిఫికెట్ రికార్డ్ శోధన",
+      "institution_validation": "సంస్థ రికార్డ్ ధృవీకరణ",
+      "blockchain_verification": "బ్లాక్‌చైన్ రికార్డ్ తనిఖీ",
+      "document_integrity": "పత్ర సమగ్రత తనిఖీ",
+      "final_result": "తుది ధృవీకరణ ఫలితం"
+    },
+    "statusTags": {
+      "COMPLETED": "ధృవీకరించబడింది",
+      "FAILED": "విఫలమైంది",
+      "PENDING": "పెండింగ్",
+      "SKIPPED": "తనిఖీ కాలేదు",
+      "NOT_CHECKED": "తనిఖీ కాలేదు"
+    }
+  },
+  "result": {
+    "statuses": {
+      "DOCUMENT_INTEGRITY_VERIFIED": {
+        "heading": "ధృవీకరించబడింది",
+        "badge": "బ్లాక్‌చైన్ & PDF ధృవీకరించబడింది",
+        "explanation": "ఈ సర్టిఫికెట్ బ్లాక్‌చైన్‌లో నమోదైంది. అప్‌లోడ్ చేసిన పత్రం యొక్క హాష్ నమోదైన హాష్‌తో సరిపోలింది."
+      },
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": {
+        "heading": "బ్లాక్‌చైన్ నమోదు నిర్ధారించబడింది",
+        "badge": "బ్లాక్‌చైన్ నిర్ధారితం • PDF తనిఖీ కాలేదు",
+        "explanation": "బ్లాక్‌చైన్ నమోదు నిర్ధారించబడింది. పత్రం యొక్క సమగ్రతను నిర్ధారించడానికి అసలు PDFని అప్‌లోడ్ చేయండి."
+      },
+      "DOCUMENT_HASH_MISMATCH": {
+        "heading": "నకిలీ / మార్పు చేయబడింది (TAMPERED)",
+        "badge": "హాష్ సరిపోలలేదు",
+        "explanation": "అప్‌లోడ్ చేసిన పత్రం బ్లాక్‌చైన్‌లో నమోదైన అసలు సర్టిఫికెట్‌తో సరిపోలడం లేదు."
+      },
+      "CERTIFICATE_REVOKED": {
+        "heading": "రద్దు చేయబడింది (REVOKED)",
+        "badge": "అధికారికంగా రద్దు",
+        "explanation": "ఈ సర్టిఫికెట్ అధికారికంగా రద్దు చేయబడింది మరియు ఇకపై చెల్లుబాటు కాదు."
+      },
+      "BLOCKCHAIN_REGISTRATION_PENDING": {
+        "heading": "పెండింగ్ (PENDING)",
+        "badge": "బ్లాక్‌చైన్ నిర్ధారణ పెండింగ్",
+        "explanation": "ఈ సర్టిఫికెట్ సంస్థ ధృవీకరణ లేదా బ్లాక్‌చైన్ నిర్ధారణ కోసం వేచి ఉంది."
+      },
+      "PENDING_BLOCKCHAIN_REGISTRATION": {
+        "heading": "పెండింగ్ (PENDING)",
+        "badge": "బ్లాక్‌చైన్ నిర్ధారణ పెండింగ్",
+        "explanation": "ఈ సర్టిఫికెట్ సంస్థ ధృవీకరణ లేదా బ్లాక్‌చైన్ నిర్ధారణ కోసం వేచి ఉంది."
+      },
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": {
+        "heading": "పెండింగ్ (PENDING)",
+        "badge": "సంస్థ ఆమోదితం • బ్లాక్‌చైన్ పెండింగ్",
+        "explanation": "విద్యాసంస్థ ద్వారా ధృవీకరించబడింది; బ్లాక్‌చైన్ నిర్ధారణ కోసం వేచి ఉంది."
+      },
+      "LEGACY_VERIFICATION_PENDING": {
+        "heading": "పెండింగ్ (PENDING)",
+        "badge": "సంస్థ సమీక్ష పెండింగ్",
+        "explanation": "ఈ పాత సర్టిఫికెట్ విద్యాసంస్థ సమీక్ష కోసం వేచి ఉంది."
+      },
+      "CERTIFICATE_NOT_FOUND": {
+        "heading": "కనుగొనబడలేదు (NOT FOUND)",
+        "badge": "రికార్డ్ లేదు",
+        "explanation": "CertiChainలో సరిపోయే సర్టిఫికెట్ రికార్డ్ ఏదీ కనుగొనబడలేదు."
+      },
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": {
+        "heading": "ధృవీకరణ అందుబాటులో లేదు",
+        "badge": "సేవ తాత్కాలికంగా అందుబాటులో లేదు",
+        "explanation": "అవసరమైన సేవ తాత్కాలికంగా అందుబాటులో లేనందున ధృవీకరణ పూర్తి కాలేదు."
+      },
+      "VERIFICATION_REQUIRES_RECONCILIATION": {
+        "heading": "ధృవీకరణ అందుబాటులో లేదు",
+        "badge": "సమన్వయం అవసరం",
+        "explanation": "అవసరమైన సేవలో సమన్వయం అవసరమైనందున ధృవీకరణ పూర్తి కాలేదు."
+      },
+      "LEGACY_VERIFICATION_REJECTED": {
+        "heading": "తిరస్కరించబడింది (REJECTED)",
+        "badge": "పాత అభ్యర్థన తిరస్కరణ",
+        "explanation": "విద్యాసంస్థ సమీక్ష సమయంలో ఈ పాత సర్టిఫికెట్ అభ్యర్థన తిరస్కరించబడింది."
+      }
+    },
+    "qrOnlyWarningTitle": "పత్ర సమగ్రత తనిఖీ చేయబడలేదు",
+    "qrOnlyWarningBody": "QR కోడ్ లేదా ID కేవలం బ్లాక్‌చైన్ ఉనికిని మాత్రమే చూపుతుంది. ఫైల్ మారలేదని నిరూపించడానికి అసలు PDFని అప్‌లోడ్ చేయండి.",
+    "uploadPdfAction": "ఇప్పుడే PDF అప్‌లోడ్ చేయండి",
+    "devNetworkTitle": "స్థానిక అభివృద్ధి బ్లాక్‌చైన్ గమనిక",
+    "devNetworkBody": "స్థానిక పరీక్ష నెట్‌వర్క్ (Chain ID {{chainId}}) పై ధృవీకరించబడింది. Ethereum Mainnet కాదు.",
+    "summarySection": "ధృవీకరించిన సర్టిఫికెట్ సారాంశం",
+    "fields": {
+      "certificateId": "సర్టిఫికెట్ ID",
+      "origin": "సర్టిఫికెట్ మూలం",
+      "certificateType": "సర్టిఫికెట్ రకం",
+      "maskedStudent": "విద్యార్థి పేరు (దాచబడినది)",
+      "institution": "జారీ చేసిన సంస్థ",
+      "degreeCourse": "డిగ్రీ / కోర్సు",
+      "issueDate": "జారీ తేదీ",
+      "instStatus": "సంస్థ ధృవీకరణ స్థితి",
+      "chainStatus": "బ్లాక్‌చైన్ నమోదు స్థితి",
+      "docStatus": "పత్ర సమగ్రత స్థితి",
+      "verifiedAt": "ధృవీకరణ సమయం (UTC)",
+      "revocationDate": "రద్దు తేదీ",
+      "revocationCategory": "రద్దు వర్గం",
+      "supersededNote": "భర్తీ స్థితి"
+    },
+    "originNative": "అసలు CertiChain సర్టిఫికెట్",
+    "originLegacy": "పాత సర్టిఫికెట్ (Legacy)",
+    "privacyFooter": "గోప్యతా రక్షణ: పబ్లిక్ వీక్షణలో విద్యార్థి పూర్తి పేర్లు, రిజిస్ట్రేషన్ నంబర్లు మరియు ప్రైవేట్ ఫైల్స్ దాచబడతాయి.",
+    "advancedToggleShow": "అధునాతన బ్లాక్‌చైన్ & క్రిప్టోగ్రాఫిక్ ఆధారాలు చూపించు",
+    "advancedToggleHide": "అధునాతన ఆధారాలు దాచు",
+    "advanced": {
+      "network": "బ్లాక్‌చైన్ నెట్‌వర్క్",
+      "contract": "CertificateRegistry కాంట్రాక్ట్",
+      "txHash": "నమోదు లావాదేవీ హాష్",
+      "blockNumber": "బ్లాక్ సంఖ్య",
+      "regHash": "నమోదైన SHA-256 హాష్",
+      "upHash": "అప్‌లోడ్ చేసిన PDF SHA-256 హాష్",
+      "method": "ధృవీకరణ విధానం"
+    },
+    "receiptBoxTitle": "క్రిప్టోగ్రాఫిక్ ధృవీకరణ రసీదును డౌన్‌లోడ్ చేయండి (PDF)",
+    "receiptLanguageLabel": "రసీదు భాష",
+    "receiptModeLabel": "రసీదు ఎడిషన్",
+    "modes": {
+      "selected": "ఎంచుకున్న భాష ({{lang}})",
+      "bilingual": "ద్విభాషా ({{lang}} + English)",
+      "english": "English మాత్రమే"
+    },
+    "downloadReceiptBtn": "ధృవీకరణ రసీదును డౌన్‌లోడ్ చేయండి",
+    "generatingReceipt": "సంతకం చేసిన PDF రసీదు రూపొందుతోంది...",
+    "receiptIssued": "రసీదు {{code}} జారీ & డౌన్‌లోడ్ చేయబడింది",
+    "validateReceiptLink": "ఆన్‌లైన్‌లో రసీదును తనిఖీ చేయండి",
+    "verifyAnother": "మరో సర్టిఫికెట్ తనిఖీ చేయండి"
+  },
+  "receiptValidation": {
+    "badge": "క్రిప్టోగ్రాఫిక్ రసీదు ప్రామాణికత తనిఖీ",
+    "title": "ధృవీకరణ రసీదును తనిఖీ చేయండి",
+    "subtitle": "HMAC సంతకం మరియు లైవ్ స్థితితో పోల్చడానికి రసీదు ID (RCP-...) నమోదు చేయండి.",
+    "placeholder": "రసీదు ID నమోదు చేయండి (ఉదా. RCP-2026-...)",
+    "validateBtn": "రసీదును తనిఖీ చేయండి",
+    "checking": "తనిఖీ జరుగుతోంది...",
+    "authenticTitle": "ప్రామాణిక సర్వర్ రసీదు",
+    "tamperedTitle": "మార్పు చేయబడిన లేదా చెల్లని రసీదు",
+    "statusChangedBanner": "లైవ్ స్థితి నవీకరణ: ఈ రసీదు జారీ అయిన తర్వాత సర్టిఫికెట్ స్థితి మారింది.",
+    "statusUnchangedBanner": "లైవ్ తనిఖీ సరిపోలింది: ప్రస్తుత స్థితి ఈ చారిత్రక రసీదుతో సరిపోలుతోంది.",
+    "historicalSection": "చారిత్రక స్నాప్‌షాట్",
+    "liveSection": "ప్రస్తుత లైవ్ స్థితి",
+    "downloadLanguageLabel": "రసీదు భాష / ఎడిషన్ డౌన్‌లోడ్",
+    "downloadPdfBtn": "PDF రసీదు డౌన్‌లోడ్"
+  }
+}

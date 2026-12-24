@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
+import { useTranslation } from 'react-i18next'
 import { submitRegisterCertificateTx } from '../../services/blockchainService'
 import StatusBadge from '../common/StatusBadge'
 import EmptyState from '../common/EmptyState'
@@ -34,6 +35,7 @@ const STATUS_FILTERS = [
 ]
 
 export default function InstitutionLegacyPanel({ institution, onUpdated }) {
+  const { t } = useTranslation('dashboards')
   const [data, setData] = useState({ items: [], total: 0, page: 1, page_size: 12, counts: {} })
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('ALL')
@@ -457,7 +459,7 @@ export default function InstitutionLegacyPanel({ institution, onUpdated }) {
 
                 {selectedReq.documents?.length > 0 && (
                   <div className="space-y-1.5">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Submitted Documents</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('panels.instLegacyDocs')}</h4>
                     <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
                       {selectedReq.documents.map((d) => (
                         <div key={d.id} className="flex items-center justify-between px-3.5 py-2 text-xs">
@@ -575,7 +577,7 @@ export default function InstitutionLegacyPanel({ institution, onUpdated }) {
                 )}
 
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Audit Trail</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{t('panels.instLegacyAudit')}</h4>
                   <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                     {(selectedReq.audit_logs || []).map((a) => (
                       <div key={a.id} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-[11px]">

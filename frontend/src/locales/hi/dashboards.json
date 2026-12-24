@@ -1,0 +1,305 @@
+{
+  "shell": {
+    "roleLabels": {
+      "admin": "सुपर एडमिन",
+      "institution": "संस्थान कार्यक्षेत्र",
+      "student": "छात्र वॉलेट",
+      "employer": "नियोक्ता सत्यापनकर्ता"
+    },
+    "workspaceStatus": "जुड़ा हुआ कार्यक्षेत्र",
+    "languagePrefs": {
+      "title": "भाषा और क्षेत्रीय प्राथमिकताएँ",
+      "subtitle": "अपनी पसंदीदा CertiChain इंटरफ़ेस भाषा चुनें। लॉगिन खातों के लिए यह प्राथमिकता PostgreSQL में सहेजी और सभी डिवाइसों में सिंक होती है।",
+      "selectLabel": "इंटरफ़ेस भाषा",
+      "directionLabel": "पाठ दिशा (Layout Direction)",
+      "ltrValue": "बाएँ से दाएँ (LTR)",
+      "rtlValue": "दाएँ से बाएँ (RTL)",
+      "samplePreview": "स्थानीय दिनांक और संख्या प्रारूप पूर्वावलोकन",
+      "saveBtn": "भाषा प्राथमिकता सहेजें",
+      "savingBtn": "प्राथमिकता सहेजी जा रही है...",
+      "savedDb": "आपके PostgreSQL खाता प्रोफ़ाइल में सहेजा और सिंक किया गया।",
+      "savedLocal": "ब्राउज़र संग्रहण में स्थानीय रूप से सहेजा गया।",
+      "errorSaving": "भाषा प्राथमिकता सहेजने में विफल।",
+      "disclaimer": "ऑफ़लाइन अनुवाद कैटलॉग सक्रिय है। क्षेत्रीय शैक्षणिक शब्दावली हेतु मूल भाषा विशेषज्ञ समीक्षा अनुशंसित है।"
+    }
+  },
+  "security": {
+    "title": "सुरक्षा और टू-फैक्टर ऑथेंटिकेशन (TOTP MFA)",
+    "subtitle": "विशेषाधिकार प्राप्त कार्यों के लिए पासवर्ड सुरक्षा और RFC 6238 ऑथेंटिकेटर MFA प्रबंधित करें।",
+    "mfaEnabled": "MFA सक्रिय है",
+    "mfaDisabled": "MFA निष्क्रिय है",
+    "mfaRecommended": "सुपर एडमिन, संस्थान प्रशासकों और अधिकृत प्रतिनिधियों के लिए दृढ़ता से अनुशंसित।",
+    "recoveryRemaining": "शेष रिकवरी कोड: {{count}}",
+    "setupBtn": "ऑथेंटिकेटर MFA सक्रिय करें",
+    "verifyEnrollBtn": "पुष्टि करें और MFA सक्रिय करें",
+    "disableBtn": "MFA बंद करें",
+    "changePasswordTitle": "खाता पासवर्ड बदलें",
+    "currentPassword": "वर्तमान पासवर्ड",
+    "newPassword": "नया पासवर्ड",
+    "totpCode": "ऑथेंटिकेटर 6-अंकीय OTP",
+    "recoveryCode": "रिकवरी कोड",
+    "updatePasswordBtn": "पासवर्ड अपडेट करें"
+  },
+  "admin": {
+    "nav": {
+      "overview": "सारांश",
+      "institutions": "संस्थान आवेदन",
+      "blockchain": "ब्लॉकचेन और प्रशासन",
+      "revocations": "निरस्तीकरण एवं आपातकाल",
+      "legacy": "पुराने प्रमाणपत्र निगरानी",
+      "analytics": "विश्लेषण एवं रिपोर्ट",
+      "auditLogs": "ऑडिट लॉग",
+      "security": "सुरक्षा और भाषा",
+      "systemHealth": "सिस्टम स्वास्थ्य"
+    },
+    "headerTitle": "सुपर एडमिन प्रशासन कंसोल",
+    "headerSubtitle": "संस्थान विश्वास ऑनबोर्डिंग, स्मार्ट अनुबंध प्राधिकरण, निरस्तीकरण निगरानी और अनुपालन विश्लेषण।",
+    "metrics": {
+      "totalInstitutions": "कुल संस्थान",
+      "pendingReview": "लंबित एवं समीक्षाधीन",
+      "approvedInstitutions": "स्वीकृत संस्थान",
+      "rejectedSuspended": "अस्वीकृत / निलंबित",
+      "totalCertificates": "जारी प्रमाणपत्र",
+      "onChainAnchored": "ऑन-चेन पंजीकृत",
+      "legacySubmissions": "पुराने आवेदन",
+      "openReconciliations": "लंबित समन्वय"
+    },
+    "institutions": {
+      "title": "संस्थान विश्वास आवेदन",
+      "searchPlaceholder": "संस्थान नाम, कोड या ईमेल खोजें...",
+      "statusFilter": "स्थिति फ़िल्टर",
+      "reviewBtn": "आवेदन समीक्षा",
+      "actions": {
+        "markUnderReview": "समीक्षाधीन चिह्नित करें",
+        "requestCorrections": "सुधार / दस्तावेज़ मांगें",
+        "approve": "संस्थान स्वीकृत करें",
+        "reject": "आवेदन अस्वीकृत करें",
+        "suspend": "संस्थान निलंबित करें",
+        "reactivate": "संस्थान पुनः सक्रिय करें"
+      },
+      "reviewDrawerTitle": "संस्थान विश्वास समीक्षा",
+      "profileSection": "संस्थान विवरण",
+      "repSection": "अधिकृत प्रतिनिधि",
+      "docsSection": "अपलोड सहायक दस्तावेज़",
+      "historySection": "सत्यापन ऑडिट इतिहास",
+      "disclaimerNote": "अनुस्मारक: CertiChain पर संस्थान स्वीकृति केवल मंच ऑनबोर्डिंग की अनुमति देती है — यह सरकारी मान्यता नहीं है।"
+    },
+    "blockchain": {
+      "title": "स्मार्ट अनुबंध प्रशासन एवं वॉलेट प्राधिकरण",
+      "authorizeWallet": "ऑन-चेन अधिकृत करें",
+      "suspendWallet": "ऑन-चेन निलंबित करें",
+      "reactivateWallet": "ऑन-चेन पुनः सक्रिय करें",
+      "syncHealth": "नोड स्वास्थ्य जांचें",
+      "txMonitor": "लेनदेन मॉनिटर",
+      "reconcileQueue": "चेन समन्वय कतार"
+    },
+    "revocations": {
+      "title": "निरस्तीकरण प्रशासन एवं आपातकालीन हस्तक्षेप",
+      "approveRevocation": "स्वीकृत करें और ऑन-चेन रद्द करें",
+      "rejectRevocation": "अनुरोध अस्वीकृत करें",
+      "emergencyRevoke": "आपातकालीन सुपर एडमिन निरस्तीकरण"
+    }
+  },
+  "institution": {
+    "nav": {
+      "overview": "विश्वास प्रोफ़ाइल एवं स्थिति",
+      "blockchain": "ब्लॉकचेन और वॉलेट",
+      "students": "छात्र प्रबंधन",
+      "certificates": "प्रमाणपत्र स्टूडियो",
+      "bulk": "थोक वितरण",
+      "revocations": "निरस्तीकरण प्रशासन",
+      "legacy": "पुराने प्रमाणपत्र समीक्षा",
+      "analytics": "विश्लेषण एवं रिपोर्ट",
+      "documents": "सहायक दस्तावेज़",
+      "representatives": "अधिकृत प्रतिनिधि",
+      "timeline": "सत्यापन समयरेखा",
+      "logs": "गतिविधि लॉग",
+      "security": "सुरक्षा और भाषा"
+    },
+    "headerTitle": "संस्थान प्रमाणपत्र कंसोल",
+    "headerSubtitle": "सत्यापित छात्रों का प्रबंधन करें, SHA-256 प्रमाणपत्र बनाएँ, ब्लॉकचेन पंजीकरण हस्ताक्षर करें और पुराने दावे जांचें।",
+    "statusBanners": {
+      "PENDING": {
+        "title": "आवेदन सुपर एडमिन समीक्षा की प्रतीक्षा में",
+        "body": "आपके पंजीकरण दस्तावेज़ कतार में हैं। स्वीकृति मिलने तक प्रमाणपत्र वितरण और वॉलेट प्राधिकरण बंद हैं।"
+      },
+      "UNDER_REVIEW": {
+        "title": "आवेदन वर्तमान में समीक्षाधीन है",
+        "body": "मंच प्रशासक आपके संस्थान की पहचान और अपलोड दस्तावेज़ों की जांच कर रहे हैं।"
+      },
+      "APPROVED": {
+        "title": "CertiChain स्वीकृत संस्थान",
+        "body": "आपका संस्थान प्रमाणपत्र प्रबंधन हेतु सत्यापित है। ऑन-चेन प्रमाणपत्र पंजीकृत करने के लिए अपना ब्लॉकचेन वॉलेट सत्यापित और अधिकृत करें।"
+      },
+      "REJECTED": {
+        "title": "आवेदन लौटाया गया / अस्वीकृत",
+        "body": "नीचे सुपर एडमिन टिप्पणियाँ देखें, सहायक दस्तावेज़ अपडेट करें और पुनः सबमिट करें।"
+      },
+      "SUSPENDED": {
+        "title": "वितरण विशेषाधिकार निलंबित",
+        "body": "नए प्रमाणपत्र जारी करना अवरुद्ध है। पहले जारी प्रमाणपत्र वैध बने रहते हैं और आप निरस्तीकरण अनुरोध भेज सकते हैं।"
+      }
+    },
+    "wallet": {
+      "title": "संस्थागत ब्लॉकचेन वॉलेट स्वामित्व एवं प्राधिकरण",
+      "connectMetaMask": "MetaMask वॉलेट जोड़ें",
+      "signChallenge": "स्वामित्व चुनौती पर हस्ताक्षर करें",
+      "connectedAddress": "पंजीकृत वॉलेट पता",
+      "ownershipStatus": "स्वामित्व सत्यापन",
+      "chainAuthStatus": "ऑन-चेन प्राधिकरण",
+      "devWalletNotice": "स्थानीय परीक्षण नेटवर्क सूचना: मुख्य नेटवर्क पर सार्वजनिक Hardhat/Anvil कुंजियों का उपयोग न करें।"
+    },
+    "students": {
+      "title": "सत्यापित छात्र निर्देशिका",
+      "addStudent": "छात्र जोड़ें",
+      "importExcel": "Excel / CSV आयात करें",
+      "downloadTemplate": "नमूना टेम्पलेट डाउनलोड करें",
+      "searchPlaceholder": "छात्र नाम, पंजीकरण सं., रोल नंबर या ईमेल खोजें...",
+      "inviteAccount": "खाता आमंत्रण भेजें"
+    },
+    "certificates": {
+      "title": "डिजिटल प्रमाणपत्र स्टूडियो",
+      "createDraft": "प्रमाणपत्र ड्राफ्ट बनाएँ",
+      "finalizePdf": "PDF और SHA-256 अंतिम करें",
+      "registerOnChain": "ब्लॉकचेन पर पंजीकृत करें",
+      "downloadPdf": "प्रमाणपत्र PDF डाउनलोड करें",
+      "replaceCert": "नियंत्रित प्रतिस्थापन जारी करें",
+      "templatesTitle": "आधिकारिक टेम्पलेट चुनें"
+    },
+    "bulk": {
+      "title": "थोक प्रमाणपत्र निर्माण एवं ब्लॉकचेन बैचिंग",
+      "startWizard": "थोक वितरण बैच शुरू करें",
+      "uploadSpreadsheet": "थोक स्प्रेडशीट अपलोड करें (.xlsx / .csv)",
+      "processBatch": "स्थायी निर्माण बैच चलाएँ",
+      "batchRegister": "बैच को ऑन-चेन पंजीकृत करें"
+    },
+    "legacy": {
+      "title": "पुराने प्रमाणपत्र सत्यापन कतार",
+      "approveBtn": "मूल रिकॉर्ड स्वीकृत करें",
+      "requestInfoBtn": "अतिरिक्त प्रमाण मांगें",
+      "rejectBtn": "प्रस्तुति अस्वीकृत करें",
+      "registerChainBtn": "मूल PDF ऑन-चेन दर्ज करें"
+    }
+  },
+  "student": {
+    "nav": {
+      "overview": "प्रमाणपत्र सारांश",
+      "certificates": "मेरे प्रमाणपत्र",
+      "legacy": "पुराने प्रमाणपत्र आवेदन",
+      "notifications": "सूचनाएँ",
+      "security": "भाषा और सुरक्षा"
+    },
+    "headerTitle": "छात्र प्रमाणपत्र वॉलेट",
+    "headerSubtitle": "सत्यापित शैक्षणिक PDF डाउनलोड करें, गोपनीयता-सुरक्षित QR लिंक साझा करें और पुराने सत्यापन ट्रैक करें।",
+    "cards": {
+      "issuedCerts": "जारी प्रमाणपत्र",
+      "onChainAnchored": "ब्लॉकचेन पंजीकृत",
+      "legacyRequests": "पुराने आवेदन",
+      "unreadNotifs": "अपठित सूचनाएँ"
+    },
+    "certs": {
+      "title": "मेरे शैक्षणिक प्रमाणपत्र",
+      "downloadPdf": "आधिकारिक PDF डाउनलोड करें",
+      "openPublicVerify": "सत्यापन पृष्ठ खोलें",
+      "copyQrLink": "QR सत्यापन लिंक कॉपी करें",
+      "supersededNote": "{{code}} द्वारा प्रतिस्थापित"
+    },
+    "legacy": {
+      "title": "प्लेटफ़ॉर्म-पूर्व पुराने प्रमाणपत्र जमा एवं ट्रैक करें",
+      "submitBtn": "पुराना प्रमाणपत्र जमा करें",
+      "fullName": "प्रमाणपत्र पर पूरा नाम",
+      "regNumber": "पंजीकरण / रोल नंबर",
+      "selectInstitution": "लक्षित संस्थान",
+      "certType": "प्रमाणपत्र प्रकार",
+      "degree": "डिग्री / पाठ्यक्रम नाम",
+      "gradYear": "उत्तीर्ण वर्ष",
+      "origCertNo": "मूल प्रमाणपत्र संख्या",
+      "origPdf": "मूल प्रमाणपत्र PDF *",
+      "supportingDoc": "अतिरिक्त सहायक दस्तावेज़ (वैकल्पिक)",
+      "downloadOriginal": "मूल PDF डाउनलोड करें",
+      "downloadReport": "पृथक सत्यापन रिपोर्ट डाउनलोड करें",
+      "timelineTitle": "समीक्षा एवं ब्लॉकचेन समयरेखा",
+      "uploadMoreBtn": "अनुरोधित प्रमाण अपलोड करें"
+    }
+  },
+  "employer": {
+    "nav": {
+      "verify": "प्रमाणपत्र सत्यापित करें",
+      "history": "सत्यापन इतिहास",
+      "receipts": "सत्यापन रसीदें",
+      "preferences": "भाषा और खाता"
+    },
+    "headerTitle": "नियोक्ता एवं सत्यापनकर्ता कार्यक्षेत्र",
+    "headerSubtitle": "क्रिप्टोग्राफ़िक PDF/QR सत्यापन करें, पिछली जांचें देखें और HMAC-हस्ताक्षरित PDF रसीदें प्रबंधित करें।",
+    "quickVerifyTitle": "प्रमाणपत्र या रसीद सत्यापन प्रारंभ करें",
+    "openScannerBtn": "QR एवं PDF सत्यापनकर्ता खोलें",
+    "historyTitle": "सहेजा गया सत्यापन ऑडिट इतिहास",
+    "receiptsTitle": "जारी क्रिप्टोग्राफ़िक सत्यापन रसीदें",
+    "searchPlaceholder": "प्रमाणपत्र कोड, संस्थान, छिपे नाम या रसीद ID से फ़िल्टर करें...",
+    "downloadReceiptBtn": "PDF रसीद डाउनलोड करें",
+    "validateOnlineBtn": "रसीद जांचें",
+    "maskedNotice": "गोपनीयता अनुपालन सक्रिय: नियोक्ता खाते केवल छिपे हुए छात्र पहचान और क्रिप्टोग्राफ़िक हैश सहेजते हैं।"
+  },
+  "panels": {
+    "txModalTitle": "ब्लॉकचेन लेनदेन विवरण",
+    "txModalSubtitle": "लाइव RPC-सत्यापित लेनदेन टेलीमेट्री",
+    "txExplorerBtn": "ब्लॉक एक्सप्लोरर पर देखें",
+    "adminAnalyticsReports": "सुपर एडमिन अनुपालन एवं शासन रिपोर्ट",
+    "adminAnalyticsMonthly": "प्लेटफ़ॉर्म मासिक जारी करना एवं निरस्तीकरण",
+    "adminAnalyticsTypes": "प्रकार के अनुसार प्लेटफ़ॉर्म प्रमाणपत्र",
+    "adminAnalyticsInstCompare": "संस्था-स्तरीय तुलना",
+    "adminChainContinuity": "एथेरियम नोड एवं परिनियोजन निरंतरता",
+    "adminChainWallets": "संस्थागत वॉलेट प्राधिकरण शासन",
+    "adminChainMonitor": "वैश्विक ब्लॉकचेन लेनदेन मॉनिटर",
+    "adminLegacyTitle": "पुराने प्रमाणपत्र सत्यापन शासन मॉनिटर",
+    "adminLegacyBreakdown": "संस्था-वार पुराने प्रमाणपत्र विवरण",
+    "adminLegacyDuplicates": "संदिग्ध एवं डुप्लिकेट हैश निगरानी",
+    "adminLegacyAudit": "हालिया पुराना सत्यापन ऑडिट ट्रेल",
+    "adminRevEmergency": "प्रतिबंधित सुपर एडमिन आपातकालीन निरस्तीकरण",
+    "adminRevQueue": "निरस्तीकरण शासन कतार",
+    "adminHealthTitle": "सिस्टम स्वास्थ्य और सेवा तत्परता",
+    "adminHealthEmailQueue": "हालिया SMTP ईमेल डिलीवरी कतार",
+    "adminDashCertByInst": "संस्था एवं प्रकार के अनुसार प्रमाणपत्र",
+    "adminDashRecentCerts": "हालिया प्रमाणपत्र निर्माण गतिविधि (मास्क्ड PII)",
+    "adminDashVerTimeline": "सत्यापन इतिहास समयरेखा",
+    "adminDashAuditTrail": "प्लेटफ़ॉर्म ऑडिट ट्रेल (PostgreSQL)",
+    "bulkBatchesTitle": "स्थायी थोक जारी करने के बैच",
+    "certTemplateStep": "1. प्रमाणपत्र टेम्पलेट चुनें (5 पेशेवर लेआउट)",
+    "certDetailsStep": "2. प्रमाणपत्र विवरण एवं संस्था ब्रांडिंग",
+    "instAnalyticsReports": "डाउनलोड योग्य संस्थागत रिपोर्ट",
+    "instAnalyticsMonthly": "मासिक जारी करना, ब्लॉकचेन एवं निरस्तीकरण",
+    "instAnalyticsDept": "विभाग के अनुसार प्रमाणपत्र",
+    "instAnalyticsChain": "ब्लॉकचेन पंजीकरण रुझान",
+    "instAnalyticsBatch": "बैच प्रसंस्करण प्रदर्शन",
+    "instWalletHistory": "वॉलेट रजिस्ट्री इतिहास",
+    "instChainTxs": "संस्था ब्लॉकचेन लेनदेन",
+    "instLegacyDocs": "जमा किए गए दस्तावेज़",
+    "instLegacyAudit": "ऑडिट ट्रेल",
+    "instRevInitiate": "प्रमाणपत्र निरस्तीकरण प्रारंभ करें",
+    "instRevList": "निरस्तीकरण अनुरोध एवं ऑन-चेन स्थिति",
+    "studentImportTitle": "Excel (.xlsx) और CSV छात्र आयात",
+    "studentLegacyTitle": "CertiChain-पूर्व पुराने प्रमाणपत्र",
+    "studentLegacyFormTitle": "संस्थागत सत्यापन के लिए पुराना प्रमाणपत्र जमा करें",
+    "studentLegacyAttached": "संलग्न दस्तावेज़",
+    "studentLegacyQrTitle": "पुराना सत्यापन QR कोड",
+    "instDashProfile": "संस्था प्रोफ़ाइल एवं खाता जानकारी",
+    "instDashResubmit": "विवरण सुधारें और पुनः जमा करें",
+    "instDashUploadDoc": "सहायक दस्तावेज़ अपलोड करें",
+    "instDashSubmittedDocs": "जमा किए गए दस्तावेज़",
+    "instDashReps": "अधिकृत प्रतिनिधि",
+    "instDashInviteRep": "प्रतिनिधि आमंत्रित करें",
+    "instDashVerHistory": "सत्यापन इतिहास",
+    "instDashLogs": "संस्था गतिविधि लॉग",
+    "studentDashProfiles": "सत्यापित शैक्षणिक प्रोफ़ाइल",
+    "studentDashLinkRecord": "संस्थागत छात्र रिकॉर्ड सत्यापित कर जोड़ें",
+    "employerBreakdown": "सत्यापन परिणाम विवरण",
+    "employerHistoryBox": "आपका निजी नियोक्ता सत्यापन इतिहास",
+    "employerReceiptsBox": "आपकी जारी की गई सत्यापन रसीदें",
+    "employerLegacyInfo": "पुराने प्रमाणपत्र सत्यापन की प्रक्रिया",
+    "securityRecoveryHeading": "अपने एकल-उपयोग रिकवरी कोड अभी सहेजें",
+    "securityEnrollHeading": "प्रमाणीकरणकर्ता नामांकन की पुष्टि करें",
+    "securitySessionControls": "सक्रिय सत्र नियंत्रण",
+    "securitySignOutAll": "सभी सत्र साइन आउट करें",
+    "securityRefreshStatus": "स्थिति ताज़ा करें"
+  }
+}

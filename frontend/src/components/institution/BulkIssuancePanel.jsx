@@ -15,6 +15,7 @@ import {
   Upload,
 } from 'lucide-react'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
+import { useTranslation } from 'react-i18next'
 import { submitRegisterCertificateTx } from '../../services/blockchainService'
 import StatCard from '../common/StatCard'
 import StatusBadge from '../common/StatusBadge'
@@ -41,6 +42,7 @@ const TEMPLATES = [
 ]
 
 export default function BulkIssuancePanel({ institution, onUpdated }) {
+  const { t } = useTranslation('dashboards')
   const [subTab, setSubTab] = useState('wizard')
   const [step, setStep] = useState(1)
   const [sourceMode, setSourceMode] = useState('DIRECTORY')
@@ -816,7 +818,7 @@ export default function BulkIssuancePanel({ institution, onUpdated }) {
         <div className="space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h3 className="text-sm font-bold text-slate-900">Persistent Bulk Issuance Batches</h3>
+              <h3 className="text-sm font-bold text-slate-900">{t('panels.bulkBatchesTitle')}</h3>
               <button
                 type="button"
                 onClick={loadBatches}

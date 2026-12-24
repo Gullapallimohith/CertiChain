@@ -193,6 +193,7 @@ class PublicBlockchainVerificationResponse(BaseModel):
     verified_at: datetime
     verification_steps: list[VerificationStepItem] = Field(default_factory=list)
     receipt_attestation_token: str | None = None
+    language: str = "en"
     privacy_notice: str = (
         "Student PII is masked by default. Public lookups do not expose full student names, registration numbers, or private PDFs."
     )
@@ -281,3 +282,4 @@ class VerificationReceiptValidationResponse(BaseModel):
     current_certificate_message: str | None = None
     status_changed_since_receipt: bool = False
     live_checked_at: datetime
+    language: str = "en"

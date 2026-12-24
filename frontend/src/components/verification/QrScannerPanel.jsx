@@ -10,26 +10,24 @@ import {
   QrCode,
   ShieldAlert,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { parseCertiChainQrPayload } from '../../utils/qrPayload'
 
-function mapCameraError(err, isSecureCtx) {
+function mapCameraError(err, isSecureCtx, t) {
   if (!isSecureCtx) {
-    return 'Browser camera access is restricted on insecure HTTP network addresses. Use localhost, deploy over HTTPS, or use Upload QR Code Image / Enter Certificate ID.'
+    return t('scanner.errors.browserRestricted')
   }
   const name = err?.name || ''
   if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-    return 'Camera permission denied. Allow camera access in your browser site settings or use Upload QR Code Image / Enter Certificate ID.'
+    return t('scanner.errors.permissionDenied')
   }
   if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-    return 'No camera detected on this device. Connect a webcam or use Upload QR Code Image / Enter Certificate ID.'
+    return t('scanner.errors.noCamera')
   }
   if (name === 'NotReadableError' || name === 'TrackStartError') {
-    return 'Camera is already in use by another application or browser tab. Close the other app and try again.'
+    return t('scanner.errors.cameraInUse')
   }
-  if (name === 'OverconstrainedError' || name === 'ConstraintNotSatisfiedError') {
-    return 'Selected camera could not start with the requested configuration. Choose another camera or try switching front/rear mode.'
-  }
-  return err?.message || 'Unable to access camera. You can fall back to Upload QR Code Image or Enter Certificate ID.'
+  return err?.message || t('scanner.errors.noCamera')
 }
 
 /**
@@ -81,6 +79,7 @@ export async function decodeQrFromImageFile(file) {
 }
 
 export function QrImageUploadBox({ onQrResolved, onError }) {
+  const { t } = useTranslation('verify')
   const [decoding, setDecoding] = useState(false)
   const [fileName, setFileName] = useState('')
   const [localError, setLocalError] = useState('')
@@ -95,13 +94,13 @@ export function QrImageUploadBox({ onQrResolved, onError }) {
 
     const allowedExt = /\.(png|jpe?g|webp|gif|bmp)$/i
     if (!allowedExt.test(file.name) && !file.type.startsWith('image/')) {
-      const msg = 'Unsupported image format. Upload a PNG, JPG, JPEG, or WebP QR code image.'
+      const msg = t('scanner.errors.noQrInImage')
       setLocalError(msg)
       onError?.(msg)
       return
     }
     if (file.size > 10 * 1024 * 1024) {
-      const msg = 'QR image must be 10 MB or smaller.'
+      const msg = t('scanner.errors.noQrInImage')
       setLocalError(msg)
       onError?.(msg)
       return
@@ -112,20 +111,23 @@ export function QrImageUploadBox({ onQrResolved, onError }) {
     try {
       const rawText = await decodeQrFromImageFile(file)
       if (!rawText) {
-        const msg = 'No readable QR code found in the uploaded image. Try a clearer image or Enter Certificate ID.'
+        const msg = t('scanner.errors.noQrInImage')
         setLocalError(msg)
         onError?.(msg)
         return
       }
       const parsed = parseCertiChainQrPayload(rawText)
       if (!parsed.valid) {
-        setLocalError(parsed.error)
-        onError?.(parsed.error)
+        const msg = parsed.isExternalUrl
+          ? t('scanner.errors.unsupportedQr')
+          : parsed.error || t('scanner.errors.invalidQr')
+        setLocalError(msg)
+        onError?.(msg)
         return
       }
       onQrResolved?.(parsed, 'QR_IMAGE')
     } catch (err) {
-      const msg = err?.message || 'Unable to decode QR image.'
+      const msg = err?.message || t('scanner.errors.noQrInImage')
       setLocalError(msg)
       onError?.(msg)
     } finally {
@@ -138,11 +140,9 @@ export function QrImageUploadBox({ onQrResolved, onError }) {
       <label className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-8 text-center transition hover:border-indigo-400 hover:bg-indigo-50/30">
         <Upload className="h-8 w-8 text-indigo-600" />
         <span className="mt-2 text-sm font-semibold text-slate-800">
-          {decoding ? 'Decoding QR code image...' : fileName || 'Upload QR Code Image (.png, .jpg, .jpeg, .webp)'}
+          {decoding ? '...' : fileName || t('scanner.chooseQrImage')}
         </span>
-        <span className="mt-1 text-xs text-slate-500">
-          Decoded locally inside your browser — image never leaves your device. Safe against external URL redirects.
-        </span>
+        <span className="mt-1 text-xs text-slate-500">{t('scanner.qrImageHint')}</span>
         <input
           type="file"
           accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
@@ -170,6 +170,7 @@ export default function QrScannerPanel({
   onFallbackToId,
   onFallbackToImage,
 }) {
+  const { t } = useTranslation('verify')
   const videoRef = useRef(null)
   const canvasRef = useRef(null)
   const streamRef = useRef(null)
@@ -185,7 +186,7 @@ export default function QrScannerPanel({
   const [torchSupported, setTorchSupported] = useState(false)
   const [torchEnabled, setTorchEnabled] = useState(false)
   const [scannerError, setScannerError] = useState('')
-  const [scanStatusNote, setScanStatusNote] = useState('Click "Start Camera" to scan a CertiChain QR code.')
+  const [scanStatusNote, setScanStatusNote] = useState('')
 
   const isSecureContext = typeof window !== 'undefined' ? window.isSecureContext : true
   const mediaSupported =
@@ -288,16 +289,15 @@ export default function QrScannerPanel({
       setStarting(true)
 
       if (!isSecureContext) {
-        const msg =
-          'Camera access blocked: mobile and modern browsers restrict WebRTC cameras on non-HTTPS LAN IPs. Use localhost, HTTPS, or Upload QR Image.'
+        const msg = t('scanner.errors.browserRestricted')
         setScannerError(msg)
         setStarting(false)
-        setScanStatusNote('Camera blocked by browser security context.')
+        setScanStatusNote(msg)
         return
       }
 
       if (!mediaSupported) {
-        setScannerError('This browser does not support camera access (mediaDevices.getUserMedia unavailable).')
+        setScannerError(t('scanner.errors.noCamera'))
         setStarting(false)
         return
       }
@@ -338,15 +338,15 @@ export default function QrScannerPanel({
         scanningLockRef.current = false
         setCameraActive(true)
         setStarting(false)
-        setScanStatusNote('Scanning live camera feed... Align CertiChain QR inside the frame.')
+        setScanStatusNote(t('scanner.scanningHint'))
         rafRef.current = requestAnimationFrame(scanFrameLoop)
       } catch (err) {
-        stopCamera('Camera failed to start.')
-        setScannerError(mapCameraError(err, isSecureContext))
+        stopCamera(t('scanner.cameraStopped'))
+        setScannerError(mapCameraError(err, isSecureContext, t))
         await refreshDevices()
       }
     },
-    [facingMode, isSecureContext, mediaSupported, refreshDevices, scanFrameLoop, selectedDeviceId, stopCamera],
+    [facingMode, isSecureContext, mediaSupported, refreshDevices, scanFrameLoop, selectedDeviceId, stopCamera, t],
   )
 
   const handleToggleTorch = async () => {
@@ -406,14 +406,7 @@ export default function QrScannerPanel({
       {!isSecureContext && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <div>
-            <p className="font-semibold">Unsecured HTTP Context Detected</p>
-            <p className="mt-0.5">
-              Accessing CertiChain from a mobile browser via an unsecured local network IP (e.g.,{' '}
-              <code>http://192.168.x.x:5173</code>) prevents camera access. Use <code>localhost</code>, HTTPS, or fall back to{' '}
-              <strong>Upload QR Image</strong>.
-            </p>
-          </div>
+          <p>{t('scanner.mobileHttpsNotice')}</p>
         </div>
       )}
 
@@ -426,16 +419,16 @@ export default function QrScannerPanel({
             className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-60"
           >
             <Camera className="h-4 w-4" />
-            {starting ? 'Starting Camera...' : 'Start Camera'}
+            {starting ? '...' : t('scanner.startCamera')}
           </button>
         ) : (
           <button
             type="button"
-            onClick={() => stopCamera('Camera stopped by user.')}
+            onClick={() => stopCamera(t('scanner.cameraStopped'))}
             className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-rose-700"
           >
             <CameraOff className="h-4 w-4" />
-            Stop Camera
+            {t('scanner.stopCamera')}
           </button>
         )}
 
@@ -446,7 +439,7 @@ export default function QrScannerPanel({
           className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
         >
           <RefreshCw className="h-3.5 w-3.5" />
-          Switch Camera ({facingMode === 'environment' ? 'Rear / External' : 'Front'})
+          {t('scanner.switchCamera')}
         </button>
 
         {torchSupported && cameraActive && (
@@ -460,21 +453,21 @@ export default function QrScannerPanel({
             }`}
           >
             <Flashlight className="h-3.5 w-3.5" />
-            {torchEnabled ? 'Flashlight On' : 'Flashlight Off'}
+            {torchEnabled ? t('scanner.flashlightOff') : t('scanner.flashlightOn')}
           </button>
         )}
 
         {cameras.length > 0 && (
           <select
-            aria-label="Select Camera"
+            aria-label={t('scanner.cameraLabel')}
             value={selectedDeviceId}
             onChange={handleSelectCamera}
             className="min-w-0 max-w-xs rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-indigo-500"
           >
-            <option value="">Auto-select Camera</option>
+            <option value="">{t('scanner.cameraLabel')}</option>
             {cameras.map((cam, idx) => (
               <option key={cam.deviceId || idx} value={cam.deviceId}>
-                {cam.label || `Camera ${idx + 1}`}
+                {cam.label || `${t('scanner.cameraLabel')} ${idx + 1}`}
               </option>
             ))}
           </select>
@@ -490,14 +483,14 @@ export default function QrScannerPanel({
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
             <span>{scannerError}</span>
           </div>
-          <div className="flex flex-wrap gap-2 pl-6">
+          <div className="flex flex-wrap gap-2 ps-6">
             {onFallbackToImage && (
               <button
                 type="button"
                 onClick={onFallbackToImage}
                 className="rounded-lg bg-white px-2.5 py-1 font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-100"
               >
-                Use QR Image Upload
+                {t('page.tabs.qrImage')}
               </button>
             )}
             {onFallbackToId && (
@@ -506,7 +499,7 @@ export default function QrScannerPanel({
                 onClick={onFallbackToId}
                 className="rounded-lg bg-white px-2.5 py-1 font-semibold text-rose-800 ring-1 ring-rose-300 hover:bg-rose-100"
               >
-                Enter Certificate ID Manually
+                {t('page.tabs.id')}
               </button>
             )}
           </div>
@@ -526,23 +519,22 @@ export default function QrScannerPanel({
         {cameraActive ? (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <div className="relative h-48 w-48 sm:h-56 sm:w-56">
-              <span className="absolute top-0 left-0 h-7 w-7 rounded-tl-xl border-t-4 border-l-4 border-emerald-400" />
-              <span className="absolute top-0 right-0 h-7 w-7 rounded-tr-xl border-t-4 border-r-4 border-emerald-400" />
-              <span className="absolute bottom-0 left-0 h-7 w-7 rounded-bl-xl border-b-4 border-l-4 border-emerald-400" />
-              <span className="absolute bottom-0 right-0 h-7 w-7 rounded-br-xl border-b-4 border-r-4 border-emerald-400" />
+              <span className="absolute top-0 start-0 h-7 w-7 rounded-tl-xl border-t-4 border-l-4 border-emerald-400" />
+              <span className="absolute top-0 end-0 h-7 w-7 rounded-tr-xl border-t-4 border-r-4 border-emerald-400" />
+              <span className="absolute bottom-0 start-0 h-7 w-7 rounded-bl-xl border-b-4 border-l-4 border-emerald-400" />
+              <span className="absolute bottom-0 end-0 h-7 w-7 rounded-br-xl border-b-4 border-r-4 border-emerald-400" />
             </div>
             <span className="mt-3 rounded-full bg-slate-900/80 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-xs">
-              Align CertiChain QR code inside the frame
+              {t('scanner.scanningHint')}
             </span>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center px-6 py-12 text-center text-slate-300">
             <QrCode className="h-10 w-10 text-indigo-400" />
-            <p className="mt-3 text-xs font-medium text-slate-200">{scanStatusNote}</p>
-            <p className="mt-1 max-w-md text-[11px] text-slate-400">
-              Your camera only turns on when you press Start Camera and shuts off automatically the moment a valid
-              CertiChain QR code is recognized.
+            <p className="mt-3 text-xs font-medium text-slate-200">
+              {scanStatusNote || t('scanner.cameraStopped')}
             </p>
+            <p className="mt-1 max-w-md text-[11px] text-slate-400">{t('scanner.scanningHint')}</p>
           </div>
         )}
       </div>

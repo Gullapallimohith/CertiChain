@@ -1,7 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 export default function Footer() {
+  const { t } = useTranslation('common')
+  const year = new Date().getFullYear()
+
   return (
     <footer className="border-t border-slate-200 bg-slate-950 text-slate-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -12,67 +16,72 @@ export default function Footer() {
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <span className="text-lg font-bold text-white">CertiChain</span>
-                <p className="text-xs text-slate-400">One Platform. Every Certificate. Trusted Verification.</p>
+                <span className="text-lg font-bold text-white">{t('brand.name')}</span>
+                <p className="text-xs text-slate-400">{t('brand.tagline')}</p>
               </div>
             </div>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
-              A hybrid off-chain and Ethereum-compatible credential verification platform protecting academic integrity
-              while keeping personal student data private and off-chain.
+              {t('footer.description')}
             </p>
-            <p className="mt-3 text-xs text-slate-500">
-              Platform Notice: CertiChain institutional approval verifies platform onboarding and authorized issuers;
-              it does not independently replace government or statutory university accreditation.
-            </p>
+            <p className="mt-3 text-xs text-slate-500">{t('footer.accreditationNotice')}</p>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200">Platform</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+              {t('footer.platformHeading')}
+            </h4>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
                 <Link to="/verify" className="text-slate-400 hover:text-white">
-                  Public Verification
+                  {t('footer.publicVerifier')}
                 </Link>
               </li>
               <li>
-                <Link to="/register-institution" className="text-slate-400 hover:text-white">
-                  Institution Onboarding
+                <Link to="/receipts" className="text-slate-400 hover:text-white">
+                  {t('footer.receiptValidator')}
                 </Link>
               </li>
               <li>
-                <Link to="/register" className="text-slate-400 hover:text-white">
-                  Student &amp; Employer Sign Up
+                <Link to="/institutions" className="text-slate-400 hover:text-white">
+                  {t('footer.institutionDirectory')}
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="text-slate-400 hover:text-white">
-                  Portal Sign In
+                <Link to="/about" className="text-slate-400 hover:text-white">
+                  {t('footer.aboutPlatform')}
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq" className="text-slate-400 hover:text-white">
+                  {t('footer.faqSupport')}
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200">Role Portals</h4>
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+              {t('footer.accessHeading')}
+            </h4>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li>
-                <Link to="/dashboard/admin" className="text-slate-400 hover:text-white">
-                  Super Admin Trust Console
+                <Link to="/register-institution" className="text-slate-400 hover:text-white">
+                  {t('footer.registerInst')}
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard/institution" className="text-slate-400 hover:text-white">
-                  Institution Issuance Portal
+                <Link to="/register" className="text-slate-400 hover:text-white">
+                  {t('footer.studentEmployerSignup')}
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard/student" className="text-slate-400 hover:text-white">
-                  Student Credential Wallet
+                <Link to="/login" className="text-slate-400 hover:text-white">
+                  {t('footer.accountLogin')}
                 </Link>
               </li>
               <li>
-                <Link to="/dashboard/employer" className="text-slate-400 hover:text-white">
-                  Employer Verification Suite
+                <Link to="/contact" className="text-slate-400 hover:text-white">
+                  {t('footer.contactUs')}
                 </Link>
               </li>
             </ul>
@@ -80,15 +89,15 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>&copy; {new Date().getFullYear()} CertiChain — B.Tech CSE Final-Year Major Project.</p>
+          <p>{t('footer.copyright', { year })}</p>
           <div className="flex flex-wrap items-center gap-4">
             <Link to="/privacy" className="hover:text-white">
-              Privacy Notice
+              {t('footer.privacyPolicy')}
             </Link>
             <Link to="/terms" className="hover:text-white">
-              Terms &amp; Scope
+              {t('footer.termsOfUse')}
             </Link>
-            <span>SHA-256 Document Integrity &bull; RBAC &bull; Masked Public Disclosure</span>
+            <span>{t('footer.privacyNotice')}</span>
           </div>
         </div>
       </div>

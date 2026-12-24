@@ -1,0 +1,228 @@
+{
+  "landing": {
+    "badge": "Blockchain Academic Trust • SHA-256 + Ethereum Smart Contract",
+    "heroTitle": "Universal Certificate Verification.",
+    "heroHighlight": "Tamper-Proof by Cryptography.",
+    "heroDesc": "One Platform. Every Certificate. Trusted Verification. Authorized institutions issue verifiable academic credentials with SHA-256 integrity, QR codes, and Ethereum smart contract commitments while respecting student privacy.",
+    "verifyCta": "Verify a Certificate",
+    "onboardCta": "Register Institution",
+    "directoryCta": "Approved Institutions",
+    "trustBullets": [
+      "Zero Gas Public Verification",
+      "SHA-256 Document Hash Integrity",
+      "Privacy-First Masked Public View",
+      "Institution Governance & Legacy Support"
+    ],
+    "demoTitle": "Instant Verification Snapshot",
+    "demoBadge": "Live Cryptographic Flow",
+    "challengeTag": "THE PROBLEM WE SOLVE",
+    "challengeTitle": "Eliminating Fake Credentials and Slow Manual Verification",
+    "challengeDesc": "Employers wait weeks for university registrars to confirm paper transcripts while forged PDFs exploit inconsistent institutional portals.",
+    "challenges": [
+      {
+        "title": "Manual Registrar Bottlenecks",
+        "desc": "Direct email and postal verification delays hiring decisions across borders and academic semesters."
+      },
+      {
+        "title": "Silent PDF Tampering",
+        "desc": "Changing a single digit in grades or dates alters the document's cryptographic fingerprint immediately."
+      },
+      {
+        "title": "Pre-Platform Legacy Degrees",
+        "desc": "Graduates from earlier batches need trusted institutional validation for previously printed paper certificates."
+      }
+    ],
+    "workflowTag": "HOW CERTICHAIN WORKS",
+    "workflowTitle": "End-to-End Trust From Institution Approval to Public Proof",
+    "workflowDesc": "Every credential passes institutional authorization, SHA-256 PDF hashing, and immutable blockchain commitment.",
+    "workflowSteps": [
+      {
+        "step": "01",
+        "title": "Institution Onboarding & Trust Review",
+        "desc": "Institutions submit registration details, supporting documents, and verify wallet ownership under Super Admin governance."
+      },
+      {
+        "step": "02",
+        "title": "PDF Generation & SHA-256 Hashing",
+        "desc": "Approved institutions generate standardized PDFs and lock the exact byte-level SHA-256 digest without post-hash mutation."
+      },
+      {
+        "step": "03",
+        "title": "On-Chain Commitment (CertificateRegistry)",
+        "desc": "Authorized wallets register opaque keccak256 certificate IDs mapped to SHA-256 document hashes on Ethereum-compatible blocks."
+      },
+      {
+        "step": "04",
+        "title": "QR Scan & Privacy-Preserving Receipt",
+        "desc": "Employers scan QR codes, verify uploaded PDFs byte-for-byte, and download HMAC-signed verification receipts offline."
+      }
+    ],
+    "featuresTag": "CORE CAPABILITIES",
+    "featuresTitle": "Built for Universities, Students, Regulators, and Employers",
+    "featuresDesc": "Four role-isolated workspaces connected to PostgreSQL, ReportLab/WeasyPrint PDF engines, ClamAV scanning, and Ethereum contracts.",
+    "featureCards": [
+      {
+        "title": "Institutional Trust Module",
+        "desc": "Strict lifecycle control: Pending, Under Review, Approved, Rejected, Suspended, and multi-representative governance."
+      },
+      {
+        "title": "Smart Camera QR & PDF Checker",
+        "desc": "Scan printed QR codes via webcam or mobile camera, or upload PDFs in memory to detect 1-byte tampering."
+      },
+      {
+        "title": "Legacy Certificate Onboarding",
+        "desc": "Students submit historical certificates for original PDF preservation, registrar approval, and separate verification reports."
+      },
+      {
+        "title": "Bulk Issuance & Revocation Governance",
+        "desc": "Persistent PostgreSQL batch pipelines, bounded smart contract commits, revocation requests, and emergency admin controls."
+      },
+      {
+        "title": "HMAC-Signed Verification Receipts",
+        "desc": "Download immutable multilingual PDF receipts preserving the exact UTC verification proof and live status comparison."
+      },
+      {
+        "title": "Multilingual Offline Platform",
+        "desc": "Instant localization across 10 languages including Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, and Urdu (RTL)."
+      }
+    ],
+    "ctaTag": "FOR UNIVERSITIES & COLLEGES",
+    "ctaTitle": "Ready to Issue Blockchain-Anchored Academic Credentials?",
+    "ctaDesc": "Onboard your university or training institute with document verification, role isolation, MetaMask or institutional wallet signing, and audit logs.",
+    "ctaBtn": "Apply as Institution",
+    "ctaSubBtn": "Explore Verifier",
+    "secTag": "SECURITY & ARCHITECTURE",
+    "secTitle": "Defense-in-Depth Security Controls",
+    "secDesc": "Designed with OWASP best practices, strict RBAC, ClamAV file scanning, TOTP MFA, and privacy minimization.",
+    "secCards": [
+      {
+        "title": "Privacy by Default",
+        "desc": "Public verifications return masked student initials only; raw PII never goes onto the public blockchain."
+      },
+      {
+        "title": "Cryptographic Integrity",
+        "desc": "SHA-256 PDF hashing paired with immutable CertificateRegistry smart contract records detects any byte change."
+      },
+      {
+        "title": "Audited Trust Actions",
+        "desc": "Every approval, suspension, revocation, and login event is recorded in append-focused PostgreSQL audit logs."
+      }
+    ]
+  },
+  "about": {
+    "badge": "Platform Architecture & Mission",
+    "title": "About CertiChain",
+    "subtitle": "One Platform. Every Certificate. Trusted Verification — bridging academic registries, cryptography, and public verification.",
+    "missionTitle": "Why CertiChain Exists",
+    "missionBody": "Traditional academic credential checks depend on manual registrar correspondence, slow paper verification, and fragmented portals. CertiChain establishes a single cryptographic verification layer where approved institutions anchor document SHA-256 digests on an Ethereum-compatible smart contract while preserving full student privacy.",
+    "pillarsTitle": "Architectural Pillars",
+    "pillars": [
+      {
+        "title": "Institutional Trust Before Issuance",
+        "desc": "Super Admins verify institutional identities, supporting documents, and cryptographic wallet ownership before smart contract authorization is granted."
+      },
+      {
+        "title": "Exact PDF Byte Integrity",
+        "desc": "SHA-256 hashes are computed on exact finalized PDF bytes. Re-hashing uploaded files catches even a single byte modification."
+      },
+      {
+        "title": "Legacy Certificate Preservation",
+        "desc": "Pre-platform PDFs are never altered with injected QR watermarks; institutions review and anchor their original hash alongside a separate verification report."
+      },
+      {
+        "title": "Offline Multilingual Equity",
+        "desc": "Designed for India and global recruiters with 10 built-in languages, including Urdu right-to-left rendering, with zero external translation API calls."
+      }
+    ],
+    "disclaimerTitle": "Platform Scope & Governance Notice",
+    "disclaimerBody": "CertiChain platform approval indicates verification of submitted institutional documents, domain, and authorized representatives within this software platform. It does not constitute statutory accreditation or government recognition."
+  },
+  "directory": {
+    "badge": "Verified Registry",
+    "title": "Approved Institution Directory",
+    "subtitle": "Public directory of educational institutions currently approved in CertiChain. Suspended institutions remain excluded from active issuing permissions.",
+    "searchPlaceholder": "Search by institution name, code, city, or type...",
+    "filterTypeAll": "All Types",
+    "totalCount": "{{count}} approved institutions",
+    "registeredSince": "Member since",
+    "countryCity": "Location",
+    "codeLabel": "Institution Code",
+    "domainLabel": "Official Domain",
+    "websiteBtn": "Visit Website",
+    "badgeApproved": "CertiChain Approved",
+    "emptyTitle": "No approved institutions match your filter",
+    "emptyDesc": "Try clearing your search query or check back after Super Admin onboarding review."
+  },
+  "faq": {
+    "badge": "Help & Documentation",
+    "title": "Frequently Asked Questions",
+    "subtitle": "Clear answers on blockchain verification, privacy masking, legacy certificates, receipts, and multilingual support.",
+    "searchPlaceholder": "Search questions...",
+    "items": [
+      {
+        "q": "Does scanning a QR code alone prove a certificate PDF was not modified?",
+        "a": "No. Scanning a QR code or entering a Certificate ID proves the credential exists and is confirmed on the blockchain. To prove the PDF file in front of you is 100% untouched byte-for-byte, upload the original PDF file so CertiChain can compare its SHA-256 hash."
+      },
+      {
+        "q": "Why are student names masked on public verification pages?",
+        "a": "Privacy by default protects graduates from unwanted personal data harvesting. Only masked initials, course/degree, institution name, issue date, and blockchain status are shown publicly."
+      },
+      {
+        "q": "Does changing my language alter any certificate data or PDF hashes?",
+        "a": "Never. Student names, institution names, Certificate IDs, original PDFs, SHA-256 hashes, wallet addresses, and blockchain transactions remain completely unchanged regardless of the selected UI language."
+      },
+      {
+        "q": "What happens to previously issued certificates if an institution is suspended?",
+        "a": "Suspending an institution blocks all new certificate issuance and approvals immediately, but previously issued certificates stay valid unless specifically revoked through governance."
+      },
+      {
+        "q": "How do students verify paper or PDF certificates issued before their college joined CertiChain?",
+        "a": "Students submit a Legacy Certificate request in the Student Dashboard with their original PDF. Their institution reviews and verifies authenticity, then anchors the original unmodified SHA-256 hash on-chain and generates a separate digital verification report."
+      },
+      {
+        "q": "How does CertiChain verify that a Verification Receipt PDF has not been forged?",
+        "a": "Every Verification Receipt carries a canonical snapshot SHA-256 hash, a server HMAC-SHA256 signature, and an embedded QR code linking to the Receipt Validation page, where historical proof and live credential status are compared side-by-side."
+      }
+    ]
+  },
+  "contact": {
+    "badge": "Support & Compliance Desk",
+    "title": "Contact CertiChain Support",
+    "subtitle": "Guidance for registrars onboarding institutions, employers validating credentials, and graduates requesting support.",
+    "cards": [
+      {
+        "title": "Institutional Onboarding & Governance",
+        "desc": "For registration applications, authorized representative invitations, and wallet ownership verification.",
+        "detail": "Submit applications directly via /register-institution and track status inside your Institution Dashboard."
+      },
+      {
+        "title": "Employer & Background Verification",
+        "desc": "Public verifiers never need a paid account or gas fees to validate credentials or check tampered PDFs.",
+        "detail": "Use /verify for instant checks and /receipts to authenticate signed verification receipts."
+      },
+      {
+        "title": "Security & Privacy Disclosure",
+        "desc": "Never share passwords, authenticator codes, or wallet private keys with anyone claiming to be support.",
+        "detail": "Verification audit trails and platform governance requests are handled exclusively inside authenticated dashboards."
+      }
+    ],
+    "demoNote": "Deployment Note: Local Mailpit inbox captures automated emails in development environments for testing without exposing external SMTP credentials."
+  },
+  "legal": {
+    "privacy": {
+      "badge": "Draft Academic Privacy Notice",
+      "title": "Privacy & Data Protection Notice",
+      "subtitle": "Technical data-protection overview for CertiChain academic controls; not formal legal certification.",
+      "s1": "1. Off-Chain Storage & Masked Public Disclosure",
+      "s2": "2. Blockchain Immutability & Record Governance",
+      "s3": "3. Access Control, Malware Scanning & Logging"
+    },
+    "terms": {
+      "badge": "Draft Platform Terms & Trust Disclosures",
+      "title": "Platform Terms & Verification Scope",
+      "subtitle": "Draft demonstration governance terms for the CertiChain platform (not formal legal advice).",
+      "s1": "1. Platform Authorization vs. Government Accreditation",
+      "s2": "2. Unregistered Credentials & Institutional Suspension"
+    }
+  }
+}

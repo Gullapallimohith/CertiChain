@@ -5,6 +5,7 @@ import logging
 import uuid
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
@@ -16,6 +17,7 @@ from app.core.config import settings
 from app.core.logging import configure_logging
 from app.core.rate_limit import limiter
 from app.database.session import SessionLocal, get_db
+from app.i18n.translator import localize_api_error_detail, resolve_request_language
 from app.services.blockchain_client import inspect_blockchain_health
 from app.services.blockchain_tx_service import monitor_pending_transactions
 from app.services.bulk_issuance_service import process_pending_batches, recover_interrupted_batches
@@ -123,6 +125,21 @@ async def security_and_correlation_middleware(request: Request, call_next):
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     return response
+
+
+@app.exception_handler(HTTPException)
+async def localized_http_exception_handler(request: Request, exc: HTTPException):
+    lang = resolve_request_language(request)
+    err_code, localized_detail = localize_api_error_detail(exc.detail, lang)
+    headers = dict(exc.headers or {})
+    headers["X-CertiChain-Lang"] = lang
+    if err_code:
+        headers["X-CertiChain-Error-Code"] = err_code
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": localized_detail},
+        headers=headers,
+    )
 
 
 app.include_router(api_router, prefix="/api")

@@ -13,6 +13,7 @@ import {
   Legend,
 } from 'recharts'
 import { Building2, Users, Blocks, ShieldAlert, Download, RefreshCw, BarChart3 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import StatCard from '../common/StatCard'
 import StatusBadge from '../common/StatusBadge'
@@ -29,6 +30,7 @@ const ADMIN_EXPORTS = [
 ]
 
 export default function AdminAnalyticsPanel() {
+  const { t } = useTranslation('dashboards')
   const [data, setData] = useState(null)
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -183,7 +185,7 @@ export default function AdminAnalyticsPanel() {
 
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Super Admin Compliance &amp; Governance Reports</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t('panels.adminAnalyticsReports')}</h3>
           <p className="text-xs text-slate-600">Sanitized multi-format exports without exposing raw student PII.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -221,7 +223,7 @@ export default function AdminAnalyticsPanel() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">Platform Monthly Issuance &amp; Revocations</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.adminAnalyticsMonthly')}</h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.charts?.monthly_issuance || []}>
@@ -239,7 +241,7 @@ export default function AdminAnalyticsPanel() {
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">Platform Certificates by Type</h3>
+          <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.adminAnalyticsTypes')}</h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -257,7 +259,7 @@ export default function AdminAnalyticsPanel() {
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-        <h3 className="text-sm font-bold text-slate-900">Institution-Level Comparison</h3>
+        <h3 className="text-sm font-bold text-slate-900">{t('panels.adminAnalyticsInstCompare')}</h3>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
             <thead className="bg-slate-50 font-semibold uppercase tracking-wider text-slate-500">

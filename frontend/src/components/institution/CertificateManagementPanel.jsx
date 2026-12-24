@@ -13,6 +13,7 @@ import {
   Blocks,
   X,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import StatCard from '../common/StatCard'
 import StatusBadge from '../common/StatusBadge'
 import EmptyState from '../common/EmptyState'
@@ -33,6 +34,7 @@ const CERT_TYPES = [
 ]
 
 export default function CertificateManagementPanel({ isApproved, institution, onError, onToast }) {
+  const { t } = useTranslation('dashboards')
   const [subTab, setSubTab] = useState('registry')
   const [templates, setTemplates] = useState([])
   const [students, setStudents] = useState([])
@@ -355,7 +357,7 @@ export default function CertificateManagementPanel({ isApproved, institution, on
         <div className="space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              1. Select Certificate Template (5 Professional Layouts)
+              {t('panels.certTemplateStep')}
             </h3>
             <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-5">
               {templates.map((tpl) => (
@@ -391,7 +393,7 @@ export default function CertificateManagementPanel({ isApproved, institution, on
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              2. Certificate Details &amp; Institution Branding
+              {t('panels.certDetailsStep')}
             </h3>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="sm:col-span-2">

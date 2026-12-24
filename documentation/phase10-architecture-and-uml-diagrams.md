@@ -378,3 +378,10 @@ stateDiagram-v2
     CONFIRMING --> RECONCILIATION_REQUIRED: Receipt/Contract/Chain-reset anomaly
     FAILED --> AWAITING_SIGNATURE: Controlled operator retry after chain check
 ```
+
+---
+
+## 14. Phase 12 Internationalization & Localization Architecture
+
+- **100% Offline Frontend (`i18next` + `@fontsource/noto-*`):** Supports 10 languages (`en`, `hi`, `te`, `ta`, `kn`, `ml`, `mr`, `bn`, `gu`, and RTL `ur`) across 5 namespaces (`common`, `public`, `auth`, `verify`, `dashboards`) using local browser `localStorage` (`certichain_lang`) synchronized with PostgreSQL `users.preferred_language` (`0009_phase12_user_language`).
+- **WeasyPrint Multilingual & Bilingual Receipts:** Non-English and bilingual Verification Receipt PDFs route to `WeasyPrint 70.0` with Pango/HarfBuzz and `fonts-noto-core`, rendering regional Indic ligatures and `dir="rtl"` Urdu while validating against the canonical English HMAC-SHA256 snapshot untouched.

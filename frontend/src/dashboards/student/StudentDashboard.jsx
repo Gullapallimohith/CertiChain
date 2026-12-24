@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
   Award,
@@ -25,8 +26,12 @@ import TransactionDetailsModal from '../../components/blockchain/TransactionDeta
 import StudentLegacyPanel from '../../components/student/StudentLegacyPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import { formatLocalizedDate, formatLocalizedNumber } from '../../utils/formatIntl'
+import { normalizeLanguageCode } from '../../i18n/languages'
 
 export default function StudentDashboard() {
+  const { t, i18n } = useTranslation(['dashboards', 'common'])
+  const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { user } = useAuth()
   const [activeTab, setActiveTab] = useState('overview')
   const [profiles, setProfiles] = useState([])
@@ -58,7 +63,7 @@ export default function StudentDashboard() {
       setProfiles(profRes.data || [])
       setCertificates(certRes.data || [])
       setTransactions(txRes.data || [])
-      setNotifications(notifRes.data || [])
+      setNotifications(Array.isArray(notifRes.data) ? notifRes.data : (notifRes.data?.items || []))
     } catch (err) {
       if (err?.canceled) return
       setError(err.message || 'Failed to load student credentials.')
@@ -141,17 +146,17 @@ export default function StudentDashboard() {
   const revokedCount = certificates.filter((c) => c.status === 'REVOKED').length
 
   const navItems = [
-    { id: 'overview', label: 'Personal Dashboard', icon: LayoutDashboard },
-    { id: 'certificates', label: 'My Certificates', icon: Award, badge: certificates.length },
-    { id: 'legacy', label: 'Legacy Certificates', icon: FileUp },
+    { id: 'overview', label: t('dashboards:student.nav.overview'), icon: LayoutDashboard },
+    { id: 'certificates', label: t('dashboards:student.nav.certificates'), icon: Award, badge: certificates.length },
+    { id: 'legacy', label: t('dashboards:student.nav.legacy'), icon: FileUp },
     { id: 'link', label: 'Link Academic Record', icon: Link2 },
-    { id: 'security', label: 'Security & MFA', icon: KeyRound },
+    { id: 'security', label: t('dashboards:student.nav.security'), icon: KeyRound },
   ]
 
   return (
     <DashboardLayout
-      roleTitle="Student Portal"
-      roleSubtitle={`${user.fullName} • ${profiles[0]?.registration_number || 'Unlinked Account'}`}
+      roleTitle={t('dashboards:shell.roleLabels.student')}
+      roleSubtitle={`${user.fullName} • ${profiles[0]?.registration_number || t('dashboards:student.headerTitle')}`}
       navItems={navItems}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
@@ -160,7 +165,7 @@ export default function StudentDashboard() {
         <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
           <span>{error}</span>
           <button type="button" onClick={() => setError('')} className="font-semibold underline">
-            Dismiss
+            {t('common:actions.close')}
           </button>
         </div>
       )}
@@ -169,7 +174,7 @@ export default function StudentDashboard() {
         <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
           <span>{toast}</span>
           <button type="button" onClick={() => setToast('')} className="font-semibold underline">
-            Dismiss
+            {t('common:actions.close')}
           </button>
         </div>
       )}
@@ -177,20 +182,35 @@ export default function StudentDashboard() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard title="Linked Records" value={profiles.length} icon={UserCheck} accent="indigo" />
             <StatCard
-              title="Blockchain Registered"
-              value={registeredCount}
-              subtitle={`${certificates.length} total issued`}
+              title={t('dashboards:student.cards.issuedCerts')}
+              value={formatLocalizedNumber(certificates.length, activeLang)}
+              icon={UserCheck}
+              accent="indigo"
+            />
+            <StatCard
+              title={t('dashboards:student.cards.onChainAnchored')}
+              value={formatLocalizedNumber(registeredCount, activeLang)}
+              subtitle={`${certificates.length} total`}
               icon={Blocks}
               accent="emerald"
             />
-            <StatCard title="Pending Registration" value={pendingChainCount} icon={Clock} accent="amber" />
-            <StatCard title="Revoked Credentials" value={revokedCount} icon={Ban} accent="rose" />
+            <StatCard
+              title={t('dashboards:student.cards.legacyRequests')}
+              value={formatLocalizedNumber(pendingChainCount, activeLang)}
+              icon={Clock}
+              accent="amber"
+            />
+            <StatCard
+              title={t('dashboards:student.cards.unreadNotifs')}
+              value={formatLocalizedNumber(revokedCount, activeLang)}
+              icon={Ban}
+              accent="rose"
+            />
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <h2 className="text-base font-bold text-slate-900">Verified Academic Profiles</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('panels.studentDashProfiles')}</h2>
             {loading ? (
               <div className="h-24 animate-pulse rounded-xl bg-slate-100" />
             ) : profiles.length === 0 ? (
@@ -266,7 +286,7 @@ export default function StudentDashboard() {
                           {cert.certificate_title || cert.degree_or_course}
                         </h3>
                         <p className="text-xs text-slate-500">
-                          {cert.institution_name} &bull; Issued {cert.issue_date}
+                          {cert.institution_name} &bull; {formatLocalizedDate(cert.issue_date, activeLang)}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -312,7 +332,7 @@ export default function StudentDashboard() {
                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <Eye className="h-3.5 w-3.5" />
-                        Preview PDF
+                        {t('common:actions.preview')}
                       </button>
                       <button
                         type="button"
@@ -320,7 +340,7 @@ export default function StudentDashboard() {
                         className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                       >
                         <Download className="h-3.5 w-3.5" />
-                        Download PDF
+                        {t('dashboards:student.certs.downloadPdf')}
                       </button>
                       <button
                         type="button"
@@ -328,13 +348,13 @@ export default function StudentDashboard() {
                         className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                       >
                         <QrCode className="h-3.5 w-3.5" />
-                        Download QR
+                        QR
                       </button>
                       <Link
                         to={`/verify/${cert.certificate_code}`}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
                       >
-                        Open Public Verify
+                        {t('dashboards:student.certs.openPublicVerify')}
                       </Link>
                       {(cert.version > 1 || cert.is_superseded || cert.replaced_certificate_id) && (
                         <button
@@ -370,7 +390,7 @@ export default function StudentDashboard() {
           className="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
         >
           <div>
-            <h2 className="text-base font-bold text-slate-900">Verify &amp; Link Institutional Student Record</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('panels.studentDashLinkRecord')}</h2>
             <p className="mt-1 text-xs text-slate-500">
               Accounts are never auto-linked by email alone. Enter both the verification token issued by your
               institution and your exact registration number.

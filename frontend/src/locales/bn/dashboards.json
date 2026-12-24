@@ -1,0 +1,305 @@
+{
+  "shell": {
+    "roleLabels": {
+      "admin": "সুপার অ্যাডমিন",
+      "institution": "প্রতিষ্ঠান কর্মক্ষেত্র",
+      "student": "শিক্ষার্থী ওয়ালেট",
+      "employer": "নিয়োগকর্তা যাচাইকারী"
+    },
+    "workspaceStatus": "সংযুক্ত কর্মক্ষেত্র",
+    "languagePrefs": {
+      "title": "ভাষা ও আঞ্চলিক পছন্দসমূহ",
+      "subtitle": "আপনার পছন্দের CertiChain ভাষা নির্বাচন করুন। লগইন অ্যাকাউন্টের জন্য PostgreSQL-এ সংরক্ষিত হয়ে সকল ডিভাইসে সিঙ্ক হয়।",
+      "selectLabel": "ইন্টারফেস ভাষা",
+      "directionLabel": "লেখার দিক (Layout Direction)",
+      "ltrValue": "বাম-থেকে-ডান (LTR)",
+      "rtlValue": "ডান-থেকে-বাম (RTL)",
+      "samplePreview": "স্থানীয় তারিখ ও সংখ্যার প্রিভিউ",
+      "saveBtn": "ভাষা পছন্দ সংরক্ষণ করুন",
+      "savingBtn": "সংরক্ষণ হচ্ছে...",
+      "savedDb": "আপনার PostgreSQL অ্যাকাউন্টে সংরক্ষিত ও সিঙ্ক হয়েছে।",
+      "savedLocal": "ব্রাউজারে স্থানীয়ভাবে সংরক্ষিত হয়েছে।",
+      "errorSaving": "ভাষা পছন্দ সংরক্ষণ ব্যর্থ হয়েছে।",
+      "disclaimer": "অফলাইন অনুবাদ ক্যাটালগ সক্রিয় রয়েছে। আঞ্চলিক একাডেমিক পরিভাষার জন্য মূল ভাষা বিশেষজ্ঞ পর্যালোচনা সুপারিশ করা হয়।"
+    }
+  },
+  "security": {
+    "title": "নিরাপত্তা ও টু-ফ্যাক্টর প্রমাণীকরণ (TOTP MFA)",
+    "subtitle": "সংবেদনশীল কাজের জন্য পাসওয়ার্ড এবং RFC 6238 অথেনটিকেটর MFA পরিচালনা করুন।",
+    "mfaEnabled": "MFA সক্রিয়",
+    "mfaDisabled": "MFA নিষ্ক্রিয়",
+    "mfaRecommended": "সুপার অ্যাডমিন, প্রতিষ্ঠান প্রশাসক এবং প্রতিনিধিদের জন্য দৃঢ়ভাবে সুপারিশকৃত।",
+    "recoveryRemaining": "অবশিষ্ট রিকভারি কোড: {{count}}",
+    "setupBtn": "অথেনটিকেটর MFA সক্রিয় করুন",
+    "verifyEnrollBtn": "নিশ্চিত করে MFA চালু করুন",
+    "disableBtn": "MFA বন্ধ করুন",
+    "changePasswordTitle": "অ্যাকাউন্ট পাসওয়ার্ড পরিবর্তন",
+    "currentPassword": "বর্তমান পাসওয়ার্ড",
+    "newPassword": "নতুন পাসওয়ার্ড",
+    "totpCode": "অথেনটিকেটর ৬-অঙ্কের OTP",
+    "recoveryCode": "রিকভারি কোড",
+    "updatePasswordBtn": "পাসওয়ার্ড আপডেট করুন"
+  },
+  "admin": {
+    "nav": {
+      "overview": "সারসংক্ষেপ",
+      "institutions": "প্রতিষ্ঠানের আবেদন",
+      "blockchain": "ব্লকচেইন ও পরিচালনা",
+      "revocations": "বাতিল ও জরুরি ব্যবস্থা",
+      "legacy": "পুরনো সনদ পর্যবেক্ষণ",
+      "analytics": "বিশ্লেষণ ও প্রতিবেদন",
+      "auditLogs": "অডিট লগ",
+      "security": "নিরাপত্তা ও ভাষা",
+      "systemHealth": "সিস্টেম স্বাস্থ্য"
+    },
+    "headerTitle": "সুপার অ্যাডমিন পরিচালনা কনসোল",
+    "headerSubtitle": "প্রতিষ্ঠান অনবোর্ডিং, স্মার্ট চুক্তি অনুমোদন, বাতিল তদারকি এবং অডিট লগ।",
+    "metrics": {
+      "totalInstitutions": "মোট প্রতিষ্ঠান",
+      "pendingReview": "মুলতুবি ও পর্যালোচনা",
+      "approvedInstitutions": "অনুমোদিত প্রতিষ্ঠান",
+      "rejectedSuspended": "প্রত্যাখ্যাত / স্থগিত",
+      "totalCertificates": "প্রদত্ত সার্টিফিকেট",
+      "onChainAnchored": "অন-চেইন নিবন্ধিত",
+      "legacySubmissions": "পুরনো আবেদন",
+      "openReconciliations": "মুলতুবি সমন্বয়"
+    },
+    "institutions": {
+      "title": "প্রতিষ্ঠান বিশ্বাস আবেদন",
+      "searchPlaceholder": "প্রতিষ্ঠানের নাম, কোড বা ইমেইল খুঁজুন...",
+      "statusFilter": "অবস্থা ফিল্টার",
+      "reviewBtn": "আবেদন পর্যালোচনা",
+      "actions": {
+        "markUnderReview": "পর্যালোচনাধীন করুন",
+        "requestCorrections": "সংশোধন / নথি চান",
+        "approve": "প্রতিষ্ঠান অনুমোদন করুন",
+        "reject": "আবেদন প্রত্যাখ্যান করুন",
+        "suspend": "প্রতিষ্ঠান স্থগিত করুন",
+        "reactivate": "পুনরায় সক্রিয় করুন"
+      },
+      "reviewDrawerTitle": "প্রতিষ্ঠান বিশ্বাস পর্যালোচনা",
+      "profileSection": "প্রতিষ্ঠানের বিবরণ",
+      "repSection": "অধিকৃত প্রতিনিধি",
+      "docsSection": "আপলোডকৃত নথি",
+      "historySection": "যাচাই ইতিহাস",
+      "disclaimerNote": "স্মারক: CertiChain অনুমোদন কেবল প্ল্যাটফর্ম ব্যবহারের অনুমতি — এটি সরকারি স্বীকৃতি নয়।"
+    },
+    "blockchain": {
+      "title": "স্মার্ট চুক্তি পরিচালনা ও ওয়ালেট অনুমোদন",
+      "authorizeWallet": "অন-চেইন অনুমোদন দিন",
+      "suspendWallet": "অন-চেইন স্থগিত করুন",
+      "reactivateWallet": "অন-চেইন পুনরায় সক্রিয় করুন",
+      "syncHealth": "নোড স্বাস্থ্য রিফ্রেশ",
+      "txMonitor": "লেনদেন মনিটর",
+      "reconcileQueue": "সমন্বয় সারি"
+    },
+    "revocations": {
+      "title": "বাতিল পরিচালনা ও জরুরি হস্তক্ষেপ",
+      "approveRevocation": "অনুমোদন করে অন-চেইনে বাতিল করুন",
+      "rejectRevocation": "অনুরোধ প্রত্যাখ্যান করুন",
+      "emergencyRevoke": "জরুরি সুপার অ্যাডমিন বাতিল"
+    }
+  },
+  "institution": {
+    "nav": {
+      "overview": "বিশ্বাস প্রোফাইল ও অবস্থা",
+      "blockchain": "ব্লকচেইন ও ওয়ালেট",
+      "students": "শিক্ষার্থী ব্যবস্থাপনা",
+      "certificates": "সার্টিফিকেট স্টুডিও",
+      "bulk": "বাল্ক প্রদান",
+      "revocations": "বাতিল পরিচালনা",
+      "legacy": "পুরনো সার্টিফিকেট পর্যালোচনা",
+      "analytics": "বিশ্লেষণ ও প্রতিবেদন",
+      "documents": "সহায়ক নথিপত্র",
+      "representatives": "প্রতিনিধিবৃন্দ",
+      "timeline": "যাচাই সময়রেখা",
+      "logs": "কার্যক্রম লগ",
+      "security": "নিরাপত্তা ও ভাষা"
+    },
+    "headerTitle": "প্রতিষ্ঠান সার্টিফিকেট কনসোল",
+    "headerSubtitle": "শিক্ষার্থীদের পরিচালনা করুন, SHA-256 সার্টিফিকেট তৈরি করুন এবং ব্লকচেইনে নিবন্ধন করুন।",
+    "statusBanners": {
+      "PENDING": {
+        "title": "আবেদন সুপার অ্যাডমিন পর্যালোচনার অপেক্ষায়",
+        "body": "আপনার নথিপত্র সারিতে রয়েছে। অনুমোদনের আগ পর্যন্ত সার্টিফিকেট প্রদান বন্ধ থাকবে।"
+      },
+      "UNDER_REVIEW": {
+        "title": "আবেদন বর্তমানে পর্যালোচনাধীন",
+        "body": "প্রশাসকবৃন্দ আপনার প্রতিষ্ঠানের পরিচয় ও নথি যাচাই করছেন।"
+      },
+      "APPROVED": {
+        "title": "CertiChain অনুমোদিত প্রতিষ্ঠান",
+        "body": "আপনার প্রতিষ্ঠান যাচাইকৃত হয়েছে। অন-চেইন নিবন্ধনের জন্য ব্লকচেইন ওয়ালেট অনুমোদন করুন।"
+      },
+      "REJECTED": {
+        "title": "আবেদন ফেরত পাঠানো / প্রত্যাখ্যাত",
+        "body": "সুপার অ্যাডমিনের মন্তব্য দেখে নথি হালনাগাদ করে পুনরায় জমা দিন।"
+      },
+      "SUSPENDED": {
+        "title": "প্রদান অধিকার স্থগিত",
+        "body": "নতুন সার্টিফিকেট প্রদান স্থগিত রয়েছে। পূর্বের সার্টিফিকেট বৈধ থাকবে এবং বাতিলের অনুরোধ পাঠানো যাবে।"
+      }
+    },
+    "wallet": {
+      "title": "প্রাতিষ্ঠানিক ব্লকচেইন ওয়ালেট মালিকানা ও অনুমোদন",
+      "connectMetaMask": "MetaMask ওয়ালেট সংযুক্ত করুন",
+      "signChallenge": "মালিকানা চ্যালেঞ্জে স্বাক্ষর করুন",
+      "connectedAddress": "নিবন্ধিত ওয়ালেট ঠিকানা",
+      "ownershipStatus": "মালিকানা যাচাই",
+      "chainAuthStatus": "অন-চেইন অনুমোদন",
+      "devWalletNotice": "স্থানীয় টেস্ট নেটওয়ার্ক বিজ্ঞপ্তি: মেইননেটে Hardhat/Anvil কী ব্যবহার করবেন না।"
+    },
+    "students": {
+      "title": "যাচাইকৃত শিক্ষার্থী নির্দেশিকা",
+      "addStudent": "শিক্ষার্থী যোগ করুন",
+      "importExcel": "Excel / CSV আমদানি",
+      "downloadTemplate": "নমুনা টেমপ্লেট ডাউনলোড",
+      "searchPlaceholder": "নাম, নিবন্ধন নং, রোল নং বা ইমেইল খুঁজুন...",
+      "inviteAccount": "অ্যাকাউন্ট আমন্ত্রণ পাঠান"
+    },
+    "certificates": {
+      "title": "ডিজিটাল সার্টিফিকেট স্টুডিও",
+      "createDraft": "খসড়া তৈরি করুন",
+      "finalizePdf": "PDF ও SHA-256 চূড়ান্ত করুন",
+      "registerOnChain": "ব্লকচেইনে নিবন্ধন করুন",
+      "downloadPdf": "সার্টিফিকেট PDF ডাউনলোড",
+      "replaceCert": "নিয়ন্ত্রিত প্রতিস্থাপন প্রদান",
+      "templatesTitle": "অফিশিয়াল টেমপ্লেট নির্বাচন করুন"
+    },
+    "bulk": {
+      "title": "বাল্ক সার্টিফিকেট তৈরি ও ব্লকচেইন ব্যাচিং",
+      "startWizard": "বাল্ক প্রদান ব্যাচ শুরু করুন",
+      "uploadSpreadsheet": "স্প্রেডশীট আপলোড (.xlsx / .csv)",
+      "processBatch": "ব্যাচ প্রক্রিয়াকরণ চালান",
+      "batchRegister": "ব্যাচ অন-চেইনে নিবন্ধন করুন"
+    },
+    "legacy": {
+      "title": "পুরনো সার্টিফিকেট যাচাই সারি",
+      "approveBtn": "মূল রেকর্ড অনুমোদন করুন",
+      "requestInfoBtn": "অতিরিক্ত প্রমাণ চান",
+      "rejectBtn": "জমা প্রত্যাখ্যান করুন",
+      "registerChainBtn": "মূল PDF অন-চেইনে নিবন্ধন করুন"
+    }
+  },
+  "student": {
+    "nav": {
+      "overview": "সারসংক্ষেপ",
+      "certificates": "আমার সার্টিফিকেট",
+      "legacy": "পুরনো সার্টিফিকেট আবেদন",
+      "notifications": "বিজ্ঞপ্তি",
+      "security": "ভাষা ও নিরাপত্তা"
+    },
+    "headerTitle": "শিক্ষার্থী সার্টিফিকেট ওয়ালেট",
+    "headerSubtitle": "যাচাইকৃত PDF ডাউনলোড করুন, QR লিংক শেয়ার করুন এবং পুরনো আবেদন ট্র্যাক করুন।",
+    "cards": {
+      "issuedCerts": "প্রদত্ত সার্টিফিকেট",
+      "onChainAnchored": "ব্লকচেইন নিবন্ধিত",
+      "legacyRequests": "পুরনো আবেদন",
+      "unreadNotifs": "অপঠিত বিজ্ঞপ্তি"
+    },
+    "certs": {
+      "title": "আমার একাডেমিক সার্টিফিকেট",
+      "downloadPdf": "অফিশিয়াল PDF ডাউনলোড",
+      "openPublicVerify": "যাচাই পৃষ্ঠা খুলুন",
+      "copyQrLink": "QR যাচাই লিংক কপি করুন",
+      "supersededNote": "{{code}} দ্বারা প্রতিস্থাপিত"
+    },
+    "legacy": {
+      "title": "পুরনো সার্টিফিকেট জমা ও ট্র্যাক করুন",
+      "submitBtn": "পুরনো সার্টিফিকেট জমা দিন",
+      "fullName": "সার্টিফিকেটে পূর্ণ নাম",
+      "regNumber": "নিবন্ধন / রোল নম্বর",
+      "selectInstitution": "প্রতিষ্ঠান নির্বাচন করুন",
+      "certType": "সার্টিফিকেটের ধরন",
+      "degree": "ডিগ্রি / কোর্সের নাম",
+      "gradYear": "উত্তীর্ণের বছর",
+      "origCertNo": "মূল সার্টিফিকেট নম্বর",
+      "origPdf": "মূল সার্টিফিকেট PDF *",
+      "supportingDoc": "অতিরিক্ত সহায়ক নথি (ঐচ্ছিক)",
+      "downloadOriginal": "মূল PDF ডাউনলোড",
+      "downloadReport": "পৃথক যাচাই প্রতিবেদন ডাউনলোড",
+      "timelineTitle": "পর্যালোচনা ও ব্লকচেইন সময়রেখা",
+      "uploadMoreBtn": "অনুরোধকৃত প্রমাণ আপলোড করুন"
+    }
+  },
+  "employer": {
+    "nav": {
+      "verify": "সার্টিফিকেট যাচাই",
+      "history": "যাচাই ইতিহাস",
+      "receipts": "যাচাইকরণ রসিদ",
+      "preferences": "ভাষা ও অ্যাকাউন্ট"
+    },
+    "headerTitle": "নিয়োগকর্তা ও যাচাইকারী কর্মক্ষেত্র",
+    "headerSubtitle": "PDF/QR যাচাই পরিচালনা করুন, পূর্বের পরীক্ষা দেখুন এবং HMAC রসিদ ব্যবস্থাপনা করুন।",
+    "quickVerifyTitle": "সার্টিফিকেট বা রসিদ যাচাই শুরু করুন",
+    "openScannerBtn": "QR ও PDF যাচাইকারী খুলুন",
+    "historyTitle": "সংরক্ষিত যাচাইকরণ অডিট ইতিহাস",
+    "receiptsTitle": "প্রদত্ত ক্রিপ্টোগ্রাফিক রসিদ",
+    "searchPlaceholder": "কোড, প্রতিষ্ঠান, আড়াল নাম বা রসিদ ID খুঁজুন...",
+    "downloadReceiptBtn": "PDF রসিদ ডাউনলোড",
+    "validateOnlineBtn": "রসিদ পরীক্ষা করুন",
+    "maskedNotice": "গোপনীয়তা সুরক্ষা সক্রিয়: নিয়োগকর্তা অ্যাকাউন্টে কেবল আড়াল করা নাম ও হ্যাশ প্রমাণ সংরক্ষিত হয়।"
+  },
+  "panels": {
+    "txModalTitle": "ব্লকচেইন লেনদেনের বিবরণ",
+    "txModalSubtitle": "সরাসরি RPC-যাচাইকৃত লেনদেন তথ্য",
+    "txExplorerBtn": "ব্লক এক্সপ্লোরারে দেখুন",
+    "adminAnalyticsReports": "সুপার অ্যাডমিন কমপ্লায়েন্স ও গভর্ন্যান্স রিপোর্ট",
+    "adminAnalyticsMonthly": "মাসিক ইস্যু ও বাতিলকরণ",
+    "adminAnalyticsTypes": "ধরন অনুযায়ী প্ল্যাটফর্ম সনদ",
+    "adminAnalyticsInstCompare": "প্রতিষ্ঠান-ভিত্তিক তুলনা",
+    "adminChainContinuity": "ইথেরিয়াম নোড ও ডিপ্লয়মেন্ট ধারাবাহিকতা",
+    "adminChainWallets": "প্রতিষ্ঠান ওয়ালেট অনুমোদন পরিচালনা",
+    "adminChainMonitor": "বৈশ্বিক ব্লকচেইন লেনদেন মনিটর",
+    "adminLegacyTitle": "পুরনো সনদ যাচাই পরিচালনা মনিটর",
+    "adminLegacyBreakdown": "প্রতিষ্ঠান-ভিত্তিক পুরনো সনদ বিবরণ",
+    "adminLegacyDuplicates": "সন্দেহজনক ও ডুপ্লিকেট হ্যাশ পর্যবেক্ষণ",
+    "adminLegacyAudit": "সাম্প্রতিক পুরনো যাচাই অডিট ট্রেইল",
+    "adminRevEmergency": "সীমাবদ্ধ জরুরি সনদ বাতিলকরণ",
+    "adminRevQueue": "বাতিলকরণ পরিচালনা সারি",
+    "adminHealthTitle": "সিস্টেম স্বাস্থ্য ও সেবার প্রস্তুতি",
+    "adminHealthEmailQueue": "সাম্প্রতিক SMTP ইমেইল সারি",
+    "adminDashCertByInst": "প্রতিষ্ঠান ও ধরন অনুযায়ী সনদ",
+    "adminDashRecentCerts": "সাম্প্রতিক সনদ তৈরির কার্যক্রম (মাস্ককৃত PII)",
+    "adminDashVerTimeline": "যাচাইকরণ ইতিহাস টাইমলাইন",
+    "adminDashAuditTrail": "প্ল্যাটফর্ম অডিট ট্রেইল (PostgreSQL)",
+    "bulkBatchesTitle": "স্থায়ী বাল্ক ইস্যু ব্যাচসমূহ",
+    "certTemplateStep": "১. সনদের টেমপ্লেট নির্বাচন করুন",
+    "certDetailsStep": "২. সনদের বিবরণ ও প্রতিষ্ঠানের ব্র্যান্ডিং",
+    "instAnalyticsReports": "ডাউনলোডযোগ্য প্রাতিষ্ঠানিক রিপোর্ট",
+    "instAnalyticsMonthly": "মাসিক ইস্যু, ব্লকচেইন ও বাতিলকরণ",
+    "instAnalyticsDept": "বিভাগ অনুযায়ী সনদ",
+    "instAnalyticsChain": "ব্লকচেইন নিবন্ধন প্রবণতা",
+    "instAnalyticsBatch": "ব্যাচ প্রক্রিয়াকরণ কর্মক্ষমতা",
+    "instWalletHistory": "ওয়ালেট রেজিস্ট্রি ইতিহাস",
+    "instChainTxs": "প্রতিষ্ঠানের ব্লকচেইন লেনদেন",
+    "instLegacyDocs": "জমা দেওয়া নথি",
+    "instLegacyAudit": "অডিট ট্রেইল",
+    "instRevInitiate": "সনদ বাতিলকরণ শুরু করুন",
+    "instRevList": "বাতিলের অনুরোধ ও অন-চেইন অবস্থা",
+    "studentImportTitle": "Excel (.xlsx) ও CSV শিক্ষার্থী আমদানি",
+    "studentLegacyTitle": "পুরনো সনদসমূহ",
+    "studentLegacyFormTitle": "প্রাতিষ্ঠানিক যাচাইয়ের জন্য পুরনো সনদ জমা দিন",
+    "studentLegacyAttached": "সংযুক্ত নথিপত্র",
+    "studentLegacyQrTitle": "পুরনো যাচাইকরণ QR কোড",
+    "instDashProfile": "প্রতিষ্ঠানের প্রোফাইল ও অ্যাকাউন্ট তথ্য",
+    "instDashResubmit": "তথ্য সংশোধন করে পুনরায় জমা দিন",
+    "instDashUploadDoc": "সহায়ক নথি আপলোড করুন",
+    "instDashSubmittedDocs": "জমা দেওয়া নথিপত্র",
+    "instDashReps": "অনুমোদিত প্রতিনিধিবৃন্দ",
+    "instDashInviteRep": "প্রতিনিধিকে আমন্ত্রণ জানান",
+    "instDashVerHistory": "যাচাইকরণ ইতিহাস",
+    "instDashLogs": "প্রতিষ্ঠানের কার্যকলাপ লগ",
+    "studentDashProfiles": "যাচাইকৃত একাডেমিক প্রোফাইল",
+    "studentDashLinkRecord": "প্রাতিষ্ঠানিক শিক্ষার্থীর রেকর্ড যাচাই করে যুক্ত করুন",
+    "employerBreakdown": "যাচাইকরণ ফলাফল বিভাজন",
+    "employerHistoryBox": "আপনার ব্যক্তিগত নিয়োগকর্তা যাচাইকরণ ইতিহাস",
+    "employerReceiptsBox": "আপনার ইস্যুকৃত যাচাইকরণ রসিদসমূহ",
+    "employerLegacyInfo": "পুরনো সনদ যাচাই যেভাবে কাজ করে",
+    "securityRecoveryHeading": "আপনার এককালীন রিকভারি কোডগুলো এখনই সংরক্ষণ করুন",
+    "securityEnrollHeading": "অথেনটিকেটর নিবন্ধন নিশ্চিত করুন",
+    "securitySessionControls": "সক্রিয় সেশন নিয়ন্ত্রণ",
+    "securitySignOutAll": "সব সেশন থেকে সাইন আউট করুন",
+    "securityRefreshStatus": "অবস্থা রিফ্রেশ করুন"
+  }
+}

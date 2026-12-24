@@ -1,0 +1,305 @@
+{
+  "shell": {
+    "roleLabels": {
+      "admin": "سپر ایڈمن",
+      "institution": "ادارہ ورک اسپیس",
+      "student": "طالب علم والٹ",
+      "employer": "آجر تصدیق کنندہ"
+    },
+    "workspaceStatus": "منسلک ورک اسپیس",
+    "languagePrefs": {
+      "title": "زبان اور علاقائی ترجیحات",
+      "subtitle": "اپنی پسندیدہ CertiChain زبان منتخب کریں۔ لاگ ان اکاؤنٹس کے لیے PostgreSQL میں محفوظ ہو کر تمام آلات پر ہم آہنگ رہتی ہے۔",
+      "selectLabel": "انٹرفیس زبان",
+      "directionLabel": "تحریر کی سمت (Layout Direction)",
+      "ltrValue": "بائیں سے دائیں (LTR)",
+      "rtlValue": "دائیں سے بائیں (RTL)",
+      "samplePreview": "مقامی تاریخ اور اعداد کا پیش منظر",
+      "saveBtn": "زبان کی ترجیح محفوظ کریں",
+      "savingBtn": "محفوظ ہو رہا ہے...",
+      "savedDb": "آپ کے PostgreSQL اکاؤنٹ پروفائل میں محفوظ اور ہم آہنگ کر دیا گیا۔",
+      "savedLocal": "براؤزر اسٹوریج میں مقامی طور پر محفوظ کیا گیا۔",
+      "errorSaving": "زبان کی ترجیح محفوظ کرنے میں ناکامی۔",
+      "disclaimer": "آف لائن ترجمہ کیٹلاگ فعال ہے۔ علاقائی تعلیمی اصطلاحات کے لیے مقامی زبان کے ماہرین کا جائزہ تجویز کیا جاتا ہے۔"
+    }
+  },
+  "security": {
+    "title": "تحفظ اور دو مرحلہ وار توثیق (TOTP MFA)",
+    "subtitle": "حساس کارروائیوں کے لیے پاس ورڈ اور RFC 6238 آتھنٹیکیٹر MFA کا انتظام کریں۔",
+    "mfaEnabled": "MFA فعال ہے",
+    "mfaDisabled": "MFA غیر فعال ہے",
+    "mfaRecommended": "سپر ایڈمنز، ادارہ جاتی منتظمین اور مجاز نمائندوں کے لیے پُرزور سفارش کردہ۔",
+    "recoveryRemaining": "باقی ریکوری کوڈز: {{count}}",
+    "setupBtn": "آتھنٹیکیٹر MFA فعال کریں",
+    "verifyEnrollBtn": "تصدیق کر کے MFA فعال کریں",
+    "disableBtn": "MFA بند کریں",
+    "changePasswordTitle": "اکاؤنٹ پاس ورڈ تبدیل کریں",
+    "currentPassword": "موجودہ پاس ورڈ",
+    "newPassword": "نیا پاس ورڈ",
+    "totpCode": "آتھنٹیکیٹر 6 ہندسوں کا OTP",
+    "recoveryCode": "ریکوری کوڈ",
+    "updatePasswordBtn": "پاس ورڈ اپ ڈیٹ کریں"
+  },
+  "admin": {
+    "nav": {
+      "overview": "خلاصہ",
+      "institutions": "اداروں کی درخواستیں",
+      "blockchain": "بلاک چین اور نظم و نسق",
+      "revocations": "منسوخی اور ہنگامی اقدامات",
+      "legacy": "پرانی اسناد کی نگرانی",
+      "analytics": "تجزیات اور رپورٹس",
+      "auditLogs": "آڈٹ لاگز",
+      "security": "تحفظ اور زبان",
+      "systemHealth": "سسٹم کی صحت"
+    },
+    "headerTitle": "سپر ایڈمن گورننس کنسول",
+    "headerSubtitle": "اداروں کی شمولیت، سمارٹ کنٹریکٹ منظوری، منسوخی کی نگرانی اور آڈٹ ریکارڈز۔",
+    "metrics": {
+      "totalInstitutions": "کل ادارے",
+      "pendingReview": "زیرِ التوا اور جائزہ",
+      "approvedInstitutions": "منظور شدہ ادارے",
+      "rejectedSuspended": "مسترد / معطل",
+      "totalCertificates": "جاری اسناد",
+      "onChainAnchored": "آن چین رجسٹرڈ",
+      "legacySubmissions": "پرانی درخواستیں",
+      "openReconciliations": "زیرِ التوا مطابقت"
+    },
+    "institutions": {
+      "title": "ادارہ جاتی اعتماد کی درخواستیں",
+      "searchPlaceholder": "ادارے کا نام، کوڈ یا ای میل تلاش کریں...",
+      "statusFilter": "حیثیت فلٹر",
+      "reviewBtn": "درخواست کا جائزہ",
+      "actions": {
+        "markUnderReview": "زیرِ جائزہ قرار دیں",
+        "requestCorrections": "اصلاح / دستاویزات طلب کریں",
+        "approve": "ادارہ منظور کریں",
+        "reject": "درخواست مسترد کریں",
+        "suspend": "ادارہ معطل کریں",
+        "reactivate": "دوبارہ فعال کریں"
+      },
+      "reviewDrawerTitle": "ادارہ جاتی اعتماد کا جائزہ",
+      "profileSection": "ادارے کی تفصیلات",
+      "repSection": "مجاز نمائندہ",
+      "docsSection": "اپ لوڈ دستاویزات",
+      "historySection": "تصدیق کا ریکارڈ",
+      "disclaimerNote": "یاد دہانی: CertiChain منظوری صرف پلیٹ فارم کے استعمال تک محدود ہے — یہ سرکاری منظوری نہیں ہے۔"
+    },
+    "blockchain": {
+      "title": "سمارٹ کنٹریکٹ گورننس اور والٹ اجازت",
+      "authorizeWallet": "آن چین مجاز بنائیں",
+      "suspendWallet": "آن چین معطل کریں",
+      "reactivateWallet": "آن چین بحال کریں",
+      "syncHealth": "نوڈ کی صحت تازہ کریں",
+      "txMonitor": "ٹرانزیکشن مانیٹر",
+      "reconcileQueue": "مطابقت کی قطار"
+    },
+    "revocations": {
+      "title": "منسوخی گورننس اور ہنگامی مداخلت",
+      "approveRevocation": "منظور کر کے آن چین منسوخ کریں",
+      "rejectRevocation": "درخواست مسترد کریں",
+      "emergencyRevoke": "ہنگامی سپر ایڈمن منسوخی"
+    }
+  },
+  "institution": {
+    "nav": {
+      "overview": "اعتماد پروفائل اور حیثیت",
+      "blockchain": "بلاک چین اور والٹ",
+      "students": "طلباء کا انتظام",
+      "certificates": "سرٹیفکیٹ اسٹوڈیو",
+      "bulk": "بلک اجراء",
+      "revocations": "منسوخی گورننس",
+      "legacy": "پرانی اسناد کا جائزہ",
+      "analytics": "تجزیات اور رپورٹس",
+      "documents": "معاون دستاویزات",
+      "representatives": "نمائندے",
+      "timeline": "تصدیقی ٹائم لائن",
+      "logs": "سرگرمی لاگز",
+      "security": "تحفظ اور زبان"
+    },
+    "headerTitle": "ادارہ سرٹیفکیٹ کنسول",
+    "headerSubtitle": "طلباء کا انتظام کریں، SHA-256 اسناد تیار کریں اور بلاک چین پر رجسٹر کریں۔",
+    "statusBanners": {
+      "PENDING": {
+        "title": "درخواست سپر ایڈمن کے جائزے کی منتظر ہے",
+        "body": "آپ کی دستاویزات قطار میں ہیں۔ منظوری تک اسناد کا اجراء بند رہے گا۔"
+      },
+      "UNDER_REVIEW": {
+        "title": "درخواست فی الحال زیرِ جائزہ ہے",
+        "body": "منتظمین آپ کے ادارے کی شناخت اور دستاویزات کی جانچ کر رہے ہیں۔"
+      },
+      "APPROVED": {
+        "title": "CertiChain منظور شدہ ادارہ",
+        "body": "آپ کا ادارہ تصدیق شدہ ہے۔ آن چین اسناد رجسٹر کرنے کے لیے والٹ کی ملکیت اور اجازت مکمل کریں۔"
+      },
+      "REJECTED": {
+        "title": "درخواست واپس / مسترد کر دی گئی",
+        "body": "نیچے سپر ایڈمن کے تبصرے دیکھیں، دستاویزات اپ ڈیٹ کریں اور دوبارہ جمع کرائیں۔"
+      },
+      "SUSPENDED": {
+        "title": "اجراء کے اختیارات معطل ہیں",
+        "body": "نئی اسناد کا اجراء بند ہے۔ پہلے جاری کردہ اسناد قابلِ قبول رہیں گی اور آپ منسوخی کی درخواست دے سکتے ہیں۔"
+      }
+    },
+    "wallet": {
+      "title": "ادارہ جاتی بلاک چین والٹ ملکیت اور اجازت",
+      "connectMetaMask": "MetaMask والٹ منسلک کریں",
+      "signChallenge": "ملکیت چیلنج پر دستخط کریں",
+      "connectedAddress": "رجسٹرڈ والٹ پتہ",
+      "ownershipStatus": "ملکیت کی تصدیق",
+      "chainAuthStatus": "آن چین اجازت",
+      "devWalletNotice": "مقامی ٹیسٹ نیٹ ورک نوٹس: مین نیٹ پر Hardhat/Anvil کلیدیں ہرگز استعمال نہ کریں۔"
+    },
+    "students": {
+      "title": "تصدیق شدہ طلباء کی ڈائریکٹری",
+      "addStudent": "طالب علم شامل کریں",
+      "importExcel": "Excel / CSV درآمد",
+      "downloadTemplate": "نمونہ ٹیمپلیٹ ڈاؤن لوڈ",
+      "searchPlaceholder": "نام، رجسٹریشن نمبر، رول نمبر یا ای میل تلاش کریں...",
+      "inviteAccount": "اکاؤنٹ دعوت بھیجیں"
+    },
+    "certificates": {
+      "title": "ڈیجیٹل سرٹیفکیٹ اسٹوڈیو",
+      "createDraft": "مسودہ بنائیں",
+      "finalizePdf": "PDF اور SHA-256 حتمی کریں",
+      "registerOnChain": "بلاک چین پر رجسٹر کریں",
+      "downloadPdf": "سرٹیفکیٹ PDF ڈاؤن لوڈ",
+      "replaceCert": "منظم متبادل جاری کریں",
+      "templatesTitle": "سرکاری ٹیمپلیٹ منتخب کریں"
+    },
+    "bulk": {
+      "title": "بلک سرٹیفکیٹ تیاری اور بلاک چین بیچنگ",
+      "startWizard": "بلک اجراء بیچ شروع کریں",
+      "uploadSpreadsheet": "اسپریڈشیٹ اپ لوڈ (.xlsx / .csv)",
+      "processBatch": "بیچ پروسیسنگ چلائیں",
+      "batchRegister": "بیچ کو آن چین رجسٹر کریں"
+    },
+    "legacy": {
+      "title": "پرانی اسناد کی تصدیقی قطار",
+      "approveBtn": "اصل ریکارڈ منظور کریں",
+      "requestInfoBtn": "اضافی ثبوت طلب کریں",
+      "rejectBtn": "درخواست مسترد کریں",
+      "registerChainBtn": "اصل PDF آن چین رجسٹر کریں"
+    }
+  },
+  "student": {
+    "nav": {
+      "overview": "خلاصہ",
+      "certificates": "میری اسناد",
+      "legacy": "پرانی اسناد کی درخواستیں",
+      "notifications": "اطلاعات",
+      "security": "زبان اور تحفظ"
+    },
+    "headerTitle": "طالب علم سرٹیفکیٹ والٹ",
+    "headerSubtitle": "تصدیق شدہ تعلیمی PDF ڈاؤن لوڈ کریں، QR لنکس شیئر کریں اور پرانی اسناد ٹریک کریں۔",
+    "cards": {
+      "issuedCerts": "جاری کردہ اسناد",
+      "onChainAnchored": "بلاک چین رجسٹرڈ",
+      "legacyRequests": "پرانی درخواستیں",
+      "unreadNotifs": "غیر پڑھی اطلاعات"
+    },
+    "certs": {
+      "title": "میری تعلیمی اسناد",
+      "downloadPdf": "سرکاری PDF ڈاؤن لوڈ",
+      "openPublicVerify": "تصدیقی صفحہ کھولیں",
+      "copyQrLink": "QR تصدیقی لنک کاپی کریں",
+      "supersededNote": "{{code}} کے ذریعے تبدیل شدہ"
+    },
+    "legacy": {
+      "title": "پرانی اسناد جمع کرائیں اور ٹریک کریں",
+      "submitBtn": "پرانا سرٹیفکیٹ جمع کرائیں",
+      "fullName": "سرٹیفکیٹ پر پورا نام",
+      "regNumber": "رجسٹریشن / رول نمبر",
+      "selectInstitution": "ادارہ منتخب کریں",
+      "certType": "سرٹیفکیٹ کی قسم",
+      "degree": "ڈگری / کورس کا نام",
+      "gradYear": "فراغت کا سال",
+      "origCertNo": "اصل سرٹیفکیٹ نمبر",
+      "origPdf": "اصل سرٹیفکیٹ PDF *",
+      "supportingDoc": "اضافی معاون دستاویز (اختیاری)",
+      "downloadOriginal": "اصل PDF ڈاؤن لوڈ",
+      "downloadReport": "الگ تصدیقی رپورٹ ڈاؤن لوڈ",
+      "timelineTitle": "جائزہ اور بلاک چین ٹائم لائن",
+      "uploadMoreBtn": "مطلوبہ ثبوت اپ لوڈ کریں"
+    }
+  },
+  "employer": {
+    "nav": {
+      "verify": "سرٹیفکیٹ تصدیق کریں",
+      "history": "تصدیقی تاریخ",
+      "receipts": "تصدیقی رسیدیں",
+      "preferences": "زبان اور اکاؤنٹ"
+    },
+    "headerTitle": "آجر اور تصدیق کنندہ ورک اسپیس",
+    "headerSubtitle": "PDF/QR تصدیق انجام دیں، گزشتہ جانچ دیکھیں اور HMAC دستخط شدہ رسیدیں ڈاؤن لوڈ کریں۔",
+    "quickVerifyTitle": "سرٹیفکیٹ یا رسید کی تصدیق شروع کریں",
+    "openScannerBtn": "QR اور PDF تصدیق کار کھولیں",
+    "historyTitle": "محفوظ شدہ تصدیقی آڈٹ تاریخ",
+    "receiptsTitle": "جاری کردہ کرپٹوگرافک رسیدیں",
+    "searchPlaceholder": "کوڈ، ادارہ، مخفی نام یا رسید ID کے ذریعے تلاش کریں...",
+    "downloadReceiptBtn": "PDF رسید ڈاؤن لوڈ",
+    "validateOnlineBtn": "رسید کی توثیق کریں",
+    "maskedNotice": "رازداری کی پالیسی فعال: آجر اکاؤنٹس صرف مخفی شناخت اور ہیش ثبوت محفوظ رکھتے ہیں۔"
+  },
+  "panels": {
+    "txModalTitle": "بلاک چین ٹرانزیکشن کی تفصیلات",
+    "txModalSubtitle": "لائیو RPC سے تصدیق شدہ ٹرانزیکشن ٹیلی میٹری",
+    "txExplorerBtn": "بلاک ایکسپلورر پر دیکھیں",
+    "adminAnalyticsReports": "سپر ایڈمن تعمیل اور گورننس رپورٹس",
+    "adminAnalyticsMonthly": "پلیٹ فارم کا ماہانہ اجراء اور منسوخی",
+    "adminAnalyticsTypes": "قسم کے لحاظ سے پلیٹ فارم اسناد",
+    "adminAnalyticsInstCompare": "ادارہ جاتی سطح کا موازنہ",
+    "adminChainContinuity": "ایتھیریم نوڈ اور تعیناتی کا تسلسل",
+    "adminChainWallets": "ادارہ جاتی والٹ اجازت کی گورننس",
+    "adminChainMonitor": "عالمی بلاک چین ٹرانزیکشن مانیٹر",
+    "adminLegacyTitle": "پرانی اسناد کی تصدیق کا گورننس مانیٹر",
+    "adminLegacyBreakdown": "ادارہ وار پرانی اسناد کی تفصیل",
+    "adminLegacyDuplicates": "مشکوک اور نقل ہیش کی نگرانی",
+    "adminLegacyAudit": "حالیہ پرانی تصدیق کا آڈٹ ٹریل",
+    "adminRevEmergency": "محدود سپر ایڈمن ہنگامی منسوخی",
+    "adminRevQueue": "منسوخی گورننس قطار",
+    "adminHealthTitle": "سسٹم کی صحت اور سروس کی تیاری",
+    "adminHealthEmailQueue": "حالیہ SMTP ای میل ترسیل قطار",
+    "adminDashCertByInst": "ادارہ اور قسم کے لحاظ سے اسناد",
+    "adminDashRecentCerts": "حالیہ سرٹیفکیٹ اجراء کی سرگرمی (پوشیدہ PII)",
+    "adminDashVerTimeline": "تصدیقی تاریخ ٹائم لائن",
+    "adminDashAuditTrail": "پلیٹ فارم آڈٹ ٹریل (PostgreSQL)",
+    "bulkBatchesTitle": "مستقل بلک اجراء بیچز",
+    "certTemplateStep": "1. سرٹیفکیٹ ٹیمپلیٹ منتخب کریں (5 پیشہ ورانہ لے آؤٹ)",
+    "certDetailsStep": "2. سرٹیفکیٹ تفصیلات اور ادارے کی برانڈنگ",
+    "instAnalyticsReports": "ڈاؤن لوڈ کے قابل ادارہ جاتی رپورٹس",
+    "instAnalyticsMonthly": "ماہانہ اجراء، بلاک چین اور منسوخی",
+    "instAnalyticsDept": "شعبہ کے لحاظ سے اسناد",
+    "instAnalyticsChain": "بلاک چین رجسٹریشن کے رجحانات",
+    "instAnalyticsBatch": "بیچ پروسیسنگ کی کارکردگی",
+    "instWalletHistory": "والٹ رجسٹری تاریخ",
+    "instChainTxs": "ادارے کی بلاک چین ٹرانزیکشنز",
+    "instLegacyDocs": "جمع کردہ دستاویزات",
+    "instLegacyAudit": "آڈٹ ٹریل",
+    "instRevInitiate": "سرٹیفکیٹ منسوخی شروع کریں",
+    "instRevList": "منسوخی کی درخواستیں اور آن چین حیثیت",
+    "studentImportTitle": "Excel (.xlsx) اور CSV طلبہ درآمد",
+    "studentLegacyTitle": "پرانی (CertiChain سے پہلے کی) اسناد",
+    "studentLegacyFormTitle": "ادارہ جاتی تصدیق کے لیے پرانا سرٹیفکیٹ جمع کروائیں",
+    "studentLegacyAttached": "منسلک دستاویزات",
+    "studentLegacyQrTitle": "پرانا تصدیقی QR کوڈ",
+    "instDashProfile": "ادارے کا پروفائل اور اکاؤنٹ معلومات",
+    "instDashResubmit": "تفصیلات درست کر کے دوبارہ جمع کروائیں",
+    "instDashUploadDoc": "معاون دستاویز اپ لوڈ کریں",
+    "instDashSubmittedDocs": "جمع کردہ دستاویزات",
+    "instDashReps": "مجاز نمائندگان",
+    "instDashInviteRep": "نمائندے کو مدعو کریں",
+    "instDashVerHistory": "تصدیقی تاریخ",
+    "instDashLogs": "ادارے کی سرگرمیوں کا ریکارڈ",
+    "studentDashProfiles": "تصدیق شدہ تعلیمی پروفائلز",
+    "studentDashLinkRecord": "ادارہ جاتی طالب علم کا ریکارڈ تصدیق کر کے لنک کریں",
+    "employerBreakdown": "تصدیقی نتائج کی تقسیم",
+    "employerHistoryBox": "آپ کی نجی آجر تصدیقی تاریخ",
+    "employerReceiptsBox": "آپ کی جاری کردہ تصدیقی رسیدیں",
+    "employerLegacyInfo": "پرانی اسناد کی تصدیق کیسے کام کرتی ہے",
+    "securityRecoveryHeading": "اپنے ایک بار استعمال ہونے والے ریکوری کوڈز ابھی محفوظ کریں",
+    "securityEnrollHeading": "تصدیق کنندہ اندراج کی توثیق کریں",
+    "securitySessionControls": "فعال سیشن کنٹرولز",
+    "securitySignOutAll": "تمام سیشنز سے سائن آؤٹ کریں",
+    "securityRefreshStatus": "حیثیت تازہ کریں"
+  }
+}

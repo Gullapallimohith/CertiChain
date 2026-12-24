@@ -1,0 +1,195 @@
+{
+  "page": {
+    "badge": "শূন্য গ্যাস ফি • লগইন আবশ্যক নয় • গোপনীয়তা-সুরক্ষিত সর্বজনীন যাচাই",
+    "title": "সর্বজনীন সার্টিফিকেট যাচাইকরণ",
+    "subtitle": "সার্টিফিকেট ID, লাইভ ক্যামেরা QR স্ক্যান, PDF আপলোড বা QR ছবি আপলোডের মাধ্যমে PostgreSQL এবং CertificateRegistry-তে যাচাই করুন।",
+    "validateReceiptBtn": "রসিদ যাচাই",
+    "tabs": {
+      "id": "সার্টিফিকেট ID লিখুন",
+      "camera": "QR কোড স্ক্যান",
+      "pdf": "PDF আপলোড",
+      "qrImage": "QR ছবি আপলোড"
+    },
+    "idPlaceholder": "সার্টিফিকেট ID লিখুন (যেমন CC-2026-HIT2026-...)",
+    "verifyBtn": "সার্টিফিকেট যাচাই করুন",
+    "verifyingBtn": "যাচাই চলছে...",
+    "idHint": "ID বা QR পরীক্ষা কেবল ব্লকচেইন উপস্থিতি নিশ্চিত করে। নথির অখণ্ডতা যাচাই করতে মূল PDF আপলোড করুন।",
+    "pdfUploadTitle": "সার্টিফিকেট PDF ফাইল নির্বাচন করুন বা ড্রপ করুন",
+    "pdfUploadSubtitle": "মেমোরিতেই SHA-256 গণনা করা হয় — যাচাইকৃত PDF সার্ভারে সংরক্ষণ করা হয় না।",
+    "pdfCodeOptional": "সার্টিফিকেট ID (নিবন্ধিত হ্যাশ মেলানোর জন্য ঐচ্ছিক)",
+    "verifyPdfBtn": "PDF অখণ্ডতা যাচাই করুন",
+    "choosePdfFile": "PDF ফাইল নির্বাচন করুন",
+    "selectedFile": "নির্বাচিত ফাইল",
+    "missingIdError": "প্রথমে একটি CertiChain সার্টিফিকেট ID লিখুন।",
+    "missingPdfError": "প্রথমে একটি .pdf সার্টিফিকেট ফাইল নির্বাচন করুন।",
+    "networkError": "নেটওয়ার্ক বা সার্ভার ত্রুটির কারণে যাচাই ব্যর্থ হয়েছে।"
+  },
+  "scanner": {
+    "cameraLabel": "ক্যামেরা ডিভাইস",
+    "startCamera": "ক্যামেরা চালু করুন",
+    "stopCamera": "ক্যামেরা বন্ধ করুন",
+    "switchCamera": "ক্যামেরা পরিবর্তন",
+    "flashlightOn": "ফ্ল্যাশ অন",
+    "flashlightOff": "ফ্ল্যাশ অফ",
+    "scanningHint": "CertiChain QR কোড ফ্রেমের ভেতরে রাখুন। শনাক্ত হলেই ক্যামেরা স্বয়ংক্রিয়ভাবে বন্ধ হবে।",
+    "cameraStopped": "ক্যামেরা বন্ধ রয়েছে। স্ক্যান করতে ক্যামেরা চালু করুন চাপুন।",
+    "qrImageHint": "CertiChain QR কোড থাকা PNG, JPG বা স্ক্রিনশট আপলোড করুন।",
+    "chooseQrImage": "QR ছবি আপলোড",
+    "mobileHttpsNotice": "ক্যামেরা বিজ্ঞপ্তি: অসুরক্ষিত http:// স্থানীয় IP-তে মোবাইল ব্রাউজার ক্যামেরা ব্লক করতে পারে। HTTPS বা localhost ব্যবহার করুন, অথবা QR ছবি / ID বেছে নিন।",
+    "errors": {
+      "permissionDenied": "ক্যামেরা অনুমতি প্রত্যাখ্যাত হয়েছে। ব্রাউজার সেটিংসে অনুমতি দিন অথবা QR ছবি আপলোড করুন।",
+      "noCamera": "এই ডিভাইসে কোনো ক্যামেরা পাওয়া যায়নি। QR ছবি আপলোড করুন বা ম্যানুয়ালি ID লিখুন।",
+      "cameraInUse": "অন্য অ্যাপে ক্যামেরা ব্যবহৃত হচ্ছে। সেটি বন্ধ করুন অথবা QR ছবি ব্যবহার করুন।",
+      "browserRestricted": "ব্রাউজার নিরাপত্তা নীতিতে ক্যামেরা ব্লক করা হয়েছে (HTTPS বা localhost প্রয়োজন)।",
+      "invalidQr": "QR কোড পড়া হয়েছে, তবে এটি স্বীকৃত CertiChain যাচাই কোড নয়।",
+      "unsupportedQr": "QR কোডে বাহ্যিক URL পাওয়া গেছে। CertiChain অজানা লিংক স্বয়ংক্রিয়ভাবে খোলে না।",
+      "noQrInImage": "নির্বাচিত ছবিতে পাঠযোগ্য QR কোড পাওয়া যায়নি। স্পষ্ট ছবি দিয়ে চেষ্টা করুন।"
+    }
+  },
+  "stepper": {
+    "title": "লাইভ যাচাইকরণ ধাপ",
+    "steps": {
+      "record_lookup": "সার্টিফিকেট রেকর্ড অনুসন্ধান",
+      "institution_validation": "প্রতিষ্ঠান রেকর্ড যাচাই",
+      "blockchain_verification": "ব্লকচেইন রেকর্ড যাচাই",
+      "document_integrity": "নথির অখণ্ডতা যাচাই",
+      "final_result": "চূড়ান্ত যাচাইকরণ ফলাফল"
+    },
+    "statusTags": {
+      "COMPLETED": "যাচাইকৃত",
+      "FAILED": "ব্যর্থ",
+      "PENDING": "মুলতুবি",
+      "SKIPPED": "পরীক্ষা হয়নি",
+      "NOT_CHECKED": "পরীক্ষা হয়নি"
+    }
+  },
+  "result": {
+    "statuses": {
+      "DOCUMENT_INTEGRITY_VERIFIED": {
+        "heading": "যাচাইকৃত (VERIFIED)",
+        "badge": "ব্লকচেইন ও PDF যাচাইকৃত",
+        "explanation": "সার্টিফিকেটটি ব্লকচেইনে নিবন্ধিত আছে এবং আপলোড করা নথির হ্যাশ নিবন্ধিত হ্যাশের সাথে মিলে গেছে।"
+      },
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": {
+        "heading": "ব্লকচেইন নিবন্ধন নিশ্চিত",
+        "badge": "ব্লকচেইন নিশ্চিত • PDF পরীক্ষিত নয়",
+        "explanation": "ব্লকচেইন নিবন্ধন নিশ্চিত হয়েছে। নথির অখণ্ডতা যাচাই করতে আসল PDF আপলোড করুন।"
+      },
+      "DOCUMENT_HASH_MISMATCH": {
+        "heading": "বিকৃত (TAMPERED)",
+        "badge": "হ্যাশ মেলেনি",
+        "explanation": "আপলোড করা নথিটি ব্লকচেইনে নিবন্ধিত মূল সার্টিফিকেটের সাথে মেলে না।"
+      },
+      "CERTIFICATE_REVOKED": {
+        "heading": "বাতিলকৃত (REVOKED)",
+        "badge": "আনুষ্ঠানিকভাবে বাতিল",
+        "explanation": "এই সার্টিফিকেটটি আনুষ্ঠানিকভাবে বাতিল করা হয়েছে এবং এটি আর বৈধ নয়।"
+      },
+      "BLOCKCHAIN_REGISTRATION_PENDING": {
+        "heading": "মুলতুবি (PENDING)",
+        "badge": "ব্লকচেইন নিশ্চিতকরণ মুলতুবি",
+        "explanation": "এই সার্টিফিকেটটি প্রাতিষ্ঠানিক যাচাইকরণ বা ব্লকচেইন নিশ্চিতকরণের অপেক্ষায় রয়েছে।"
+      },
+      "PENDING_BLOCKCHAIN_REGISTRATION": {
+        "heading": "মুলতুবি (PENDING)",
+        "badge": "ব্লকচেইন নিশ্চিতকরণ মুলতুবি",
+        "explanation": "এই সার্টিফিকেটটি প্রাতিষ্ঠানিক যাচাইকরণ বা ব্লকচেইন নিশ্চিতকরণের অপেক্ষায় রয়েছে।"
+      },
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": {
+        "heading": "মুলতুবি (PENDING)",
+        "badge": "প্রতিষ্ঠান যাচাইকৃত • ব্লকচেইন মুলতুবি",
+        "explanation": "প্রদানকারী প্রতিষ্ঠান কর্তৃক যাচাইকৃত; ব্লকচেইন নিশ্চিতকরণের অপেক্ষায়।"
+      },
+      "LEGACY_VERIFICATION_PENDING": {
+        "heading": "মুলতুবি (PENDING)",
+        "badge": "প্রাতিষ্ঠানিক পর্যালোচনা মুলতুবি",
+        "explanation": "এই পুরনো সার্টিফিকেটটি প্রাতিষ্ঠানিক যাচাইকরণের অপেক্ষায় রয়েছে।"
+      },
+      "CERTIFICATE_NOT_FOUND": {
+        "heading": "পাওয়া যায়নি (NOT FOUND)",
+        "badge": "কোনো রেকর্ড নেই",
+        "explanation": "CertiChain-এ কোনো মিল থাকা সার্টিফিকেট রেকর্ড পাওয়া যায়নি।"
+      },
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": {
+        "heading": "যাচাইকরণ উপলব্ধ নয়",
+        "badge": "পরিষেবা সাময়িকভাবে অনুপলব্ধ",
+        "explanation": "প্রয়োজনীয় পরিষেবা সাময়িকভাবে অনুপলব্ধ থাকায় যাচাইকরণ সম্পূর্ণ করা যায়নি।"
+      },
+      "VERIFICATION_REQUIRES_RECONCILIATION": {
+        "heading": "যাচাইকরণ উপলব্ধ নয়",
+        "badge": "সমন্বয় প্রয়োজন",
+        "explanation": "প্রয়োজনীয় পরিষেবায় সমন্বয়ের প্রয়োজন হওয়ায় যাচাইকরণ সম্পূর্ণ করা যায়নি।"
+      },
+      "LEGACY_VERIFICATION_REJECTED": {
+        "heading": "প্রত্যাখ্যাত (REJECTED)",
+        "badge": "পুরনো দাবি প্রত্যাখ্যাত",
+        "explanation": "প্রাতিষ্ঠানিক পর্যালোচনার সময় এই পুরনো সার্টিফিকেট দাবিটি প্রত্যাখ্যান করা হয়েছে।"
+      }
+    },
+    "qrOnlyWarningTitle": "নথির অখণ্ডতা যাচাই করা হয়নি",
+    "qrOnlyWarningBody": "QR কোড বা ID কেবল ব্লকচেইন নিবন্ধন নিশ্চিত করে। ফাইলটি পরিবর্তন হয়নি তা প্রমাণ করতে আসল PDF আপলোড করুন।",
+    "uploadPdfAction": "এখনই PDF আপলোড করুন",
+    "devNetworkTitle": "স্থানীয় ডেভেলপমেন্ট ব্লকচেইন বিজ্ঞপ্তি",
+    "devNetworkBody": "স্থানীয় টেস্ট নেটওয়ার্কে (Chain ID {{chainId}}) যাচাইকৃত। Ethereum Mainnet নয়।",
+    "summarySection": "যাচাইকৃত সার্টিফিকেট সারাংশ",
+    "fields": {
+      "certificateId": "সার্টিফিকেট ID",
+      "origin": "সার্টিফিকেটের উৎস",
+      "certificateType": "সার্টিফিকেটের ধরন",
+      "maskedStudent": "শিক্ষার্থীর নাম (আংশিক আড়াল)",
+      "institution": "প্রদানকারী প্রতিষ্ঠান",
+      "degreeCourse": "ডিগ্রি / কোর্স",
+      "issueDate": "প্রদানের তারিখ",
+      "instStatus": "প্রাতিষ্ঠানিক যাচাই অবস্থা",
+      "chainStatus": "ব্লকচেইন নিবন্ধন অবস্থা",
+      "docStatus": "নথির অখণ্ডতা অবস্থা",
+      "verifiedAt": "যাচাইয়ের সময় (UTC)",
+      "revocationDate": "বাতিলের তারিখ",
+      "revocationCategory": "বাতিলের শ্রেণি",
+      "supersededNote": "প্রতিস্থাপন অবস্থা"
+    },
+    "originNative": "মূল CertiChain সার্টিফিকেট",
+    "originLegacy": "পুরনো সার্টিফিকেট (Legacy)",
+    "privacyFooter": "গোপনীয়তা সুরক্ষা: সর্বজনীন দৃশ্যে শিক্ষার্থীর পূর্ণ নাম, নিবন্ধন নম্বর এবং ব্যক্তিগত ফাইল লুকানো থাকে।",
+    "advancedToggleShow": "উন্নত ব্লকচেইন ও ক্রিপ্টোগ্রাফিক প্রমাণ দেখুন",
+    "advancedToggleHide": "উন্নত প্রমাণ লুকান",
+    "advanced": {
+      "network": "ব্লকচেইন নেটওয়ার্ক",
+      "contract": "CertificateRegistry চুক্তি",
+      "txHash": "নিবন্ধন লেনদেন হ্যাশ",
+      "blockNumber": "ব্লক নম্বর",
+      "regHash": "নিবন্ধিত SHA-256 হ্যাশ",
+      "upHash": "আপলোড করা PDF-এর SHA-256 হ্যাশ",
+      "method": "যাচাইকরণ পদ্ধতি"
+    },
+    "receiptBoxTitle": "ক্রিপ্টোগ্রাফিক যাচাইকরণ রসিদ ডাউনলোড করুন (PDF)",
+    "receiptLanguageLabel": "রসিদের ভাষা",
+    "receiptModeLabel": "রসিদ সংস্করণ",
+    "modes": {
+      "selected": "নির্বাচিত ভাষা ({{lang}})",
+      "bilingual": "দ্বিভাষিক ({{lang}} + English)",
+      "english": "শুধুমাত্র English"
+    },
+    "downloadReceiptBtn": "যাচাইকরণ রসিদ ডাউনলোড করুন",
+    "generatingReceipt": "স্বাক্ষরিত PDF রসিদ তৈরি হচ্ছে...",
+    "receiptIssued": "রসিদ {{code}} ইস্যু ও ডাউনলোড হয়েছে",
+    "validateReceiptLink": "অনলাইনে রসিদ যাচাই করুন",
+    "verifyAnother": "আরেকটি সার্টিফিকেট যাচাই করুন"
+  },
+  "receiptValidation": {
+    "badge": "ক্রিপ্টোগ্রাফিক রসিদ প্রামাণিকতা পরীক্ষক",
+    "title": "যাচাইকরণ রসিদ পরীক্ষা করুন",
+    "subtitle": "HMAC স্বাক্ষর এবং লাইভ অবস্থার সাথে তুলনা করতে রসিদ ID (RCP-...) লিখুন।",
+    "placeholder": "রসিদ ID লিখুন (যেমন RCP-2026-...)",
+    "validateBtn": "রসিদ পরীক্ষা করুন",
+    "checking": "পরীক্ষা চলছে...",
+    "authenticTitle": "প্রামাণিক সার্ভার রসিদ",
+    "tamperedTitle": "বিকৃত বা অবৈধ রসিদ",
+    "statusChangedBanner": "লাইভ অবস্থা আপডেট: এই রসিদ তৈরির পর সার্টিফিকেটের অবস্থা পরিবর্তিত হয়েছে।",
+    "statusUnchangedBanner": "লাইভ পরীক্ষা সঙ্গতিপূর্ণ: বর্তমান অবস্থা ঐতিহাসিক রসিদের সাথে মিলছে।",
+    "historicalSection": "ঐতিহাসিক স্ন্যাপশট",
+    "liveSection": "বর্তমান লাইভ অবস্থা",
+    "downloadLanguageLabel": "রসিদের ভাষা / সংস্করণ ডাউনলোড",
+    "downloadPdfBtn": "PDF রসিদ ডাউনলোড"
+  }
+}

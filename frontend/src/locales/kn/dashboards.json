@@ -1,0 +1,305 @@
+{
+  "shell": {
+    "roleLabels": {
+      "admin": "ಸೂಪರ್ ಅಡ್ಮಿನ್",
+      "institution": "ಸಂಸ್ಥೆ ಕಾರ್ಯಸ್ಥಳ",
+      "student": "ವಿದ್ಯಾರ್ಥಿ ವ್ಯಾಲೆಟ್",
+      "employer": "ಉದ್ಯೋಗದಾತ ಪರಿಶೀಲಕ"
+    },
+    "workspaceStatus": "ಸಂಪರ್ಕಿತ ಕಾರ್ಯಸ್ಥಳ",
+    "languagePrefs": {
+      "title": "ಭಾಷೆ ಮತ್ತು ಪ್ರಾದೇಶಿಕ ಆದ್ಯತೆಗಳು",
+      "subtitle": "ನಿಮ್ಮ ಆದ್ಯತೆಯ CertiChain ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ. ಲಾಗಿನ್ ಖಾತೆಗಳಿಗೆ PostgreSQL ನಲ್ಲಿ ಉಳಿಸಿ ಎಲ್ಲಾ ಸಾಧನಗಳಲ್ಲಿ ಸಿಂಕ್ ಮಾಡಲಾಗುತ್ತದೆ.",
+      "selectLabel": "ಇಂಟರ್‌ಫೇಸ್ ಭಾಷೆ",
+      "directionLabel": "ಪಠ್ಯ ದಿಕ್ಕು (Layout Direction)",
+      "ltrValue": "ಎಡದಿಂದ ಬಲಕ್ಕೆ (LTR)",
+      "rtlValue": "ಬಲದಿಂದ ಎಡಕ್ಕೆ (RTL)",
+      "samplePreview": "ಸ್ಥಳೀಯ ದಿನಾಂಕ ಮತ್ತು ಸಂಖ್ಯೆ ಪೂರ್ವವೀಕ್ಷಣೆ",
+      "saveBtn": "ಭಾಷೆ ಆದ್ಯತೆ ಉಳಿಸಿ",
+      "savingBtn": "ಉಳಿಸಲಾಗುತ್ತಿದೆ...",
+      "savedDb": "ನಿಮ್ಮ PostgreSQL ಖಾತೆಯಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ ಮತ್ತು ಸಿಂಕ್ ಮಾಡಲಾಗಿದೆ.",
+      "savedLocal": "ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆಯಲ್ಲಿ ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಲಾಗಿದೆ.",
+      "errorSaving": "ಭಾಷೆ ಆದ್ಯತೆ ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ.",
+      "disclaimer": "ಆಫ್‌ಲೈನ್ ಅನುವಾದ ಕ್ಯಾಟಲಾಗ್ ಸಕ್ರಿಯವಾಗಿದೆ. ಪ್ರಾದೇಶಿಕ ಶೈಕ್ಷಣಿಕ ಪದಗಳಿಗೆ ಭಾಷಾ ತಜ್ಞರ ಪರಿಶೀಲನೆ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ."
+    }
+  },
+  "security": {
+    "title": "ಭದ್ರತೆ ಮತ್ತು ದ್ವಿ-ಅಂಶ ದೃಢೀಕರಣ (TOTP MFA)",
+    "subtitle": "ಪ್ರಮುಖ ಕ್ರಿಯೆಗಳಿಗಾಗಿ ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತು RFC 6238 ದೃಢೀಕರಣ MFA ನಿರ್ವಹಿಸಿ.",
+    "mfaEnabled": "MFA ಸಕ್ರಿಯವಾಗಿದೆ",
+    "mfaDisabled": "MFA ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ",
+    "mfaRecommended": "ಸೂಪರ್ ಅಡ್ಮಿನ್, ಸಂಸ್ಥೆ ನಿರ್ವಾಹಕರು ಮತ್ತು ಪ್ರತಿನಿಧಿಗಳಿಗೆ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ.",
+    "recoveryRemaining": "ಉಳಿದ ರಿಕವರಿ ಕೋಡ್‌ಗಳು: {{count}}",
+    "setupBtn": "ದೃಢೀಕರಣ MFA ಸಕ್ರಿಯಗೊಳಿಸಿ",
+    "verifyEnrollBtn": "ದೃಢೀಕರಿಸಿ MFA ಸಕ್ರಿಯಗೊಳಿಸಿ",
+    "disableBtn": "MFA ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ",
+    "changePasswordTitle": "ಖಾತೆ ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ",
+    "currentPassword": "ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್",
+    "newPassword": "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್",
+    "totpCode": "ದೃಢೀಕರಣ 6-ಅಂಕಿಯ OTP",
+    "recoveryCode": "ರಿಕವರಿ ಕೋಡ್",
+    "updatePasswordBtn": "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ"
+  },
+  "admin": {
+    "nav": {
+      "overview": "ಸಾರಾಂಶ",
+      "institutions": "ಸಂಸ್ಥೆ ಅರ್ಜಿಗಳು",
+      "blockchain": "ಬ್ಲಾಕ್‌ಚೈನ್ ಮತ್ತು ಆಡಳಿತ",
+      "revocations": "ರದ್ದತಿ ಮತ್ತು ತುರ್ತು",
+      "legacy": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಮೇಲ್ವಿಚಾರಣೆ",
+      "analytics": "ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ವರದಿಗಳು",
+      "auditLogs": "ಆಡಿಟ್ ಲಾಗ್‌ಗಳು",
+      "security": "ಭದ್ರತೆ ಮತ್ತು ಭಾಷೆ",
+      "systemHealth": "ವ್ಯವಸ್ಥೆಯ ಆರೋಗ್ಯ"
+    },
+    "headerTitle": "ಸೂಪರ್ ಅಡ್ಮಿನ್ ಆಡಳಿತ ಕನ್ಸೋಲ್",
+    "headerSubtitle": "ಸಂಸ್ಥೆ ವಿಶ್ವಾಸ ಆನ್‌ಬೋರ್ಡಿಂಗ್, ಸ್ಮಾರ್ಟ್ ಕಾಂಟ್ರ್ಯಾಕ್ಟ್ ಅಧಿಕಾರ, ರದ್ದತಿ ಮೇಲ್ವಿಚಾರಣೆ ಮತ್ತು ಆಡಿಟ್ ಲಾಗ್‌ಗಳು.",
+    "metrics": {
+      "totalInstitutions": "ಒಟ್ಟು ಸಂಸ್ಥೆಗಳು",
+      "pendingReview": "ಬಾಕಿ ಮತ್ತು ಪರಿಶೀಲನೆ",
+      "approvedInstitutions": "ಅನುಮೋದಿತ ಸಂಸ್ಥೆಗಳು",
+      "rejectedSuspended": "ತಿರಸ್ಕೃತ / ಅಮಾನತು",
+      "totalCertificates": "ನೀಡಿದ ಪ್ರಮಾಣಪತ್ರಗಳು",
+      "onChainAnchored": "ಆನ್-ಚೈನ್ ನೋಂದಣಿ",
+      "legacySubmissions": "ಹಳೆಯ ಅರ್ಜಿಗಳು",
+      "openReconciliations": "ಬಾಕಿ ಸಮನ್ವಯಗಳು"
+    },
+    "institutions": {
+      "title": "ಸಂಸ್ಥೆ ವಿಶ್ವಾಸ ಅರ್ಜಿಗಳು",
+      "searchPlaceholder": "ಸಂಸ್ಥೆ ಹೆಸರು, ಕೋಡ್ ಅಥವಾ ಇಮೇಲ್ ಹುಡುಕಿ...",
+      "statusFilter": "ಸ್ಥಿತಿ ಫಿಲ್ಟರ್",
+      "reviewBtn": "ಅರ್ಜಿ ಪರಿಶೀಲನೆ",
+      "actions": {
+        "markUnderReview": "ಪರಿಶೀಲನೆಗೆ ಗುರುತಿಸಿ",
+        "requestCorrections": "ತಿದ್ದುಪಡಿ / ದಾಖಲೆ ಕೋರಿ",
+        "approve": "ಸಂಸ್ಥೆ ಅನುಮೋದಿಸಿ",
+        "reject": "ಅರ್ಜಿ ತಿರಸ್ಕರಿಸಿ",
+        "suspend": "ಸಂಸ್ಥೆ ಅಮಾನತುಗೊಳಿಸಿ",
+        "reactivate": "ಪುನಃ ಸಕ್ರಿಯಗೊಳಿಸಿ"
+      },
+      "reviewDrawerTitle": "ಸಂಸ್ಥೆ ವಿಶ್ವಾಸ ಪರಿಶೀಲನೆ",
+      "profileSection": "ಸಂಸ್ಥೆಯ ವಿವರಗಳು",
+      "repSection": "ಅಧಿಕೃತ ಪ್ರತಿನಿಧಿ",
+      "docsSection": "ಅಪ್‌ಲೋಡ್ ದಾಖಲೆಗಳು",
+      "historySection": "ಪರಿಶೀಲನಾ ಇತಿಹಾಸ",
+      "disclaimerNote": "ನೆನಪು: CertiChain ಅನುಮೋದನೆಯು ವೇದಿಕೆ ಬಳಕೆಗೆ ಮಾತ್ರ — ಇದು ಸರ್ಕಾರಿ ಮಾನ್ಯತೆಯಲ್ಲ."
+    },
+    "blockchain": {
+      "title": "ಸ್ಮಾರ್ಟ್ ಕಾಂಟ್ರ್ಯಾಕ್ಟ್ ಆಡಳಿತ ಮತ್ತು ವ್ಯಾಲೆಟ್ ಅಧಿಕಾರ",
+      "authorizeWallet": "ಆನ್-ಚೈನ್ ಅಧಿಕೃತಗೊಳಿಸಿ",
+      "suspendWallet": "ಆನ್-ಚೈನ್ ಅಮಾನತುಗೊಳಿಸಿ",
+      "reactivateWallet": "ಆನ್-ಚೈನ್ ಪುನಃ ಸಕ್ರಿಯಗೊಳಿಸಿ",
+      "syncHealth": "ನೋಡ್ ಸ್ಥಿತಿ ನವೀಕರಿಸಿ",
+      "txMonitor": "ವಹಿವಾಟು ಮಾನಿಟರ್",
+      "reconcileQueue": "ಸಮನ್ವಯ ಸರದಿ"
+    },
+    "revocations": {
+      "title": "ರದ್ದತಿ ಆಡಳಿತ ಮತ್ತು ತುರ್ತು ಹಸ್ತಕ್ಷೇಪ",
+      "approveRevocation": "ಅನುಮೋದಿಸಿ ಆನ್-ಚೈನ್ ರದ್ದುಗೊಳಿಸಿ",
+      "rejectRevocation": "ವಿನಂತಿ ತಿರಸ್ಕರಿಸಿ",
+      "emergencyRevoke": "ತುರ್ತು ಸೂಪರ್ ಅಡ್ಮಿನ್ ರದ್ದತಿ"
+    }
+  },
+  "institution": {
+    "nav": {
+      "overview": "ವಿಶ್ವಾಸ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸ್ಥಿತಿ",
+      "blockchain": "ಬ್ಲಾಕ್‌ಚೈನ್ ಮತ್ತು ವ್ಯಾಲೆಟ್",
+      "students": "ವಿದ್ಯಾರ್ಥಿ ನಿರ್ವಹಣೆ",
+      "certificates": "ಪ್ರಮಾಣಪತ್ರ ಸ್ಟುಡಿಯೋ",
+      "bulk": "ಬೃಹತ್ ವಿತರಣೆ",
+      "revocations": "ರದ್ದತಿ ಆಡಳಿತ",
+      "legacy": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲನೆ",
+      "analytics": "ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ವರದಿಗಳು",
+      "documents": "ಪೂರಕ ದಾಖಲೆಗಳು",
+      "representatives": "ಪ್ರತಿನಿಧಿಗಳು",
+      "timeline": "ಪರಿಶೀಲನಾ ಕಾಲಾನುಕ್ರಮ",
+      "logs": "ಚಟುವಟಿಕೆ ಲಾಗ್‌ಗಳು",
+      "security": "ಭದ್ರತೆ ಮತ್ತು ಭಾಷೆ"
+    },
+    "headerTitle": "ಸಂಸ್ಥೆ ಪ್ರಮಾಣಪತ್ರ ಕನ್ಸೋಲ್",
+    "headerSubtitle": "ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ, SHA-256 ಪ್ರಮಾಣಪತ್ರ ರಚಿಸಿ, ಬ್ಲಾಕ್‌ಚೈನ್‌ನಲ್ಲಿ ನೋಂದಾಯಿಸಿ.",
+    "statusBanners": {
+      "PENDING": {
+        "title": "ಅರ್ಜಿ ಸೂಪರ್ ಅಡ್ಮಿನ್ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ",
+        "body": "ನಿಮ್ಮ ದಾಖಲೆಗಳು ಸರದಿಯಲ್ಲಿವೆ. ಅನುಮೋದನೆಯವರೆಗೆ ಪ್ರಮಾಣಪತ್ರ ವಿತರಣೆ ಲಭ್ಯವಿರುವುದಿಲ್ಲ."
+      },
+      "UNDER_REVIEW": {
+        "title": "ಅರ್ಜಿ ಪ್ರಸ್ತುತ ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+        "body": "ನಿರ್ವಾಹಕರು ನಿಮ್ಮ ಸಂಸ್ಥೆಯ ಗುರುತು ಮತ್ತು ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದಾರೆ."
+      },
+      "APPROVED": {
+        "title": "CertiChain ಅನುಮೋದಿತ ಸಂಸ್ಥೆ",
+        "body": "ನಿಮ್ಮ ಸಂಸ್ಥೆ ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿದೆ. ಆನ್-ಚೈನ್ ನೋಂದಣಿಗಾಗಿ ಬ್ಲಾಕ್‌ಚೈನ್ ವ್ಯಾಲೆಟ್ ಅಧಿಕೃತಗೊಳಿಸಿ."
+      },
+      "REJECTED": {
+        "title": "ಅರ್ಜಿ ಹಿಂತಿರುಗಿಸಲಾಗಿದೆ / ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+        "body": "ಸೂಪರ್ ಅಡ್ಮಿನ್ ಷರಾ ನೋಡಿ ದಾಖಲೆಗಳನ್ನು ನವೀಕರಿಸಿ ಮರುಸಲ್ಲಿಸಿ."
+      },
+      "SUSPENDED": {
+        "title": "ವಿತರಣಾ ಹಕ್ಕುಗಳು ಅಮಾನತುಗೊಂಡಿವೆ",
+        "body": "ಹೊಸ ಪ್ರಮಾಣಪತ್ರ ನೀಡುವಿಕೆ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಹಿಂದಿನವು ಮಾನ್ಯವಾಗಿರುತ್ತವೆ ಮತ್ತು ರದ್ದತಿ ವಿನಂತಿ ಕಳುಹಿಸಬಹುದು."
+      }
+    },
+    "wallet": {
+      "title": "ಸಂಸ್ಥೆಯ ಬ್ಲಾಕ್‌ಚೈನ್ ವ್ಯಾಲೆಟ್ ಮಾಲೀಕತ್ವ ಮತ್ತು ಅಧಿಕಾರ",
+      "connectMetaMask": "MetaMask ವ್ಯಾಲೆಟ್ ಸಂಪರ್ಕಿಸಿ",
+      "signChallenge": "ಮಾಲೀಕತ್ವ ಸವಾಲಿಗೆ ಸಹಿ ಮಾಡಿ",
+      "connectedAddress": "ನೋಂದಾಯಿತ ವ್ಯಾಲೆಟ್ ವಿಳಾಸ",
+      "ownershipStatus": "ಮಾಲೀಕತ್ವ ಪರಿಶೀಲನೆ",
+      "chainAuthStatus": "ಆನ್-ಚೈನ್ ಅಧಿಕಾರ",
+      "devWalletNotice": "ಸ್ಥಳೀಯ ಪರೀಕ್ಷಾ ನೆಟ್‌ವರ್ಕ್ ಸೂಚನೆ: ಮುಖ್ಯ ನೆಟ್‌ವರ್ಕ್‌ಗಳಲ್ಲಿ Hardhat/Anvil ಕೀಗಳನ್ನು ಬಳಸಬೇಡಿ."
+    },
+    "students": {
+      "title": "ಪರಿಶೀಲಿಸಿದ ವಿದ್ಯಾರ್ಥಿಗಳ ನಿರ್ದೇಶಿಕೆ",
+      "addStudent": "ವಿದ್ಯಾರ್ಥಿ ಸೇರಿಸಿ",
+      "importExcel": "Excel / CSV ಆಮದು",
+      "downloadTemplate": "ಮಾದರಿ ಟೆಂಪ್ಲೇಟ್ ಡೌನ್‌ಲೋಡ್",
+      "searchPlaceholder": "ಹೆಸರು, ನೋಂದಣಿ ಸಂ., ರೋಲ್ ನಂ. ಅಥವಾ ಇಮೇಲ್ ಹುಡುಕಿ...",
+      "inviteAccount": "ಖಾತೆ ಆಹ್ವಾನ ಕಳುಹಿಸಿ"
+    },
+    "certificates": {
+      "title": "ಡಿಜಿಟಲ್ ಪ್ರಮಾಣಪತ್ರ ಸ್ಟುಡಿಯೋ",
+      "createDraft": "ಕರಡು ರಚಿಸಿ",
+      "finalizePdf": "PDF ಮತ್ತು SHA-256 ಅಂತಿಮಗೊಳಿಸಿ",
+      "registerOnChain": "ಬ್ಲಾಕ್‌ಚೈನ್‌ನಲ್ಲಿ ನೋಂದಾಯಿಸಿ",
+      "downloadPdf": "ಪ್ರಮಾಣಪತ್ರ PDF ಡೌನ್‌ಲೋಡ್",
+      "replaceCert": "ನಿಯಂತ್ರಿತ ಬದಲಿ ನೀಡಿ",
+      "templatesTitle": "ಅಧಿಕೃತ ಟೆಂಪ್ಲೇಟ್ ಆಯ್ಕೆಮಾಡಿ"
+    },
+    "bulk": {
+      "title": "ಬೃಹತ್ ಪ್ರಮಾಣಪತ್ರ ತಯಾರಿಕೆ ಮತ್ತು ಬ್ಲಾಕ್‌ಚೈನ್ ಬ್ಯಾಚಿಂಗ್",
+      "startWizard": "ಬೃಹತ್ ವಿತರಣಾ ಬ್ಯಾಚ್ ಪ್ರಾರಂಭಿಸಿ",
+      "uploadSpreadsheet": "ಸ್ಪ್ರೆಡ್‌ಶೀಟ್ ಅಪ್‌ಲೋಡ್ (.xlsx / .csv)",
+      "processBatch": "ಬ್ಯಾಚ್ ಪ್ರಕ್ರಿಯೆ ಚಾಲನೆ",
+      "batchRegister": "ಬ್ಯಾಚ್ ಆನ್-ಚೈನ್ ನೋಂದಾಯಿಸಿ"
+    },
+    "legacy": {
+      "title": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲನಾ ಸರದಿ",
+      "approveBtn": "ಮೂಲ ದಾಖಲೆ ಅನುಮೋದಿಸಿ",
+      "requestInfoBtn": "ಹೆಚ್ಚುವರಿ ಪುರಾವೆ ಕೋರಿ",
+      "rejectBtn": "ಸಲ್ಲಿಕೆ ತಿರಸ್ಕರಿಸಿ",
+      "registerChainBtn": "ಮೂಲ PDF ಆನ್-ಚೈನ್ ನೋಂದಾಯಿಸಿ"
+    }
+  },
+  "student": {
+    "nav": {
+      "overview": "ಸಾರಾಂಶ",
+      "certificates": "ನನ್ನ ಪ್ರಮಾಣಪತ್ರಗಳು",
+      "legacy": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಅರ್ಜಿಗಳು",
+      "notifications": "ಸೂಚನೆಗಳು",
+      "security": "ಭಾಷೆ ಮತ್ತು ಭದ್ರತೆ"
+    },
+    "headerTitle": "ವಿದ್ಯಾರ್ಥಿ ಪ್ರಮಾಣಪತ್ರ ವ್ಯಾಲೆಟ್",
+    "headerSubtitle": "ಪರಿಶೀಲಿಸಿದ PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ, QR ಲಿಂಕ್ ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ಹಳೆಯ ವಿನಂತಿಗಳನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ.",
+    "cards": {
+      "issuedCerts": "ನೀಡಿದ ಪ್ರಮಾಣಪತ್ರಗಳು",
+      "onChainAnchored": "ಬ್ಲಾಕ್‌ಚೈನ್ ನೋಂದಾಯಿತ",
+      "legacyRequests": "ಹಳೆಯ ವಿನಂತಿಗಳು",
+      "unreadNotifs": "ಓದದ ಸೂಚನೆಗಳು"
+    },
+    "certs": {
+      "title": "ನನ್ನ ಶೈಕ್ಷಣಿಕ ಪ್ರಮಾಣಪತ್ರಗಳು",
+      "downloadPdf": "ಅಧಿಕೃತ PDF ಡೌನ್‌ಲೋಡ್",
+      "openPublicVerify": "ಪರಿಶೀಲನಾ ಪುಟ ತೆರೆಯಿರಿ",
+      "copyQrLink": "QR ಪರಿಶೀಲನಾ ಲಿಂಕ್ ನಕಲಿಸಿ",
+      "supersededNote": "{{code}} ಮೂಲಕ ಬದಲಾಯಿಸಲಾಗಿದೆ"
+    },
+    "legacy": {
+      "title": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರಗಳನ್ನು ಸಲ್ಲಿಸಿ ಮತ್ತು ಟ್ರ್ಯಾಕ್ ಮಾಡಿ",
+      "submitBtn": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಸಲ್ಲಿಸಿ",
+      "fullName": "ಪ್ರಮಾಣಪತ್ರದ ಮೇಲಿನ ಪೂರ್ಣ ಹೆಸರು",
+      "regNumber": "ನೋಂದಣಿ / ರೋಲ್ ಸಂಖ್ಯೆ",
+      "selectInstitution": "ಸಂಸ್ಥೆ ಆಯ್ಕೆಮಾಡಿ",
+      "certType": "ಪ್ರಮಾಣಪತ್ರ ಪ್ರಕಾರ",
+      "degree": "ಪದವಿ / ಕೋರ್ಸ್ ಹೆಸರು",
+      "gradYear": "ಉತ್ತೀರ್ಣ ವರ್ಷ",
+      "origCertNo": "ಮೂಲ ಪ್ರಮಾಣಪತ್ರ ಸಂಖ್ಯೆ",
+      "origPdf": "ಮೂಲ ಪ್ರಮಾಣಪತ್ರ PDF *",
+      "supportingDoc": "ಹೆಚ್ಚುವರಿ ಪೂರಕ ದಾಖಲೆ (ಐಚ್ಛಿಕ)",
+      "downloadOriginal": "ಮೂಲ PDF ಡೌನ್‌ಲೋಡ್",
+      "downloadReport": "ಪ್ರತ್ಯೇಕ ಪರಿಶೀಲನಾ ವರದಿ ಡೌನ್‌ಲೋಡ್",
+      "timelineTitle": "ಪರಿಶೀಲನೆ ಮತ್ತು ಬ್ಲಾಕ್‌ಚೈನ್ ಕಾಲಾನುಕ್ರಮ",
+      "uploadMoreBtn": "ಕೋರಿದ ಪುರಾವೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ"
+    }
+  },
+  "employer": {
+    "nav": {
+      "verify": "ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲಿಸಿ",
+      "history": "ಪರಿಶೀಲನಾ ಇತಿಹಾಸ",
+      "receipts": "ಪರಿಶೀಲನಾ ರಸೀದಿಗಳು",
+      "preferences": "ಭಾಷೆ ಮತ್ತು ಖಾತೆ"
+    },
+    "headerTitle": "ಉದ್ಯೋಗದಾತ ಮತ್ತು ಪರಿಶೀಲಕ ಕಾರ್ಯಸ್ಥಳ",
+    "headerSubtitle": "PDF/QR ಪರಿಶೀಲನೆಗಳನ್ನು ನಡೆಸಿ, ಹಿಂದಿನ ಪರೀಕ್ಷೆಗಳನ್ನು ವೀಕ್ಷಿಸಿ ಮತ್ತು HMAC ರಸೀದಿಗಳನ್ನು ನಿರ್ವಹಿಸಿ.",
+    "quickVerifyTitle": "ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ರಸೀದಿ ಪರಿಶೀಲನೆ ಪ್ರಾರಂಭಿಸಿ",
+    "openScannerBtn": "QR ಮತ್ತು PDF ಪರಿಶೀಲಕ ತೆರೆಯಿರಿ",
+    "historyTitle": "ಸಂಗ್ರಹಿಸಿದ ಪರಿಶೀಲನಾ ಇತಿಹಾಸ",
+    "receiptsTitle": "ನೀಡಿದ ಕ್ರಿಪ್ಟೋಗ್ರಾಫಿಕ್ ರಸೀದಿಗಳು",
+    "searchPlaceholder": "ಕೋಡ್, ಸಂಸ್ಥೆ, ಮರೆಮಾಚಿದ ಹೆಸರು ಅಥವಾ ರಸೀದಿ ID ಮೂಲಕ ಹುಡುಕಿ...",
+    "downloadReceiptBtn": "PDF ರಸೀದಿ ಡೌನ್‌ಲೋಡ್",
+    "validateOnlineBtn": "ರಸೀದಿ ಮೌಲ್ಯೀಕರಿಸಿ",
+    "maskedNotice": "ಗೌಪ್ಯತೆ ನಿಯಮ ಸಕ್ರಿಯ: ಉದ್ಯೋಗದಾತ ಖಾತೆಗಳು ಮರೆಮಾಚಿದ ಗುರುತು ಮತ್ತು ಹ್ಯಾಶ್ ಪುರಾವೆಗಳನ್ನು ಮಾತ್ರ ಉಳಿಸುತ್ತವೆ."
+  },
+  "panels": {
+    "txModalTitle": "ಬ್ಲಾಕ್‌ಚೈನ್ ವಹಿವಾಟಿನ ವಿವರಗಳು",
+    "txModalSubtitle": "ನೇರ RPC-ಪರಿಶೀಲಿತ ವಹಿವಾಟು ಮಾಹಿತಿ",
+    "txExplorerBtn": "ಬ್ಲಾಕ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್‌ನಲ್ಲಿ ವೀಕ್ಷಿಸಿ",
+    "adminAnalyticsReports": "ಸೂಪರ್ ಅಡ್ಮಿನ್ ಅನುಸರಣೆ ಮತ್ತು ಆಡಳಿತ ವರದಿಗಳು",
+    "adminAnalyticsMonthly": "ಮಾಸಿಕ ವಿತರಣೆ ಮತ್ತು ರದ್ದತಿ",
+    "adminAnalyticsTypes": "ಪ್ರಕಾರದ ಪ್ರಕಾರ ಪ್ರಮಾಣಪತ್ರಗಳು",
+    "adminAnalyticsInstCompare": "ಸಂಸ್ಥೆ ಮಟ್ಟದ ಹೋಲಿಕೆ",
+    "adminChainContinuity": "ಎಥೀರಿಯಮ್ ನೋಡ್ ಮತ್ತು ನಿಯೋಜನೆ ನಿರಂತರತೆ",
+    "adminChainWallets": "ಸಂಸ್ಥೆಯ ವಾಲೆಟ್ ಅಧಿಕಾರ ಆಡಳಿತ",
+    "adminChainMonitor": "ಜಾಗತಿಕ ಬ್ಲಾಕ್‌ಚೈನ್ ವಹಿವಾಟು ಮಾನಿಟರ್",
+    "adminLegacyTitle": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲನೆ ಆಡಳಿತ ಮಾನಿಟರ್",
+    "adminLegacyBreakdown": "ಸಂಸ್ಥೆ-ವಾರು ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ವಿವರ",
+    "adminLegacyDuplicates": "ಅನುಮಾನಾಸ್ಪದ ಮತ್ತು ನಕಲಿ ಹ್ಯಾಶ್ ಮೇಲ್ವಿಚಾರಣೆ",
+    "adminLegacyAudit": "ಇತ್ತೀಚಿನ ಹಳೆಯ ಪರಿಶೀಲನಾ ಆಡಿಟ್ ಟ್ರೇಲ್",
+    "adminRevEmergency": "ನಿರ್ಬಂಧಿತ ತುರ್ತು ಪ್ರಮಾಣಪತ್ರ ರದ್ದತಿ",
+    "adminRevQueue": "ರದ್ದತಿ ಆಡಳಿತ ಸರದಿ",
+    "adminHealthTitle": "ವ್ಯವಸ್ಥೆಯ ಆರೋಗ್ಯ ಮತ್ತು ಸೇವಾ ಸಿದ್ಧತೆ",
+    "adminHealthEmailQueue": "ಇತ್ತೀಚಿನ SMTP ಇಮೇಲ್ ಸರದಿ",
+    "adminDashCertByInst": "ಸಂಸ್ಥೆ ಮತ್ತು ಪ್ರಕಾರದ ಪ್ರಕಾರ ಪ್ರಮಾಣಪತ್ರಗಳು",
+    "adminDashRecentCerts": "ಇತ್ತೀಚಿನ ಪ್ರಮಾಣಪತ್ರ ತಯಾರಿಕೆ ಚಟುವಟಿಕೆ (ಮರೆಮಾಡಿದ PII)",
+    "adminDashVerTimeline": "ಪರಿಶೀಲನೆ ಇತಿಹಾಸ ಕಾಲಾನುಕ್ರಮ",
+    "adminDashAuditTrail": "ವೇದಿಕೆ ಆಡಿಟ್ ಟ್ರೇಲ್ (PostgreSQL)",
+    "bulkBatchesTitle": "ಶಾಶ್ವತ ಬಲ್ಕ್ ವಿತರಣೆ ಬ್ಯಾಚ್‌ಗಳು",
+    "certTemplateStep": "1. ಪ್ರಮಾಣಪತ್ರ ಟೆಂಪ್ಲೇಟ್ ಆಯ್ಕೆಮಾಡಿ",
+    "certDetailsStep": "2. ಪ್ರಮಾಣಪತ್ರ ವಿವರಗಳು ಮತ್ತು ಸಂಸ್ಥೆಯ ಬ್ರ್ಯಾಂಡಿಂಗ್",
+    "instAnalyticsReports": "ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದಾದ ಸಂಸ್ಥೆಯ ವರದಿಗಳು",
+    "instAnalyticsMonthly": "ಮಾಸಿಕ ವಿತರಣೆ, ಬ್ಲಾಕ್‌ಚೈನ್ ಮತ್ತು ರದ್ದತಿ",
+    "instAnalyticsDept": "ವಿಭಾಗದ ಪ್ರಕಾರ ಪ್ರಮಾಣಪತ್ರಗಳು",
+    "instAnalyticsChain": "ಬ್ಲಾಕ್‌ಚೈನ್ ನೋಂದಣಿ ಪ್ರವೃತ್ತಿಗಳು",
+    "instAnalyticsBatch": "ಬ್ಯಾಚ್ ಸಂಸ್ಕರಣಾ ಕಾರ್ಯಕ್ಷಮತೆ",
+    "instWalletHistory": "ವಾಲೆಟ್ ನೋಂದಣಿ ಇತಿಹಾಸ",
+    "instChainTxs": "ಸಂಸ್ಥೆಯ ಬ್ಲಾಕ್‌ಚೈನ್ ವಹಿವಾಟುಗಳು",
+    "instLegacyDocs": "ಸಲ್ಲಿಸಿದ ದಾಖಲೆಗಳು",
+    "instLegacyAudit": "ಆಡಿಟ್ ಟ್ರೇಲ್",
+    "instRevInitiate": "ಪ್ರಮಾಣಪತ್ರ ರದ್ದತಿ ಪ್ರಾರಂಭಿಸಿ",
+    "instRevList": "ರದ್ದತಿ ವಿನಂತಿಗಳು ಮತ್ತು ಆನ್-ಚೈನ್ ಸ್ಥಿತಿ",
+    "studentImportTitle": "Excel (.xlsx) ಮತ್ತು CSV ವಿದ್ಯಾರ್ಥಿ ಆಮದು",
+    "studentLegacyTitle": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರಗಳು",
+    "studentLegacyFormTitle": "ಸಾಂಸ್ಥಿಕ ಪರಿಶೀಲನೆಗಾಗಿ ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಸಲ್ಲಿಸಿ",
+    "studentLegacyAttached": "ಲಗತ್ತಿಸಿದ ದಾಖಲೆಗಳು",
+    "studentLegacyQrTitle": "ಹಳೆಯ ಪರಿಶೀಲನಾ QR ಕೋಡ್",
+    "instDashProfile": "ಸಂಸ್ಥೆಯ ಪ್ರೊಫೈಲ್ ಮತ್ತು ಖಾತೆ ಮಾಹಿತಿ",
+    "instDashResubmit": "ವಿವರಗಳನ್ನು ಸರಿಪಡಿಸಿ ಮರುಸಲ್ಲಿಸಿ",
+    "instDashUploadDoc": "ಪೋಷಕ ದಾಖಲೆ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+    "instDashSubmittedDocs": "ಸಲ್ಲಿಸಿದ ದಾಖಲೆಗಳು",
+    "instDashReps": "ಅಧಿಕೃತ ಪ್ರತಿನಿಧಿಗಳು",
+    "instDashInviteRep": "ಪ್ರತಿನಿಧಿಯನ್ನು ಆಹ್ವಾನಿಸಿ",
+    "instDashVerHistory": "ಪರಿಶೀಲನೆ ಇತಿಹಾಸ",
+    "instDashLogs": "ಸಂಸ್ಥೆಯ ಚಟುವಟಿಕೆ ಲಾಗ್‌ಗಳು",
+    "studentDashProfiles": "ಪರಿಶೀಲಿಸಿದ ಶೈಕ್ಷಣಿಕ ಪ್ರೊಫೈಲ್‌ಗಳು",
+    "studentDashLinkRecord": "ಸಾಂಸ್ಥಿಕ ವಿದ್ಯಾರ್ಥಿ ದಾಖಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿ ಲಿಂಕ್ ಮಾಡಿ",
+    "employerBreakdown": "ಪರಿಶೀಲನಾ ಫಲಿತಾಂಶ ವಿಂಗಡಣೆ",
+    "employerHistoryBox": "ನಿಮ್ಮ ಖಾಸಗಿ ಪರಿಶೀಲನಾ ಇತಿಹಾಸ",
+    "employerReceiptsBox": "ನಿಮ್ಮ ಪರಿಶೀಲನಾ ರಸೀದಿಗಳು",
+    "employerLegacyInfo": "ಹಳೆಯ ಪ್ರಮಾಣಪತ್ರ ಪರಿಶೀಲನೆ ಹೇಗೆ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತದೆ",
+    "securityRecoveryHeading": "ನಿಮ್ಮ ಏಕ-ಬಳಕೆ ಮರುಪಡೆಯುವಿಕೆ ಕೋಡ್‌ಗಳನ್ನು ಈಗಲೇ ಉಳಿಸಿ",
+    "securityEnrollHeading": "ದೃಢೀಕರಣ ಅಪ್ಲಿಕೇಶನ್ ನೋಂದಣಿ ದೃಢೀಕರಿಸಿ",
+    "securitySessionControls": "ಸಕ್ರಿಯ ಸೆಷನ್ ನಿಯಂತ್ರಣಗಳು",
+    "securitySignOutAll": "ಎಲ್ಲಾ ಸೆಷನ್‌ಗಳಿಂದ ಸೈನ್ ಔಟ್ ಮಾಡಿ",
+    "securityRefreshStatus": "ಸ್ಥಿತಿ ನವೀಕರಿಸಿ"
+  }
+}

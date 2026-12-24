@@ -4,6 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.i18n.languages import normalize_language_code
+from app.i18n.translator import get_email_localized_chrome, localize_notification_for_type
 from app.models.enums import NotificationType, UserRole
 from app.models.institution import Institution, InstitutionRepresentative
 from app.models.notification import Notification
@@ -38,30 +40,44 @@ def create_notification(
     message: str,
     institution_id: uuid.UUID | None = None,
 ) -> Notification:
+    recipient = db.get(User, user_id)
+    recipient_lang = normalize_language_code(recipient.preferred_language if recipient else "en")
+    loc_title, loc_message = localize_notification_for_type(
+        notification_type,
+        lang=recipient_lang,
+        fallback_title=title,
+        fallback_message=message,
+    )
+
     notif = Notification(
         user_id=user_id,
         institution_id=institution_id,
         notification_type=notification_type,
-        title=title[:200],
-        message=message,
+        title=loc_title[:200],
+        message=loc_message,
         is_read=False,
     )
     db.add(notif)
 
     if settings.EMAIL_ENABLED and notification_type in EMAIL_NOTIFICATION_TYPES:
-        recipient = db.get(User, user_id)
         if recipient and recipient.is_active and recipient.email:
+            chrome = get_email_localized_chrome(
+                recipient_lang,
+                recipient_name=recipient.full_name,
+                action_title=loc_title,
+            )
             queue_email(
                 db,
                 recipient_email=recipient.email,
-                subject=f"CertiChain: {title[:180]}",
+                subject=chrome["subject"],
                 template_name=notification_type.value.lower(),
-                greeting=f"Hello {recipient.full_name},",
-                body_lines=[message],
-                cta_label="Open CertiChain Portal",
+                greeting=chrome["greeting"],
+                body_lines=[loc_message],
+                cta_label=chrome["cta_label"],
                 cta_url=f"{settings.FRONTEND_BASE_URL.rstrip('/')}/login",
                 related_entity_type="notification",
                 related_entity_id=institution_id or user_id,
+                lang=recipient_lang,
             )
 
     return notif

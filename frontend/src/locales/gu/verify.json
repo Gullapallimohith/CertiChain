@@ -1,0 +1,195 @@
+{
+  "page": {
+    "badge": "શૂન્ય ગેસ ફી • લોગિન જરૂરી નથી • ગોપનીયતા-સુરક્ષિત જાહેર ચકાસણી",
+    "title": "જાહેર પ્રમાણપત્ર ચકાસણી",
+    "subtitle": "પ્રમાણપત્ર ID, લાઇવ કેમેરા QR સ્કેન, PDF અપલોડ અથવા QR છબી દ્વારા PostgreSQL અને CertificateRegistry પર ચકાસો.",
+    "validateReceiptBtn": "રસીદ ચકાસો",
+    "tabs": {
+      "id": "પ્રમાણપત્ર ID દાખલ કરો",
+      "camera": "QR કોડ સ્કેન કરો",
+      "pdf": "PDF અપલોડ કરો",
+      "qrImage": "QR છબી અપલોડ કરો"
+    },
+    "idPlaceholder": "પ્રમાણપત્ર ID દાખલ કરો (દા.ત. CC-2026-HIT2026-...)",
+    "verifyBtn": "પ્રમાણપત્ર ચકાસો",
+    "verifyingBtn": "ચકાસણી ચાલુ છે...",
+    "idHint": "ID અથવા QR તપાસ માત્ર બ્લોકચેન નોંધણીની પુષ્ટિ કરે છે. દસ્તાવેજ અખંડિતતા માટે મૂળ PDF અપલોડ કરો.",
+    "pdfUploadTitle": "પ્રમાણપત્ર PDF ફાઇલ પસંદ કરો અથવા છોડો",
+    "pdfUploadSubtitle": "મેમરીમાં જ SHA-256 ગણાય છે — ચકાસણી PDF સર્વર પર સાચવવામાં આવતી નથી.",
+    "pdfCodeOptional": "પ્રમાણપત્ર ID (નોંધાયેલ હેશ સરખાવવા માટે વૈકલ્પિક)",
+    "verifyPdfBtn": "PDF અખંડિતતા ચકાસો",
+    "choosePdfFile": "PDF ફાઇલ પસંદ કરો",
+    "selectedFile": "પસંદ કરેલ ફાઇલ",
+    "missingIdError": "કૃપા કરીને પહેલાં CertiChain પ્રમાણપત્ર ID દાખલ કરો.",
+    "missingPdfError": "કૃપા કરીને પહેલાં .pdf પ્રમાણપત્ર ફાઇલ પસંદ કરો.",
+    "networkError": "નેટવર્ક અથવા સર્વર ભૂલને કારણે ચકાસણી નિષ્ફળ ગઈ."
+  },
+  "scanner": {
+    "cameraLabel": "કેમેરા ઉપકરણ",
+    "startCamera": "કેમેરા શરૂ કરો",
+    "stopCamera": "કેમેરા બંધ કરો",
+    "switchCamera": "કેમેરા બદલો",
+    "flashlightOn": "ફ્લેશ ચાલુ",
+    "flashlightOff": "ફ્લેશ બંધ",
+    "scanningHint": "CertiChain QR કોડ ફ્રેમની અંદર રાખો. ઓળખ થતાં જ કેમેરા આપોઆપ બંધ થઈ જશે.",
+    "cameraStopped": "કેમેરા બંધ છે. સ્કેન કરવા માટે કેમેરા શરૂ કરો દબાવો.",
+    "qrImageHint": "CertiChain QR કોડ ધરાવતી PNG, JPG અથવા સ્ક્રીનશોટ છબી અપલોડ કરો.",
+    "chooseQrImage": "QR છબી અપલોડ કરો",
+    "mobileHttpsNotice": "કેમેરા સૂચના: અસુરક્ષિત http:// સ્થાનિક IP પર મોબાઇલ બ્રાઉઝર કેમેરા બ્લોક કરી શકે છે. HTTPS અથવા localhost વાપરો, અથવા QR છબી / ID પસંદ કરો.",
+    "errors": {
+      "permissionDenied": "કેમેરા પરવાનગી નકારાઈ. બ્રાઉઝર સેટિંગ્સમાં મંજૂરી આપો અથવા QR છબી અપલોડ કરો.",
+      "noCamera": "આ ઉપકરણ પર કોઈ કેમેરા મળ્યો નથી. QR છબી અપલોડ કરો અથવા ID દાખલ કરો.",
+      "cameraInUse": "કેમેરા અન્ય એપ દ્વારા ઉપયોગમાં છે. તેને બંધ કરો અથવા QR છબી વાપરો.",
+      "browserRestricted": "બ્રાઉઝર સુરક્ષા નીતિ દ્વારા કેમેરા અવરોધિત છે (HTTPS અથવા localhost જરૂરી).",
+      "invalidQr": "QR કોડ વંચાયો છે, પરંતુ તે માન્ય CertiChain ચકાસણી કોડ નથી.",
+      "unsupportedQr": "QR કોડમાં બાહ્ય URL મળ્યું. CertiChain અજાણ્યા બાહ્ય લિંક્સ આપોઆપ ખોલતું નથી.",
+      "noQrInImage": "પસંદ કરેલ છબીમાં વાંચી શકાય તેવો QR કોડ મળ્યો નથી. સ્પષ્ટ છબી અજમાવો."
+    }
+  },
+  "stepper": {
+    "title": "લાઇવ ચકાસણી પગલાં",
+    "steps": {
+      "record_lookup": "પ્રમાણપત્ર રેકોર્ડ શોધ",
+      "institution_validation": "સંસ્થા રેકોર્ડ માન્યતા",
+      "blockchain_verification": "બ્લોકચેન રેકોર્ડ ચકાસણી",
+      "document_integrity": "દસ્તાવેજ અખંડિતતા ચકાસણી",
+      "final_result": "અંતિમ ચકાસણી પરિણામ"
+    },
+    "statusTags": {
+      "COMPLETED": "ચકાસાયેલ",
+      "FAILED": "નિષ્ફળ",
+      "PENDING": "બાકી",
+      "SKIPPED": "ચકાસાયેલ નથી",
+      "NOT_CHECKED": "ચકાસાયેલ નથી"
+    }
+  },
+  "result": {
+    "statuses": {
+      "DOCUMENT_INTEGRITY_VERIFIED": {
+        "heading": "ચકાસાયેલ (VERIFIED)",
+        "badge": "બ્લોકચેન અને PDF ચકાસાયેલ",
+        "explanation": "પ્રમાણપત્ર બ્લોકચેન પર નોંધાયેલ છે અને અપલોડ કરેલા દસ્તાવેજનો હેશ નોંધાયેલા હેશ સાથે મેળ ખાય છે."
+      },
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": {
+        "heading": "બ્લોકચેન નોંધણીની પુષ્ટિ થઈ",
+        "badge": "બ્લોકચેન પુષ્ટ • PDF ચકાસાયેલ નથી",
+        "explanation": "બ્લોકચેન નોંધણીની પુષ્ટિ થઈ ગઈ છે. દસ્તાવેજની અખંડિતતા ચકાસવા માટે મૂળ PDF અપલોડ કરો."
+      },
+      "DOCUMENT_HASH_MISMATCH": {
+        "heading": "છેડછાડ થયેલ (TAMPERED)",
+        "badge": "હેશ મેળ ખાતો નથી",
+        "explanation": "અપલોડ કરેલો દસ્તાવેજ બ્લોકચેન પર નોંધાયેલા મૂળ પ્રમાણપત્ર સાથે મેળ ખાતો નથી."
+      },
+      "CERTIFICATE_REVOKED": {
+        "heading": "રદ કરાયેલ (REVOKED)",
+        "badge": "સત્તાવાર રીતે રદ",
+        "explanation": "આ પ્રમાણપત્ર સત્તાવાર રીતે રદ કરવામાં આવ્યું છે અને હવે માન્ય નથી."
+      },
+      "BLOCKCHAIN_REGISTRATION_PENDING": {
+        "heading": "બાકી (PENDING)",
+        "badge": "બ્લોકચેન પુષ્ટિ બાકી",
+        "explanation": "આ પ્રમાણપત્ર સંસ્થાકીય ચકાસણી અથવા બ્લોકચેન પુષ્ટિની રાહ જોઈ રહ્યું છે."
+      },
+      "PENDING_BLOCKCHAIN_REGISTRATION": {
+        "heading": "બાકી (PENDING)",
+        "badge": "બ્લોકચેન પુષ્ટિ બાકી",
+        "explanation": "આ પ્રમાણપત્ર સંસ્થાકીય ચકાસણી અથવા બ્લોકચેન પુષ્ટિની રાહ જોઈ રહ્યું છે."
+      },
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": {
+        "heading": "બાકી (PENDING)",
+        "badge": "સંસ્થા ચકાસાયેલ • બ્લોકચેન બાકી",
+        "explanation": "જારી કરનાર સંસ્થા દ્વારા ચકાસાયેલ; બ્લોકચેન પુષ્ટિની રાહ છે."
+      },
+      "LEGACY_VERIFICATION_PENDING": {
+        "heading": "બાકી (PENDING)",
+        "badge": "સંસ્થાકીય સમીક્ષા બાકી",
+        "explanation": "આ જૂનું પ્રમાણપત્ર સંસ્થાકીય ચકાસણીની રાહ જોઈ રહ્યું છે."
+      },
+      "CERTIFICATE_NOT_FOUND": {
+        "heading": "મળ્યું નથી (NOT FOUND)",
+        "badge": "કોઈ રેકોર્ડ નથી",
+        "explanation": "CertiChain માં કોઈ મેળ ખાતો પ્રમાણપત્ર રેકોર્ડ મળ્યો નથી."
+      },
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": {
+        "heading": "ચકાસણી અનુપલબ્ધ",
+        "badge": "સેવા અસ્થાયી રૂપે અનુપલબ્ધ",
+        "explanation": "જરૂરી સેવા અસ્થાયી રૂપે અનુપલબ્ધ હોવાથી ચકાસણી પૂર્ણ થઈ શકી નથી."
+      },
+      "VERIFICATION_REQUIRES_RECONCILIATION": {
+        "heading": "ચકાસણી અનુપલબ્ધ",
+        "badge": "સમાધાન જરૂરી",
+        "explanation": "જરૂરી સેવામાં સમાધાનની જરૂર હોવાથી ચકાસણી પૂર્ણ થઈ શકી નથી."
+      },
+      "LEGACY_VERIFICATION_REJECTED": {
+        "heading": "નામંજૂર (REJECTED)",
+        "badge": "જૂનો દાવો નામંજૂર",
+        "explanation": "સંસ્થાકીય સમીક્ષા દરમિયાન આ જૂના પ્રમાણપત્રનો દાવો નામંજૂર કરવામાં આવ્યો હતો."
+      }
+    },
+    "qrOnlyWarningTitle": "દસ્તાવેજ અખંડિતતા ચકાસાયેલ નથી",
+    "qrOnlyWarningBody": "QR કોડ અથવા ID માત્ર બ્લોકચેન અસ્તિત્વની પુષ્ટિ કરે છે. ફાઇલમાં ફેરફાર નથી થયો તે સાબિત કરવા મૂળ PDF અપલોડ કરો.",
+    "uploadPdfAction": "હવે PDF અપલોડ કરો",
+    "devNetworkTitle": "સ્થાનિક ડેવલપમેન્ટ બ્લોકચેન સૂચના",
+    "devNetworkBody": "સ્થાનિક ટેસ્ટ નેટવર્ક (Chain ID {{chainId}}) પર ચકાસાયેલ. Ethereum Mainnet નથી.",
+    "summarySection": "ચકાસાયેલ પ્રમાણપત્ર સારાંશ",
+    "fields": {
+      "certificateId": "પ્રમાણપત્ર ID",
+      "origin": "પ્રમાણપત્ર મૂળ",
+      "certificateType": "પ્રમાણપત્ર પ્રકાર",
+      "maskedStudent": "વિદ્યાર્થીનું નામ (છુપાવેલ)",
+      "institution": "આપનાર સંસ્થા",
+      "degreeCourse": "ડિગ્રી / કોર્સ",
+      "issueDate": "જારી તારીખ",
+      "instStatus": "સંસ્થાકીય ચકાસણી સ્થિતિ",
+      "chainStatus": "બ્લોકચેન નોંધણી સ્થિતિ",
+      "docStatus": "દસ્તાવેજ અખંડિતતા સ્થિતિ",
+      "verifiedAt": "ચકાસણી સમય (UTC)",
+      "revocationDate": "રદ કરવાની તારીખ",
+      "revocationCategory": "રદ શ્રેણી",
+      "supersededNote": "બદલાવ સ્થિતિ"
+    },
+    "originNative": "મૂળ CertiChain પ્રમાણપત્ર",
+    "originLegacy": "જૂનું પ્રમાણપત્ર (Legacy)",
+    "privacyFooter": "ગોપનીયતા સુરક્ષા: જાહેર દૃશ્યમાં વિદ્યાર્થીનું પૂરું નામ, નોંધણી નંબર અને ખાનગી ફાઇલો છુપાવવામાં આવે છે.",
+    "advancedToggleShow": "અદ્યતન બ્લોકચેન અને ક્રિપ્ટોગ્રાફિક પુરાવો જુઓ",
+    "advancedToggleHide": "અદ્યતન પુરાવો છુપાવો",
+    "advanced": {
+      "network": "બ્લોકચેન નેટવર્ક",
+      "contract": "CertificateRegistry કોન્ટ્રાક્ટ",
+      "txHash": "નોંધણી ટ્રાન્ઝેક્શન હેશ",
+      "blockNumber": "બ્લોક નંબર",
+      "regHash": "નોંધાયેલ SHA-256 હેશ",
+      "upHash": "અપલોડ કરેલ PDF નો SHA-256 હેશ",
+      "method": "ચકાસણી પદ્ધતિ"
+    },
+    "receiptBoxTitle": "ક્રિપ્ટોગ્રાફિક ચકાસણી રસીદ ડાઉનલોડ કરો (PDF)",
+    "receiptLanguageLabel": "રસીદની ભાષા",
+    "receiptModeLabel": "રસીદ આવૃત્તિ",
+    "modes": {
+      "selected": "પસંદ કરેલ ભાષા ({{lang}})",
+      "bilingual": "દ્વિભાષી ({{lang}} + English)",
+      "english": "ફક્ત English"
+    },
+    "downloadReceiptBtn": "ચકાસણી રસીદ ડાઉનલોડ કરો",
+    "generatingReceipt": "હસ્તાક્ષરિત PDF રસીદ તૈયાર થઈ રહી છે...",
+    "receiptIssued": "રસીદ {{code}} જારી અને ડાઉનલોડ થઈ",
+    "validateReceiptLink": "ઓનલાઇન રસીદ ચકાસો",
+    "verifyAnother": "બીજું પ્રમાણપત્ર ચકાસો"
+  },
+  "receiptValidation": {
+    "badge": "ક્રિપ્ટોગ્રાફિક રસીદ અધિકૃતતા તપાસનાર",
+    "title": "ચકાસણી રસીદ માન્ય કરો",
+    "subtitle": "HMAC સહી અને લાઇવ સ્થિતિ સાથે સરખાવવા રસીદ ID (RCP-...) દાખલ કરો.",
+    "placeholder": "રસીદ ID દાખલ કરો (દા.ત. RCP-2026-...)",
+    "validateBtn": "રસીદ ચકાસો",
+    "checking": "તપાસ ચાલુ છે...",
+    "authenticTitle": "અધિકૃત સર્વર રસીદ",
+    "tamperedTitle": "છેડછાડ થયેલ અથવા અમાન્ય રસીદ",
+    "statusChangedBanner": "લાઇવ સ્થિતિ અપડેટ: આ રસીદ બન્યા પછી પ્રમાણપત્રની સ્થિતિ બદલાઈ છે.",
+    "statusUnchangedBanner": "લાઇવ તપાસ સુસંગત: વર્તમાન સ્થિતિ ઐતિહાસિક રસીદ સાથે મેળ ખાય છે.",
+    "historicalSection": "ઐતિહાસિક સ્નેપશોટ",
+    "liveSection": "વર્તમાન લાઇવ સ્થિતિ",
+    "downloadLanguageLabel": "રસીદ ભાષા / આવૃત્તિ ડાઉનલોડ",
+    "downloadPdfBtn": "PDF રસીદ ડાઉનલોડ કરો"
+  }
+}

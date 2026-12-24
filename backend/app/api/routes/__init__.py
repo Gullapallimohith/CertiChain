@@ -8,6 +8,7 @@ from app.api.routes import (
     batches,
     blockchain,
     certificates,
+    i18n,
     institutions,
     legacy,
     notifications,
@@ -19,6 +20,7 @@ from app.api.routes import (
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
+api_router.include_router(i18n.router)
 api_router.include_router(users.router)
 api_router.include_router(institutions.router)
 api_router.include_router(students.router)

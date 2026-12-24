@@ -1,0 +1,195 @@
+{
+  "verification": {
+    "labels": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "सत्यापित",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "ब्लॉकचेन नोंदणी निश्चित झाली",
+      "DOCUMENT_HASH_MISMATCH": "छेडछाड केलेले (TAMPERED)",
+      "CERTIFICATE_REVOKED": "रद्द केलेले",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "ब्लॉकचेन नोंदणी प्रलंबित",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "ब्लॉकचेन नोंदणी प्रलंबित",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "संस्थेने तपासले — ब्लॉकचेन प्रलंबित",
+      "LEGACY_VERIFICATION_PENDING": "संस्थेची तपासणी प्रलंबित",
+      "CERTIFICATE_NOT_FOUND": "आढळले नाही",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "सत्यापन अनुपलब्ध",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "सत्यापनासाठी समन्वय आवश्यक",
+      "LEGACY_VERIFICATION_REJECTED": "नाकारले"
+    },
+    "messages": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "प्रमाणपत्र ब्लॉकचेनवर नोंदणीकृत आहे आणि अपलोड केलेल्या दस्तऐवजाचा हॅश नोंदणीकृत हॅशशी जुळतो.",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "ब्लॉकचेन नोंदणी निश्चित झाली आहे. दस्तऐवजाची अखंडता तपासण्यासाठी मूळ PDF अपलोड करा.",
+      "DOCUMENT_HASH_MISMATCH": "अपलोड केलेला दस्तऐवज ब्लॉकचेनवर नोंदणीकृत मूळ प्रमाणपत्राशी जुळत नाही.",
+      "CERTIFICATE_REVOKED": "हे प्रमाणपत्र अधिकृतपणे रद्द करण्यात आले आहे आणि आता ते वैध नाही.",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "हे प्रमाणपत्र संस्थेच्या सत्यापनाची किंवा ब्लॉकचेन पुष्टीची प्रतीक्षा करत आहे.",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "हे प्रमाणपत्र संस्थेच्या सत्यापनाची किंवा ब्लॉकचेन पुष्टीची प्रतीक्षा करत आहे.",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "जारी करणाऱ्या संस्थेद्वारे सत्यापित; ब्लॉकचेन पुष्टीची प्रतीक्षा आहे.",
+      "LEGACY_VERIFICATION_PENDING": "हे जुने (Legacy) प्रमाणपत्र संस्थेच्या सत्यापनाची प्रतीक्षा करत आहे.",
+      "CERTIFICATE_NOT_FOUND": "CertiChain मध्ये कोणतेही जुळणारे प्रमाणपत्र रेकॉर्ड आढळले नाही.",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "आवश्यक सेवा तात्पुरती अनुपलब्ध असल्याने सत्यापन पूर्ण करता आले नाही.",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "आवश्यक सेवेमध्ये समन्वय आवश्यक असल्याने सत्यापन पूर्ण करता आले नाही.",
+      "LEGACY_VERIFICATION_REJECTED": "संस्थात्मक पुनरावलोकनादरम्यान हा जुन्या प्रमाणपत्राचा दावा नाकारण्यात आला."
+    },
+    "origin": {
+      "NATIVE": "मूळ CertiChain प्रमाणपत्र",
+      "LEGACY": "जुने (Legacy) प्रमाणपत्र"
+    }
+  },
+  "steps": {
+    "labels": {
+      "record_lookup": "प्रमाणपत्र रेकॉर्ड शोध",
+      "institution_validation": "संस्था रेकॉर्ड प्रमाणीकरण",
+      "blockchain_verification": "ब्लॉकचेन रेकॉर्ड सत्यापन",
+      "document_integrity": "दस्तऐवज अखंडता सत्यापन",
+      "final_result": "अंतिम सत्यापन निकाल"
+    },
+    "details": {
+      "record_lookup": {
+        "COMPLETED": "CertiChain मध्ये प्रमाणपत्र रेकॉर्ड आढळले.",
+        "FAILED": "जुळणारे प्रमाणपत्र रेकॉर्ड आढळले नाही."
+      },
+      "institution_validation": {
+        "COMPLETED": "प्रमाणपत्र जारी करणाऱ्या संस्थेचे रेकॉर्ड प्रमाणित झाले.",
+        "PENDING": "संस्थेच्या प्रमाणीकरणाची प्रतीक्षा आहे.",
+        "FAILED": "जारी करणाऱ्या संस्थेचे प्रमाणीकरण अयशस्वी झाले.",
+        "SKIPPED": "संस्था प्रमाणीकरण वगळले."
+      },
+      "blockchain_verification": {
+        "COMPLETED": "ब्लॉकचेनवर स्मार्ट कॉन्ट्रॅक्ट नोंद सत्यापित झाली.",
+        "PENDING": "ब्लॉकचेन नोंदणी पुष्टीची प्रतीक्षा आहे.",
+        "FAILED": "ब्लॉकचेन सत्यापन अयशस्वी झाले किंवा नोड अनुपलब्ध आहे.",
+        "SKIPPED": "ब्लॉकचेन तपासणी वगळली."
+      },
+      "document_integrity": {
+        "COMPLETED": "अपलोड केलेल्या PDF चा SHA-256 नोंदणीकृत ब्लॉकचेन हॅशशी जुळतो.",
+        "FAILED": "अपलोड केलेल्या PDF चा SHA-256 नोंदणीकृत हॅशशी जुळत नाही.",
+        "SKIPPED": "कोणताही PDF अपलोड केलेला नाही; दस्तऐवजाची बाइट अखंडता तपासली नाही."
+      },
+      "final_result": {
+        "COMPLETED": "{verification_label}",
+        "PENDING": "{verification_label}",
+        "FAILED": "{verification_label}"
+      }
+    }
+  },
+  "receipt": {
+    "title": "CertiChain सत्यापन पावती",
+    "subtitle": "सार्वत्रिक ब्लॉकचेन-आधारित प्रमाणपत्र सत्यापन मंच",
+    "receipt_id": "पावती क्रमांक (Receipt ID)",
+    "verified_utc": "सत्यापन वेळ (UTC)",
+    "overall_status": "एकूण स्थिती",
+    "authenticity": "पावती स्वाक्षरी",
+    "authenticity_valid": "अधिकृत (HMAC सत्यापित)",
+    "authenticity_invalid": "छेडछाड इशारा (स्वाक्षरी जुळत नाही)",
+    "qr_warning": "दस्तऐवजाची अखंडता तपासली नाही: PDF अपलोड न करता फक्त ID / QR द्वारे तपासले.",
+    "dev_warning": "विकास नेटवर्क सूचना: स्थानिक चाचणी ब्लॉकचेनवर (Chain ID {chain_id}) सत्यापित, Ethereum Mainnet वर नाही.",
+    "section_cert": "1. प्रमाणपत्र माहिती (गोपनीयता धोरण)",
+    "section_ver": "2. सत्यापन तपशील आणि ब्लॉकचेन पुरावा",
+    "section_auth": "3. सर्व्हर पावती अधिकृतता पुरावा",
+    "certificate_id": "प्रमाणपत्र क्रमांक (Certificate ID)",
+    "masked_student": "लपवलेले विद्यार्थी नाव",
+    "institution": "जारी करणारी संस्था",
+    "cert_type": "प्रमाणपत्र प्रकार",
+    "degree": "पदवी / अभ्यासक्रम",
+    "issue_date": "जारी दिनांक",
+    "origin": "प्रमाणपत्र मूळ",
+    "method": "सत्यापन पद्धत",
+    "inst_status": "संस्थात्मक सत्यापन",
+    "chain_status": "ब्लॉकचेन नोंदणी",
+    "doc_status": "दस्तऐवज अखंडता",
+    "rev_status": "रद्दबातल स्थिती",
+    "not_revoked": "रद्द केलेले नाही",
+    "revoked": "रद्द केलेले",
+    "network": "ब्लॉकचेन नेटवर्क",
+    "contract": "स्मार्ट कॉन्ट्रॅक्ट",
+    "tx_hash": "व्यवहार हॅश (Transaction Hash)",
+    "block_number": "ब्लॉक क्रमांक",
+    "reg_sha256": "नोंदणीकृत SHA-256 हॅश",
+    "up_sha256": "अपलोड केलेला PDF SHA-256 हॅश",
+    "not_uploaded": "अपलोड केलेले नाही (ID / QR शोध)",
+    "validation_url": "प्रमाणीकरण URL",
+    "snapshot_hash": "स्नॅपशॉट SHA-256",
+    "hmac_sig": "HMAC-SHA256 स्वाक्षरी",
+    "scan_qr_hint": "पावतीची अखंडता प्रमाणित करण्यासाठी आणि सद्य स्थितीशी तुलना करण्यासाठी QR कोड स्कॅन करा.",
+    "disclaimer": "ही पावती नमूद केलेल्या UTC वेळेतील सत्यापन स्नॅपशॉट जतन करते. प्लॅटफॉर्म सत्यापन हे सरकारी मान्यतेचा पर्याय नाही.",
+    "bilingual_note": "द्विभाषिक पावती आवृत्ती (इंग्रजी + स्थानिक भाषा)"
+  },
+  "receipt_validation": {
+    "authentic_message": "सर्व्हर HMAC-SHA256 स्वाक्षरी आणि स्नॅपशॉट डायजेस्ट सत्यापित झाले. पावतीतील मजकुरात बदल केलेला नाही.",
+    "tampered_message": "पावती अखंडता तपासणी अयशस्वी. जतन केलेला डेटा सर्व्हर क्रिप्टोग्राफिक स्वाक्षरीशी जुळत नाही."
+  },
+  "notifications": {
+    "APPROVED": {
+      "title": "संस्था अर्ज मंजूर झाला",
+      "message": "वॉलेट सत्यापन आणि प्रमाणपत्र वितरणासाठी तुमची संस्था CertiChain वर मंजूर झाली आहे."
+    },
+    "REJECTED": {
+      "title": "संस्था अर्ज नाकारला",
+      "message": "पुन्हा सादर करण्यापूर्वी तुमच्या संस्थेच्या अर्जात दुरुस्त्या आवश्यक आहेत."
+    },
+    "SUSPENDED": {
+      "title": "संस्थेचे प्रमाणपत्र वितरण अधिकार निलंबित",
+      "message": "नवीन प्रमाणपत्र वितरण तात्पुरते बंद आहे; पूर्वी जारी केलेली प्रमाणपत्रे वैध राहतील."
+    },
+    "REACTIVATED": {
+      "title": "संस्थेचे प्रमाणपत्र वितरण पुन्हा सक्रिय झाले",
+      "message": "तुमची संस्था CertiChain वर पुन्हा सक्रिय करण्यात आली आहे."
+    },
+    "DOCUMENTS_REQUESTED": {
+      "title": "पूरक कागदपत्रे मागवली आहेत",
+      "message": "तुमच्या संस्थेसाठी सुपर ॲडमिनने अद्ययावत कागदपत्रे किंवा स्पष्टीकरण मागवले आहे."
+    },
+    "CERTIFICATE_AVAILABLE": {
+      "title": "प्रमाणपत्र जारी झाले",
+      "message": "नवीन प्रमाणपत्र तयार झाले आहे आणि तुमच्या विद्यार्थी वॉलेटमध्ये उपलब्ध आहे."
+    },
+    "CERTIFICATE_BLOCKCHAIN_REGISTERED": {
+      "title": "प्रमाणपत्र ऑन-चेन निश्चित झाले",
+      "message": "तुमच्या प्रमाणपत्राचा SHA-256 डायजेस्ट CertificateRegistry वर निश्चित झाला आहे."
+    },
+    "LEGACY_INSTITUTION_VERIFIED": {
+      "title": "जुने प्रमाणपत्र संस्थेने मंजूर केले",
+      "message": "तुमचे जुने प्रमाणपत्र सादरीकरण संस्थेने सत्यापित केले आहे."
+    },
+    "LEGACY_REQUEST_REJECTED": {
+      "title": "जुन्या प्रमाणपत्राची विनंती नाकारली",
+      "message": "तुमच्या जुन्या प्रमाणपत्र सत्यापनाची विनंती नाकारण्यात आली आहे."
+    },
+    "LEGACY_ADDITIONAL_INFO_REQUIRED": {
+      "title": "अतिरिक्त माहिती आवश्यक",
+      "message": "पुनरावलोकन करणाऱ्या संस्थेने तुमच्या जुन्या विनंतीसाठी अतिरिक्त पुरावा मागवला आहे."
+    },
+    "LEGACY_BLOCKCHAIN_REGISTERED": {
+      "title": "जुने प्रमाणपत्र ऑन-चेन नोंदणीकृत",
+      "message": "तुमच्या सत्यापित जुन्या प्रमाणपत्राचा हॅश ब्लॉकचेनवर निश्चित झाला आहे."
+    },
+    "REVOCATION_CONFIRMED": {
+      "title": "प्रमाणपत्र रद्दबातल निश्चित झाले",
+      "message": "प्रमाणपत्र रद्द करण्याची प्रक्रिया ब्लॉकचेनवर निश्चित झाली आहे."
+    }
+  },
+  "emails": {
+    "brand": "CertiChain ट्रस्ट प्लॅटफॉर्म",
+    "subject_prefix": "CertiChain",
+    "greeting": "नमस्कार {name},",
+    "cta_label": "CertiChain पोर्टल उघडा",
+    "footer": "CertiChain कडून स्वयंचलित सूचना. पासवर्ड, OTP किंवा खाजगी की कधीही शेअर करू नका."
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "अवैध ईमेल किंवा पासवर्ड.",
+    "AUTH_ACCOUNT_DISABLED": "हे खाते निष्क्रिय केले आहे. कृपया प्रशासकाशी संपर्क साधा.",
+    "AUTH_ACCOUNT_LOCKED": "अनेक अयशस्वी लॉगिन प्रयत्न. कृपया नंतर पुन्हा प्रयत्न करा.",
+    "AUTH_MFA_REQUIRED": "टू-फॅक्टर ऑथेंटिकेशन (2FA) कोड आवश्यक आहे.",
+    "AUTH_INVALID_MFA": "अवैध ऑथेंटिकेटर OTP किंवा रिकव्हरी कोड.",
+    "AUTH_DUPLICATE_EMAIL": "या ईमेलसह खाते आधीच अस्तित्वात आहे.",
+    "AUTH_INVALID_REFRESH": "अवैध किंवा कालबाह्य सत्र. कृपया पुन्हा साइन इन करा.",
+    "WALLET_ADDRESS_MISMATCH": "जोडलेला वॉलेट पत्ता सत्यापन आव्हानाशी जुळत नाही.",
+    "WALLET_CHALLENGE_EXPIRED": "वॉलेट मालकी आव्हान कालबाह्य झाले. नवीन आव्हान विनंती करा.",
+    "WALLET_INSTITUTION_MISMATCH": "जोडलेले वॉलेट तुमच्या संस्थेच्या अधिकृत वॉलेटशी जुळत नाही.",
+    "CERT_NOT_FOUND": "प्रमाणपत्र रेकॉर्ड सापडले नाही.",
+    "INSTITUTION_NOT_APPROVED": "केवळ मंजूर झालेल्या संस्था ही कृती करू शकतात.",
+    "INSTITUTION_SUSPENDED": "निलंबित संस्था नवीन प्रमाणपत्रे जारी करू शकत नाहीत.",
+    "BLOCKCHAIN_RPC_UNAVAILABLE": "ब्लॉकचेन RPC नोड तात्पुरता अनुपलब्ध आहे.",
+    "UPLOAD_MALWARE_DETECTED": "मालवेअर सुरक्षा स्कॅनिंगने अपलोड केलेली फाइल नाकारली.",
+    "UPLOAD_INVALID_PDF": "फक्त वैध PDF फाइल्स स्वीकारल्या जातात.",
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "निवडलेली भाषा समर्थित नाही."
+  }
+}

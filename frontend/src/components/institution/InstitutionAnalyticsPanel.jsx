@@ -15,6 +15,7 @@ import {
   Legend,
 } from 'recharts'
 import { Users, Award, Blocks, Ban, Download, RefreshCw, BarChart3, Clock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import StatCard from '../common/StatCard'
 import EmptyState from '../common/EmptyState'
@@ -32,6 +33,7 @@ const EXPORT_OPTIONS = [
 ]
 
 export default function InstitutionAnalyticsPanel() {
+  const { t } = useTranslation('dashboards')
   const [data, setData] = useState(null)
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -186,7 +188,7 @@ export default function InstitutionAnalyticsPanel() {
 
       <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-sm font-bold text-slate-900">Downloadable Institutional Reports</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t('panels.instAnalyticsReports')}</h3>
           <p className="text-xs text-slate-600">
             CSV and Excel exports include formula-injection sanitization and audit logging.
           </p>
@@ -234,7 +236,7 @@ export default function InstitutionAnalyticsPanel() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">Monthly Issuance, Blockchain &amp; Revocation</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsMonthly')}</h3>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={c.monthly_issuance || []}>
@@ -252,7 +254,7 @@ export default function InstitutionAnalyticsPanel() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">Certificates by Department</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsDept')}</h3>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -269,7 +271,7 @@ export default function InstitutionAnalyticsPanel() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">Blockchain Registration Trends</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsChain')}</h3>
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={c.blockchain_trends || []}>
@@ -286,7 +288,7 @@ export default function InstitutionAnalyticsPanel() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">Batch Processing Performance</h3>
+            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsBatch')}</h3>
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={c.batch_performance || []}>

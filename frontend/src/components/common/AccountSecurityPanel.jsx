@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck, KeyRound, Lock, Copy, Check, AlertTriangle, LogOut, RefreshCw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 import ConfirmModal from './ConfirmModal'
+import LanguagePreferencesCard from './LanguagePreferencesCard'
 
 export default function AccountSecurityPanel({ onSessionInvalidated }) {
+  const { t } = useTranslation('dashboards')
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -138,6 +141,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
 
   return (
     <div className="space-y-6">
+      <LanguagePreferencesCard />
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
           {error}
@@ -154,7 +158,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2 text-amber-950">
               <AlertTriangle className="h-5 w-5 text-amber-700" />
-              <h3 className="text-sm font-bold">Save Your Single-Use Recovery Codes Now</h3>
+              <h3 className="text-sm font-bold">{t('panels.securityRecoveryHeading')}</h3>
             </div>
             <button
               type="button"
@@ -162,7 +166,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
               className="inline-flex items-center gap-1 rounded-lg bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white"
             >
               {copiedCodes ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedCodes ? 'Copied' : 'Copy Codes'}
+              {copiedCodes ? t('common:actions.copied') : t('common:actions.copy')}
             </button>
           </div>
           <p className="text-xs text-amber-900">
@@ -189,9 +193,9 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900">Two-Factor Authentication (TOTP MFA)</h2>
+              <h2 className="text-base font-bold text-slate-900">{t('security.title')}</h2>
               <p className="text-xs text-slate-500">
-                Protect privileged administrative and institution issuance actions with an authenticator app.
+                {t('security.subtitle')}
               </p>
             </div>
           </div>
@@ -203,7 +207,9 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
                   : 'bg-slate-100 text-slate-700 border border-slate-200'
               }`}
             >
-              {status.totp_enabled ? `Enabled (${status.recovery_codes_remaining} backup codes left)` : 'Disabled'}
+              {status.totp_enabled
+                ? `${t('security.mfaEnabled')} (${t('security.recoveryRemaining', { count: status.recovery_codes_remaining })})`
+                : t('security.mfaDisabled')}
             </span>
           )}
         </div>
@@ -219,7 +225,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
                 className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700"
               >
                 <KeyRound className="h-4 w-4" />
-                Enroll Authenticator App (TOTP)
+                {t('security.setupBtn')}
               </button>
             ) : (
               <form onSubmit={handleVerifyEnroll} className="grid gap-6 rounded-xl border border-indigo-100 bg-indigo-50/40 p-5 md:grid-cols-12">
@@ -235,7 +241,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
                   </code>
                 </div>
                 <div className="md:col-span-7 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900">Confirm Authenticator Enrollment</h3>
+                  <h3 className="text-sm font-bold text-slate-900">{t('panels.securityEnrollHeading')}</h3>
                   <p className="text-xs text-slate-600">
                     Scan the QR code in Google Authenticator, Authy, or 1Password, then confirm your password and the
                     6-digit code.
@@ -267,7 +273,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
                       type="submit"
                       className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                     >
-                      Verify &amp; Activate MFA
+                      {t('security.verifyEnrollBtn')}
                     </button>
                     <button
                       type="button"
@@ -303,7 +309,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
               onClick={() => setShowDisableConfirm(true)}
               className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
             >
-              Disable MFA
+              {t('security.disableBtn')}
             </button>
           </div>
         )}
@@ -313,11 +319,11 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
         <form onSubmit={handleChangePassword} className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">Change Password</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('security.changePasswordTitle')}</h3>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-semibold text-slate-700">Current Password *</label>
+              <label className="block text-xs font-semibold text-slate-700">{t('security.currentPassword')} *</label>
               <input
                 type="password"
                 required
@@ -327,7 +333,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700">New Password (8+ chars, upper, lower, digit) *</label>
+              <label className="block text-xs font-semibold text-slate-700">{t('security.newPassword')} *</label>
               <input
                 type="password"
                 required
@@ -340,7 +346,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
           </div>
           {status?.totp_enabled && (
             <div className="max-w-xs">
-              <label className="block text-xs font-semibold text-slate-700">Current Authenticator OTP *</label>
+              <label className="block text-xs font-semibold text-slate-700">{t('security.totpCode')} *</label>
               <input
                 type="text"
                 required
@@ -356,13 +362,13 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
             disabled={savingPw}
             className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
           >
-            {savingPw ? 'Updating Password...' : 'Update Password & Rotate Sessions'}
+            {savingPw ? t('shell.languagePrefs.savingBtn') : t('security.updatePasswordBtn')}
           </button>
         </form>
 
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Active Session Controls</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.securitySessionControls')}</h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               Invalidate every issued JWT and refresh token across all browsers immediately.
             </p>
@@ -374,7 +380,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Refresh Status
+              {t('panels.securityRefreshStatus')}
             </button>
             <button
               type="button"
@@ -382,7 +388,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
               className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign Out All Sessions
+              {t('panels.securitySignOutAll')}
             </button>
           </div>
         </div>

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import api, { IS_PHASE2_UI_PREVIEW, abortAndResetSessionRequests } from '../services/api'
 import { PREVIEW_USERS } from '../data/previewFixtures'
+import { changeAppLanguage } from '../i18n'
+import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/languages'
 
 const AuthContext = createContext(null)
 
@@ -12,6 +14,7 @@ function normalizeUserSummary(raw) {
     fullName: raw.full_name,
     role: raw.role,
     isActive: raw.is_active,
+    preferredLanguage: normalizeLanguageCode(raw.preferred_language, DEFAULT_LANGUAGE),
     lastLoginAt: raw.last_login_at,
     institutionId: raw.institution_id || null,
     institutionStatus: raw.institution_status || null,
@@ -37,6 +40,9 @@ export function AuthProvider({ children }) {
       const { data } = await api.get('/auth/me')
       const normalized = normalizeUserSummary(data)
       setAuthenticatedUser(normalized)
+      if (normalized?.preferredLanguage) {
+        await changeAppLanguage(normalized.preferredLanguage)
+      }
       return normalized
     } catch {
       localStorage.removeItem('certichain_access_token')
@@ -69,16 +75,29 @@ export function AuthProvider({ children }) {
     }
     const normalized = normalizeUserSummary(data.user)
     setAuthenticatedUser(normalized)
+    if (normalized?.preferredLanguage) {
+      await changeAppLanguage(normalized.preferredLanguage)
+    }
     return normalized
   }, [])
 
   const registerInstitution = useCallback(async (payload) => {
-    const { data } = await api.post('/auth/register-institution', payload)
+    const activeLang = normalizeLanguageCode(
+      typeof window !== 'undefined' ? window.localStorage.getItem(LANGUAGE_STORAGE_KEY) : null,
+      DEFAULT_LANGUAGE,
+    )
+    const { data } = await api.post('/auth/register-institution', {
+      preferred_language: activeLang,
+      ...payload,
+    })
     if (data.access_token) {
       localStorage.setItem('certichain_access_token', data.access_token)
     }
     const normalized = normalizeUserSummary(data.user)
     setAuthenticatedUser(normalized)
+    if (normalized?.preferredLanguage) {
+      await changeAppLanguage(normalized.preferredLanguage)
+    }
     return { user: normalized, raw: data }
   }, [])
 
@@ -89,8 +108,30 @@ export function AuthProvider({ children }) {
     }
     const normalized = normalizeUserSummary(data.user)
     setAuthenticatedUser(normalized)
+    if (normalized?.preferredLanguage) {
+      await changeAppLanguage(normalized.preferredLanguage)
+    }
     return normalized
   }, [])
+
+  const updatePreferredLanguage = useCallback(
+    async (nextLang, { persistRemote = true } = {}) => {
+      const norm = normalizeLanguageCode(nextLang, DEFAULT_LANGUAGE)
+      const meta = await changeAppLanguage(norm)
+      if (persistRemote && authenticatedUser) {
+        try {
+          await api.patch('/users/me/preferences', { preferred_language: norm })
+          setAuthenticatedUser((prev) => (prev ? { ...prev, preferredLanguage: norm } : prev))
+        } catch (err) {
+          if (!err?.canceled) {
+            throw err
+          }
+        }
+      }
+      return meta
+    },
+    [authenticatedUser],
+  )
 
   const logout = useCallback(async () => {
     const existingToken = localStorage.getItem('certichain_access_token')
@@ -138,6 +179,7 @@ export function AuthProvider({ children }) {
       registerInstitution,
       acceptRepresentativeInvite,
       refreshSession,
+      updatePreferredLanguage,
       logout,
       clearAuth: logout,
     }
@@ -150,6 +192,7 @@ export function AuthProvider({ children }) {
     registerInstitution,
     acceptRepresentativeInvite,
     refreshSession,
+    updatePreferredLanguage,
     logout,
   ])
 

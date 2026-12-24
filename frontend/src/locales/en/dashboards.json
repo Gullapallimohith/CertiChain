@@ -1,0 +1,305 @@
+{
+  "shell": {
+    "roleLabels": {
+      "admin": "Super Admin",
+      "institution": "Institution Workspace",
+      "student": "Student Wallet",
+      "employer": "Employer Verifier"
+    },
+    "workspaceStatus": "Connected Workspace",
+    "languagePrefs": {
+      "title": "Language & Regional Preferences",
+      "subtitle": "Choose your preferred CertiChain interface language. Preferences sync to PostgreSQL for authenticated accounts and across devices.",
+      "selectLabel": "Interface Language",
+      "directionLabel": "Text Layout Direction",
+      "ltrValue": "Left-to-Right (LTR)",
+      "rtlValue": "Right-to-Left (RTL)",
+      "samplePreview": "Localized Date & Number Formatting Preview",
+      "saveBtn": "Save Language Preference",
+      "savingBtn": "Saving Preference...",
+      "savedDb": "Saved to your PostgreSQL account profile and synchronized.",
+      "savedLocal": "Saved locally in browser storage.",
+      "errorSaving": "Failed to save language preference.",
+      "disclaimer": "Offline translation catalog active. Native-speaker review is recommended for regional academic nomenclature."
+    }
+  },
+  "security": {
+    "title": "Security & Two-Factor Authentication (TOTP MFA)",
+    "subtitle": "Manage password hygiene and RFC 6238 authenticator MFA for privileged operations.",
+    "mfaEnabled": "MFA Enabled",
+    "mfaDisabled": "MFA Disabled",
+    "mfaRecommended": "Strongly recommended for Super Admins, Institution Administrators, and Authorized Representatives.",
+    "recoveryRemaining": "Recovery codes remaining: {{count}}",
+    "setupBtn": "Enable Authenticator MFA",
+    "verifyEnrollBtn": "Confirm & Activate MFA",
+    "disableBtn": "Disable MFA",
+    "changePasswordTitle": "Change Account Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "totpCode": "Authenticator 6-Digit OTP",
+    "recoveryCode": "Recovery Code",
+    "updatePasswordBtn": "Update Password"
+  },
+  "admin": {
+    "nav": {
+      "overview": "Overview",
+      "institutions": "Institution Applications",
+      "blockchain": "Blockchain & Governance",
+      "revocations": "Revocations & Emergencies",
+      "legacy": "Legacy Monitoring",
+      "analytics": "Analytics & Reports",
+      "auditLogs": "Audit Logs",
+      "security": "Security & Language",
+      "systemHealth": "System Health"
+    },
+    "headerTitle": "Super Admin Governance Console",
+    "headerSubtitle": "Platform trust onboarding, smart contract institution authorization, revocation oversight, and compliance telemetry.",
+    "metrics": {
+      "totalInstitutions": "Total Institutions",
+      "pendingReview": "Pending & Under Review",
+      "approvedInstitutions": "Approved Institutions",
+      "rejectedSuspended": "Rejected / Suspended",
+      "totalCertificates": "Issued Certificates",
+      "onChainAnchored": "On-Chain Anchored",
+      "legacySubmissions": "Legacy Submissions",
+      "openReconciliations": "Open Reconciliations"
+    },
+    "institutions": {
+      "title": "Institution Trust Applications",
+      "searchPlaceholder": "Search institution name, code, or email...",
+      "statusFilter": "Filter Status",
+      "reviewBtn": "Review Application",
+      "actions": {
+        "markUnderReview": "Mark Under Review",
+        "requestCorrections": "Request Corrections / Docs",
+        "approve": "Approve Institution",
+        "reject": "Reject Application",
+        "suspend": "Suspend Institution",
+        "reactivate": "Reactivate Institution"
+      },
+      "reviewDrawerTitle": "Institution Trust Review",
+      "profileSection": "Institution Details",
+      "repSection": "Authorized Representative",
+      "docsSection": "Uploaded Supporting Documents",
+      "historySection": "Verification Audit History",
+      "disclaimerNote": "Reminder: Approving an institution on CertiChain authorizes platform onboarding only — it does not signify government accreditation."
+    },
+    "blockchain": {
+      "title": "Smart Contract Governance & Wallet Authorization",
+      "authorizeWallet": "Authorize On-Chain",
+      "suspendWallet": "Suspend On-Chain",
+      "reactivateWallet": "Reactivate On-Chain",
+      "syncHealth": "Refresh Node Health",
+      "txMonitor": "Transaction Monitor",
+      "reconcileQueue": "Chain Reconciliation Queue"
+    },
+    "revocations": {
+      "title": "Revocation Governance & Emergency Intervention",
+      "approveRevocation": "Approve & Anchor Revocation",
+      "rejectRevocation": "Reject Revocation Request",
+      "emergencyRevoke": "Emergency Super Admin Revoke"
+    }
+  },
+  "institution": {
+    "nav": {
+      "overview": "Trust Profile & Status",
+      "blockchain": "Blockchain & Wallet",
+      "students": "Student Management",
+      "certificates": "Certificate Studio",
+      "bulk": "Bulk Issuance",
+      "revocations": "Revocation Governance",
+      "legacy": "Legacy Reviews",
+      "analytics": "Analytics & Reports",
+      "documents": "Supporting Documents",
+      "representatives": "Representatives",
+      "timeline": "Verification Timeline",
+      "logs": "Activity Logs",
+      "security": "Security & Language"
+    },
+    "headerTitle": "Institution Credential Console",
+    "headerSubtitle": "Manage verified students, generate SHA-256 certificates, sign on-chain registrations, and review legacy claims.",
+    "statusBanners": {
+      "PENDING": {
+        "title": "Application Awaiting Super Admin Review",
+        "body": "Your registration documents are queued. Certificate issuance and wallet authorization remain locked until approved."
+      },
+      "UNDER_REVIEW": {
+        "title": "Application Currently Under Review",
+        "body": "Platform administrators are verifying your institutional identity and uploaded documents."
+      },
+      "APPROVED": {
+        "title": "CertiChain Approved Institution",
+        "body": "Your institution is verified on CertiChain for platform credential management. Verify & authorize your blockchain wallet to anchor certificates on-chain."
+      },
+      "REJECTED": {
+        "title": "Application Returned / Rejected",
+        "body": "Review Super Admin remarks below, update supporting documents, and resubmit for review."
+      },
+      "SUSPENDED": {
+        "title": "Issuing Privileges Suspended",
+        "body": "New certificate issuance and approvals are blocked. Previously issued certificates stay valid unless revoked, and you may submit revocation requests."
+      }
+    },
+    "wallet": {
+      "title": "Institutional Blockchain Wallet Ownership & Authorization",
+      "connectMetaMask": "Connect MetaMask Wallet",
+      "signChallenge": "Sign Ownership Challenge",
+      "connectedAddress": "Registered Wallet Address",
+      "ownershipStatus": "Ownership Verification",
+      "chainAuthStatus": "On-Chain Authorization",
+      "devWalletNotice": "Local Development Test Network: Never use publicly known Hardhat/Anvil keys on mainnet."
+    },
+    "students": {
+      "title": "Verified Student Directory",
+      "addStudent": "Add Student",
+      "importExcel": "Import Excel / CSV",
+      "downloadTemplate": "Download Sample Template",
+      "searchPlaceholder": "Search student name, reg no, roll no, or email...",
+      "inviteAccount": "Send Account Invite"
+    },
+    "certificates": {
+      "title": "Digital Certificate Studio",
+      "createDraft": "Create Certificate Draft",
+      "finalizePdf": "Finalize PDF & SHA-256",
+      "registerOnChain": "Register on Blockchain",
+      "downloadPdf": "Download Certificate PDF",
+      "replaceCert": "Issue Controlled Replacement",
+      "templatesTitle": "Choose Official Template"
+    },
+    "bulk": {
+      "title": "Bulk Certificate Generation & Blockchain Batching",
+      "startWizard": "Start Bulk Issuance Batch",
+      "uploadSpreadsheet": "Upload Bulk Spreadsheet (.xlsx / .csv)",
+      "processBatch": "Run Persistent Generation Batch",
+      "batchRegister": "Register Batch On-Chain"
+    },
+    "legacy": {
+      "title": "Legacy Certificate Verification Queue",
+      "approveBtn": "Approve Authentic Record",
+      "requestInfoBtn": "Request Additional Evidence",
+      "rejectBtn": "Reject Submission",
+      "registerChainBtn": "Anchor Original PDF On-Chain"
+    }
+  },
+  "student": {
+    "nav": {
+      "overview": "Credential Overview",
+      "certificates": "My Certificates",
+      "legacy": "Legacy Submissions",
+      "notifications": "Notifications",
+      "security": "Language & Security"
+    },
+    "headerTitle": "Student Credential Wallet",
+    "headerSubtitle": "Access verified academic PDFs, share privacy-safe QR verification links, and track legacy validations.",
+    "cards": {
+      "issuedCerts": "Issued Certificates",
+      "onChainAnchored": "Blockchain Anchored",
+      "legacyRequests": "Legacy Requests",
+      "unreadNotifs": "Unread Notifications"
+    },
+    "certs": {
+      "title": "My Academic Certificates",
+      "downloadPdf": "Download Official PDF",
+      "openPublicVerify": "Open Verification Page",
+      "copyQrLink": "Copy QR Verification Link",
+      "supersededNote": "Replaced by {{code}}"
+    },
+    "legacy": {
+      "title": "Submit & Track Pre-Platform Legacy Certificates",
+      "submitBtn": "Submit Legacy Certificate",
+      "fullName": "Full Name on Certificate",
+      "regNumber": "Registration / Roll Number",
+      "selectInstitution": "Target Institution",
+      "certType": "Certificate Type",
+      "degree": "Degree / Course Name",
+      "gradYear": "Graduation Year",
+      "origCertNo": "Original Certificate Number",
+      "origPdf": "Original Certificate PDF *",
+      "supportingDoc": "Additional Supporting Document (optional)",
+      "downloadOriginal": "Download Original PDF",
+      "downloadReport": "Download Separate Verification Report",
+      "timelineTitle": "Review & Blockchain Status Timeline",
+      "uploadMoreBtn": "Upload Requested Evidence"
+    }
+  },
+  "employer": {
+    "nav": {
+      "verify": "Verify Certificate",
+      "history": "Verification History",
+      "receipts": "Verification Receipts",
+      "preferences": "Language & Account"
+    },
+    "headerTitle": "Employer & Verifier Workspace",
+    "headerSubtitle": "Run bulk-free cryptographic PDF/QR verifications, audit past checks, and manage HMAC-signed PDF receipts.",
+    "quickVerifyTitle": "Launch Certificate or Receipt Verification",
+    "openScannerBtn": "Open QR & PDF Verifier",
+    "historyTitle": "Saved Verification Audit History",
+    "receiptsTitle": "Issued Cryptographic Verification Receipts",
+    "searchPlaceholder": "Filter by certificate code, institution, masked student, or receipt ID...",
+    "downloadReceiptBtn": "Download PDF Receipt",
+    "validateOnlineBtn": "Validate Receipt",
+    "maskedNotice": "Privacy Compliance Active: Employer accounts store masked student identifiers and cryptographic proof hashes only."
+  },
+  "panels": {
+    "txModalTitle": "Blockchain Transaction Details",
+    "txModalSubtitle": "Live RPC-verified transaction telemetry",
+    "txExplorerBtn": "View on Block Explorer",
+    "adminAnalyticsReports": "Super Admin Compliance & Governance Reports",
+    "adminAnalyticsMonthly": "Platform Monthly Issuance & Revocations",
+    "adminAnalyticsTypes": "Platform Certificates by Type",
+    "adminAnalyticsInstCompare": "Institution-Level Comparison",
+    "adminChainContinuity": "Ethereum Node & Deployment Continuity",
+    "adminChainWallets": "Institutional Wallet Authorization Governance",
+    "adminChainMonitor": "Global Blockchain Transaction Monitor",
+    "adminLegacyTitle": "Legacy Verification Governance Monitor",
+    "adminLegacyBreakdown": "Institution-Wise Legacy Breakdown",
+    "adminLegacyDuplicates": "Suspicious & Duplicate Hash Monitoring",
+    "adminLegacyAudit": "Recent Legacy Verification Audit Trail",
+    "adminRevEmergency": "Restricted Super Admin Emergency Revocation",
+    "adminRevQueue": "Revocation Governance Queue",
+    "adminHealthTitle": "Restricted System Health & Service Readiness",
+    "adminHealthEmailQueue": "Recent SMTP Email Delivery Queue",
+    "adminDashCertByInst": "Certificates by Institution & Type",
+    "adminDashRecentCerts": "Recent Certificate Generation Activity (Masked PII)",
+    "adminDashVerTimeline": "Verification History Timeline",
+    "adminDashAuditTrail": "Platform Audit Trail (PostgreSQL)",
+    "bulkBatchesTitle": "Persistent Bulk Issuance Batches",
+    "certTemplateStep": "1. Select Certificate Template (5 Professional Layouts)",
+    "certDetailsStep": "2. Certificate Details & Institution Branding",
+    "instAnalyticsReports": "Downloadable Institutional Reports",
+    "instAnalyticsMonthly": "Monthly Issuance, Blockchain & Revocation",
+    "instAnalyticsDept": "Certificates by Department",
+    "instAnalyticsChain": "Blockchain Registration Trends",
+    "instAnalyticsBatch": "Batch Processing Performance",
+    "instWalletHistory": "Wallet Registry History",
+    "instChainTxs": "Institution Blockchain Transactions",
+    "instLegacyDocs": "Submitted Documents",
+    "instLegacyAudit": "Audit Trail",
+    "instRevInitiate": "Initiate Certificate Revocation",
+    "instRevList": "Revocation Requests & On-Chain Status",
+    "studentImportTitle": "Excel (.xlsx) & CSV Student Import",
+    "studentLegacyTitle": "Legacy Pre-CertiChain Certificates",
+    "studentLegacyFormTitle": "Submit Pre-CertiChain Certificate for Institutional Validation",
+    "studentLegacyAttached": "Attached Documents",
+    "studentLegacyQrTitle": "Legacy Verification QR",
+    "instDashProfile": "Institution Profile & Account Information",
+    "instDashResubmit": "Correct Details & Resubmit Application",
+    "instDashUploadDoc": "Upload Supporting Document",
+    "instDashSubmittedDocs": "Submitted Documents",
+    "instDashReps": "Authorized Representatives",
+    "instDashInviteRep": "Invite Representative",
+    "instDashVerHistory": "Verification History",
+    "instDashLogs": "Institution Activity Logs",
+    "studentDashProfiles": "Verified Academic Profiles",
+    "studentDashLinkRecord": "Verify & Link Institutional Student Record",
+    "employerBreakdown": "Verification Result Breakdown",
+    "employerHistoryBox": "Your Private Employer Verification History",
+    "employerReceiptsBox": "Your Issued Verification Receipts",
+    "employerLegacyInfo": "How Legacy Pre-CertiChain Verification Works",
+    "securityRecoveryHeading": "Save Your Single-Use Recovery Codes Now",
+    "securityEnrollHeading": "Confirm Authenticator Enrollment",
+    "securitySessionControls": "Active Session Controls",
+    "securitySignOutAll": "Sign Out All Sessions",
+    "securityRefreshStatus": "Refresh Status"
+  }
+}

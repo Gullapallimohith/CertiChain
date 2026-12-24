@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.i18n.translator import get_email_localized_chrome
 from app.models.security_ops import EmailDeliveryLog
 
 logger = logging.getLogger("certichain.email")
@@ -45,9 +46,25 @@ def check_smtp_connectivity() -> dict:
         }
 
 
-def _render_html_email(*, title: str, greeting: str, body_lines: list[str], cta_label: str | None = None, cta_url: str | None = None) -> str:
+def _render_html_email(
+    *,
+    title: str,
+    greeting: str,
+    body_lines: list[str],
+    cta_label: str | None = None,
+    cta_url: str | None = None,
+    lang: str = "en",
+    brand: str = "CertiChain Trust Platform",
+    footer: str = "Automated notification from CertiChain. Never share passwords, tokens, or recovery codes with anyone.",
+    direction: str = "ltr",
+) -> str:
     safe_title = html.escape(title)
     safe_greeting = html.escape(greeting)
+    safe_brand = html.escape(brand)
+    safe_footer = html.escape(footer)
+    safe_lang = html.escape(lang)
+    safe_dir = "rtl" if direction == "rtl" else "ltr"
+    align = "right" if safe_dir == "rtl" else "left"
     paragraphs = "".join(
         f"<p style='margin:0 0 12px 0;color:#334155;font-size:14px;line-height:1.6'>{html.escape(line)}</p>"
         for line in body_lines
@@ -62,15 +79,14 @@ def _render_html_email(*, title: str, greeting: str, body_lines: list[str], cta_
             f"border-radius:8px;text-decoration:none;font-weight:600;font-size:14px'>{safe_cta}</a></p>"
         )
     return (
-        "<!doctype html><html><body style='font-family:Inter,Arial,sans-serif;background:#f8fafc;padding:24px'>"
+        f"<!doctype html><html lang='{safe_lang}' dir='{safe_dir}'><body style='font-family:\"Noto Sans\",\"Noto Sans Arabic\",Inter,Arial,sans-serif;background:#f8fafc;padding:24px;direction:{safe_dir};text-align:{align}'>"
         "<div style='max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;padding:24px'>"
-        "<div style='font-size:13px;font-weight:700;color:#4f46e5;margin-bottom:8px'>CertiChain Trust Platform</div>"
+        f"<div style='font-size:13px;font-weight:700;color:#4f46e5;margin-bottom:8px'>{safe_brand}</div>"
         f"<h2 style='margin:0 0 14px 0;color:#0f172a;font-size:18px'>{safe_title}</h2>"
         f"<p style='margin:0 0 12px 0;color:#0f172a;font-size:14px'><strong>{safe_greeting}</strong></p>"
         f"{paragraphs}{cta_block}"
         "<hr style='border:none;border-top:1px solid #e2e8f0;margin:20px 0'/>"
-        "<p style='margin:0;color:#64748b;font-size:11px'>Automated notification from CertiChain. "
-        "Never share passwords, tokens, or recovery codes with anyone.</p>"
+        f"<p style='margin:0;color:#64748b;font-size:11px'>{safe_footer}</p>"
         "</div></body></html>"
     )
 
@@ -88,7 +104,9 @@ def queue_email(
     related_entity_type: str | None = None,
     related_entity_id: uuid.UUID | None = None,
     dispatch_now: bool = True,
+    lang: str = "en",
 ) -> EmailDeliveryLog:
+    chrome = get_email_localized_chrome(lang, recipient_name="", action_title=subject)
     text_body = f"{greeting}\n\n" + "\n".join(body_lines)
     if cta_label and cta_url:
         text_body += f"\n\n{cta_label}: {cta_url}"
@@ -98,6 +116,10 @@ def queue_email(
         body_lines=body_lines,
         cta_label=cta_label,
         cta_url=cta_url,
+        lang=chrome["lang"],
+        brand=chrome["brand"],
+        footer=chrome["footer"],
+        direction=chrome["dir"],
     )
     entry = EmailDeliveryLog(
         recipient_email=recipient_email.strip().lower(),

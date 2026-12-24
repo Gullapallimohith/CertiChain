@@ -1,8 +1,10 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 
 export default function ProtectedRoute({ allowedRoles, children }) {
+  const { t } = useTranslation('common')
   const { isAuthenticated, authLoading, authenticatedUser } = useAuth()
   const location = useLocation()
 
@@ -29,23 +31,22 @@ export default function ProtectedRoute({ allowedRoles, children }) {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <ShieldAlert className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-lg font-bold text-slate-900">Unauthorized Access</h1>
+          <h1 className="mt-4 text-lg font-bold text-slate-900">{t('protected.unauthorized')}</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Your account role (<span className="font-mono font-semibold">{authenticatedUser.role}</span>) does not have
-            permission to access this portal.
+            {t('protected.roleNote', { role: authenticatedUser.role })}
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Link
               to="/"
               className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Return Home
+              {t('protected.returnHome')}
             </Link>
             <Link
               to="/login"
               className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
             >
-              Switch Account
+              {t('protected.switchAccount')}
             </Link>
           </div>
         </div>

@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import create_access_token, hash_opaque_token, hash_password, verify_password
+from app.i18n.languages import normalize_language_code
+from app.i18n.translator import resolve_request_language
 from app.models.enums import (
     InstitutionStatus,
     NotificationType,
@@ -60,6 +62,7 @@ def _build_user_summary(db: Session, user: User) -> UserSummary:
         full_name=user.full_name,
         role=user.role,
         is_active=user.is_active,
+        preferred_language=user.preferred_language or "en",
         totp_enabled=bool(user.totp_enabled),
         last_login_at=user.last_login_at,
         institution_id=inst.id if inst else None,
@@ -104,12 +107,18 @@ def register_public_user(
             detail="An account with this email already exists.",
         )
 
+    preferred_lang = (
+        normalize_language_code(payload.preferred_language)
+        if payload.preferred_language
+        else resolve_request_language(request)
+    )
     user = User(
         email=normalized_email,
         password_hash=hash_password(payload.password),
         full_name=payload.full_name.strip(),
         role=payload.role,
         is_active=True,
+        preferred_language=preferred_lang,
     )
     db.add(user)
     db.flush()
@@ -149,12 +158,18 @@ def register_institution_account(
         )
 
     now = datetime.now(timezone.utc)
+    preferred_lang = (
+        normalize_language_code(payload.preferred_language)
+        if payload.preferred_language
+        else resolve_request_language(request)
+    )
     user = User(
         email=normalized_email,
         password_hash=hash_password(payload.password),
         full_name=payload.rep_full_name.strip(),
         role=UserRole.INSTITUTION,
         is_active=True,
+        preferred_language=preferred_lang,
         last_login_at=now,
     )
     db.add(user)
@@ -297,6 +312,7 @@ def accept_representative_invite(
         full_name=rep.full_name,
         role=UserRole.INSTITUTION,
         is_active=True,
+        preferred_language=resolve_request_language(request),
         last_login_at=now,
     )
     db.add(user)

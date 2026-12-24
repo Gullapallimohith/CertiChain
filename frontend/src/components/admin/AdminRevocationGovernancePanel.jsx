@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldAlert, CheckCircle2, XCircle, RefreshCw, AlertTriangle, Download } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import StatusBadge from '../common/StatusBadge'
 import EmptyState from '../common/EmptyState'
@@ -15,6 +16,7 @@ const REASON_CODES = [
 ]
 
 export default function AdminRevocationGovernancePanel({ onUpdated }) {
+  const { t } = useTranslation('dashboards')
   const [requests, setRequests] = useState([])
   const [statusFilter, setStatusFilter] = useState('')
   const [loading, setLoading] = useState(true)
@@ -103,7 +105,7 @@ export default function AdminRevocationGovernancePanel({ onUpdated }) {
         <div className="flex items-start gap-2.5">
           <AlertTriangle className="mt-0.5 h-5 w-5 text-rose-600 shrink-0" />
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Restricted Super Admin Emergency Revocation</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.adminRevEmergency')}</h3>
             <p className="text-xs text-slate-500">
               Executes <code className="font-mono">emergencyRevokeCertificate()</code> on{' '}
               <code className="font-mono">CertificateRegistry</code> using the platform admin governance signer. Cannot
@@ -158,7 +160,7 @@ export default function AdminRevocationGovernancePanel({ onUpdated }) {
 
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-          <h3 className="text-sm font-bold text-slate-900">Revocation Governance Queue</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t('panels.adminRevQueue')}</h3>
           <div className="flex items-center gap-2">
             <select
               value={statusFilter}

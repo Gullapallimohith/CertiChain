@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 const TONE_CLASSES = {
   APPROVED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
   VERIFIED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
@@ -119,9 +121,12 @@ const LABELS = {
 }
 
 export default function StatusBadge({ status, className = '' }) {
+  const { t } = useTranslation('common')
   const normalized = String(status || 'UNKNOWN').toUpperCase()
   const tone = TONE_CLASSES[normalized] || 'bg-slate-100 text-slate-700 ring-slate-500/20'
-  const label = LABELS[normalized] || normalized.replaceAll('_', ' ')
+  const fallbackLabel = LABELS[normalized] || normalized.replaceAll('_', ' ')
+  const translated = t(`statuses.${normalized}`, { defaultValue: '' })
+  const label = translated || fallbackLabel
 
   return (
     <span

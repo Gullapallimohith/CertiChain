@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../services/api'
+import LanguageSelector from '../components/common/LanguageSelector'
+import { normalizeLanguageCode } from '../i18n/languages'
 
 export default function RegisterPage() {
+  const { t, i18n } = useTranslation(['auth', 'common'])
   const [form, setForm] = useState({
     fullName: '',
     email: '',
@@ -18,15 +22,15 @@ export default function RegisterPage() {
     e.preventDefault()
     setNotice(null)
     if (form.password.length < 8) {
-      setNotice({ type: 'error', text: 'Password must be at least 8 characters long.' })
+      setNotice({ type: 'error', text: t('auth:errors.passwordWeak') })
       return
     }
     if (!/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) {
-      setNotice({ type: 'error', text: 'Password must include at least one letter and one digit.' })
+      setNotice({ type: 'error', text: t('auth:errors.passwordWeak') })
       return
     }
     if (form.password !== form.confirmPassword) {
-      setNotice({ type: 'error', text: 'Passwords do not match.' })
+      setNotice({ type: 'error', text: t('auth:errors.passwordMismatch') })
       return
     }
 
@@ -37,16 +41,17 @@ export default function RegisterPage() {
         email: form.email.trim(),
         role: form.role,
         password: form.password,
+        preferred_language: normalizeLanguageCode(i18n.resolvedLanguage || i18n.language),
       })
       setNotice({
         type: 'success',
-        text: 'Account created successfully in PostgreSQL. You can now sign in.',
+        text: t('auth:register.successMessage'),
       })
       setForm((f) => ({ ...f, password: '', confirmPassword: '' }))
     } catch (err) {
       setNotice({
         type: 'error',
-        text: err.message || 'Registration failed.',
+        text: err.message || t('auth:errors.genericFailure'),
       })
     } finally {
       setSubmitting(false)
@@ -59,19 +64,22 @@ export default function RegisterPage() {
         onSubmit={handleSubmit}
         className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-            <UserPlus className="h-5 w-5" />
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <UserPlus className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-xl font-bold text-slate-900">{t('auth:register.title')}</h1>
+              <p className="text-xs text-slate-500">
+                {t('auth:register.institutionPrompt')}{' '}
+                <Link to="/register-institution" className="font-semibold text-indigo-600 underline">
+                  {t('auth:register.institutionLink')}
+                </Link>
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold text-slate-900">Create Student or Employer Account</h1>
-            <p className="text-xs text-slate-500">
-              Representing an educational institution?{' '}
-              <Link to="/register-institution" className="font-semibold text-indigo-600 underline">
-                Use Institution Onboarding
-              </Link>
-            </p>
-          </div>
+          <LanguageSelector compact />
         </div>
 
         {notice && (
@@ -92,17 +100,25 @@ export default function RegisterPage() {
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Account Role</label>
+          <label className="block text-xs font-semibold text-slate-700">{t('auth:register.accountTypeLabel')}</label>
           <div className="mt-1.5 grid grid-cols-2 gap-3">
             {[
-              { value: 'STUDENT', title: 'Student', desc: 'Download & submit legacy certs' },
-              { value: 'EMPLOYER', title: 'Employer / Verifier', desc: 'Track verification history & consent' },
+              {
+                value: 'STUDENT',
+                title: t('auth:register.studentRoleTitle'),
+                desc: t('auth:register.studentRoleDesc'),
+              },
+              {
+                value: 'EMPLOYER',
+                title: t('auth:register.employerRoleTitle'),
+                desc: t('auth:register.employerRoleDesc'),
+              },
             ].map((opt) => (
               <button
                 key={opt.value}
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, role: opt.value }))}
-                className={`rounded-xl border p-3 text-left transition ${
+                className={`rounded-xl border p-3 text-start transition ${
                   form.role === opt.value
                     ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500'
                     : 'border-slate-200 hover:bg-slate-50'
@@ -116,49 +132,51 @@ export default function RegisterPage() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Full Name</label>
+          <label className="block text-xs font-semibold text-slate-700">{t('auth:register.fullNameLabel')}</label>
           <input
             type="text"
             required
             value={form.fullName}
             onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-            placeholder="Ananya Sharma"
+            placeholder={t('auth:register.fullNamePlaceholder')}
             className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Email Address</label>
+          <label className="block text-xs font-semibold text-slate-700">{t('auth:register.emailLabel')}</label>
           <input
             type="email"
             required
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            placeholder="ananya@example.com"
+            placeholder={t('auth:register.emailPlaceholder')}
             className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
           />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Password</label>
+            <label className="block text-xs font-semibold text-slate-700">{t('auth:register.passwordLabel')}</label>
             <input
               type="password"
               required
               value={form.password}
               onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-              placeholder="Min 8 chars (letter + digit)"
+              placeholder={t('auth:register.passwordHint')}
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Confirm Password</label>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t('auth:register.confirmPasswordLabel')}
+            </label>
             <input
               type="password"
               required
               value={form.confirmPassword}
               onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))}
-              placeholder="Repeat password"
+              placeholder="••••••••"
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
             />
           </div>
@@ -169,13 +187,13 @@ export default function RegisterPage() {
           disabled={submitting}
           className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {submitting ? 'Creating Account...' : 'Create Account'}
+          {submitting ? t('auth:register.creating') : t('auth:register.submit')}
         </button>
 
         <p className="text-center text-xs text-slate-500">
-          Already registered?{' '}
+          {t('auth:register.alreadyHaveAccount')}{' '}
           <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
-            Sign in here
+            {t('auth:register.signInLink')}
           </Link>
         </p>
       </form>

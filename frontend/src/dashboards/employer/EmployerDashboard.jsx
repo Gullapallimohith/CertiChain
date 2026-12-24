@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import {
   Search,
   History,
@@ -21,16 +22,20 @@ import StatCard from '../../components/common/StatCard'
 import StatusBadge from '../../components/common/StatusBadge'
 import EmptyState from '../../components/common/EmptyState'
 import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
+import LanguagePreferencesCard from '../../components/common/LanguagePreferencesCard'
 import VerificationResultCard from '../../components/verification/VerificationResultCard'
 import VerificationProgressStepper from '../../components/verification/VerificationProgressStepper'
 import QrScannerPanel, { QrImageUploadBox } from '../../components/verification/QrScannerPanel'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { formatUtcTimestamp, normalizeVerifyPayload } from '../../utils/verifyMapping'
+import { normalizeLanguageCode } from '../../i18n/languages'
 
 const VERIFY_TABS = ['verify', 'scan', 'qr-image', 'pdf']
 
 export default function EmployerDashboard() {
+  const { t, i18n } = useTranslation(['dashboards', 'verify', 'common'])
+  const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { user, isAuthenticated } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('verify')
@@ -98,17 +103,15 @@ export default function EmployerDashboard() {
   }, [loadHistory])
 
   const navItems = [
-    { id: 'verify', label: 'Verify by ID', icon: Search },
-    { id: 'scan', label: 'Scan QR Code', icon: QrCode },
-    { id: 'qr-image', label: 'Upload QR Image', icon: ImagePlus },
-    { id: 'pdf', label: 'PDF Integrity Check', icon: Upload },
-    { id: 'history', label: 'Verification Analytics & History', icon: BarChart3, badge: historyRows.length },
+    { id: 'verify', label: t('verify:page.tabs.id'), icon: Search },
+    { id: 'scan', label: t('verify:page.tabs.camera'), icon: QrCode },
+    { id: 'qr-image', label: t('verify:page.tabs.qrImage'), icon: ImagePlus },
+    { id: 'pdf', label: t('verify:page.tabs.pdf'), icon: Upload },
+    { id: 'history', label: t('dashboards:employer.nav.history'), icon: BarChart3, badge: historyRows.length },
     ...(isAuthenticated
-      ? [
-          { id: 'receipts', label: 'Verification Receipts', icon: Receipt, badge: myReceipts.length },
-          { id: 'security', label: 'Security & MFA', icon: KeyRound },
-        ]
+      ? [{ id: 'receipts', label: t('dashboards:employer.nav.receipts'), icon: Receipt, badge: myReceipts.length }]
       : []),
+    { id: 'security', label: t('dashboards:employer.nav.preferences'), icon: KeyRound },
     { id: 'legacy', label: 'Legacy Guide', icon: Lock },
   ]
 
@@ -120,18 +123,18 @@ export default function EmployerDashboard() {
       setLoading(true)
       try {
         const { data } = await api.get(`/verifications/public/${encodeURIComponent(clean)}`, {
-          params: { method },
+          params: { method, lang: activeLang },
         })
         setCertCode(clean)
         setResult(normalizeVerifyPayload(data))
         await loadHistory()
       } catch (err) {
-        setErrorMsg(err.message || 'Verification lookup failed.')
+        setErrorMsg(err.message || t('verify:page.networkError'))
       } finally {
         setLoading(false)
       }
     },
-    [loadHistory],
+    [activeLang, loadHistory, t],
   )
 
   const handleLookup = async (e) => {
@@ -178,12 +181,16 @@ export default function EmployerDashboard() {
     setErrorMsg('')
     try {
       const res = await api.get(`/verifications/public/receipts/${encodeURIComponent(receiptCode)}/pdf`, {
+        params: {
+          lang: activeLang,
+          mode: activeLang === 'en' ? 'english' : 'bilingual',
+        },
         responseType: 'blob',
       })
       const blobUrl = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }))
       const a = document.createElement('a')
       a.href = blobUrl
-      a.download = `CertiChain_Receipt_${receiptCode}.pdf`
+      a.download = `CertiChain_Receipt_${receiptCode}_${activeLang}.pdf`
       document.body.appendChild(a)
       a.click()
       a.remove()
@@ -218,8 +225,8 @@ export default function EmployerDashboard() {
 
   return (
     <DashboardLayout
-      roleTitle="Employer / Verifier"
-      roleSubtitle={`${user?.fullName || 'Public Verifier'} • Live Blockchain Credential Verification`}
+      roleTitle={t('dashboards:shell.roleLabels.employer')}
+      roleSubtitle={`${user?.fullName || t('common:roles.PUBLIC_VERIFIER')} • ${t('dashboards:employer.headerTitle')}`}
       navItems={navItems}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
@@ -233,9 +240,9 @@ export default function EmployerDashboard() {
       {VERIFY_TABS.includes(activeTab) && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard title="Checks Recorded" value={historyRows.length} icon={FileCheck2} accent="indigo" />
-            <StatCard title="Blockchain Confirmed" value={confirmedMatches} icon={QrCode} accent="emerald" />
-            <StatCard title="Privacy Policy" value="Masked PII" subtitle="Zero gas • Read-only RPC" icon={Lock} accent="sky" />
+            <StatCard title={t('dashboards:employer.historyTitle')} value={historyRows.length} icon={FileCheck2} accent="indigo" />
+            <StatCard title={t('verify:result.statuses.BLOCKCHAIN_REGISTRATION_CONFIRMED.heading')} value={confirmedMatches} icon={QrCode} accent="emerald" />
+            <StatCard title={t('common:roles.EMPLOYER')} value={t('dashboards:employer.receiptsTitle')} subtitle={t('dashboards:employer.maskedNotice')} icon={Lock} accent="sky" />
           </div>
 
           {activeTab === 'verify' && (
@@ -244,14 +251,14 @@ export default function EmployerDashboard() {
               className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:flex-row"
             >
               <div className="relative flex-1">
-                <Search className="absolute top-3 left-3.5 h-4 w-4 text-slate-400" />
+                <Search className="absolute top-3 start-3.5 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   aria-label="Certificate ID"
                   value={certCode}
                   onChange={(e) => setCertCode(e.target.value)}
-                  placeholder="Enter Certificate ID (e.g. CC-2026-...)"
-                  className="w-full rounded-xl border border-slate-300 py-2.5 pr-4 pl-10 font-mono text-sm outline-none focus:border-indigo-500"
+                  placeholder={t('verify:page.idPlaceholder')}
+                  className="w-full rounded-xl border border-slate-300 py-2.5 pe-4 ps-10 font-mono text-sm outline-none focus:border-indigo-500"
                 />
               </div>
               <button
@@ -259,7 +266,7 @@ export default function EmployerDashboard() {
                 disabled={loading}
                 className="rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
               >
-                {loading ? 'Verifying...' : 'Verify Credential'}
+                {loading ? t('verify:page.verifyingBtn') : t('verify:page.verifyBtn')}
               </button>
             </form>
           )}
@@ -340,7 +347,7 @@ export default function EmployerDashboard() {
 
           {empAnalytics?.by_status?.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h3 className="text-sm font-bold text-slate-900 mb-3">Verification Result Breakdown</h3>
+              <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.employerBreakdown')}</h3>
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={empAnalytics.by_status}>
@@ -358,7 +365,7 @@ export default function EmployerDashboard() {
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
             <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-sm font-bold text-slate-900">Your Private Employer Verification History</h2>
+                <h2 className="text-sm font-bold text-slate-900">{t('panels.employerHistoryBox')}</h2>
                 <p className="text-xs text-slate-500">
                   Public PDF uploads are never persisted. Only your own verification audit summaries appear here.
                 </p>
@@ -482,7 +489,7 @@ export default function EmployerDashboard() {
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
           <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-900">Your Issued Verification Receipts</h2>
+              <h2 className="text-sm font-bold text-slate-900">{t('panels.employerReceiptsBox')}</h2>
               <p className="text-xs text-slate-500">
                 Download cryptographically signed PDF receipts or open the public validation view to verify receipt
                 integrity.
@@ -560,7 +567,7 @@ export default function EmployerDashboard() {
 
       {activeTab === 'legacy' && (
         <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-6 space-y-3 text-xs text-sky-950">
-          <h2 className="text-sm font-bold">How Legacy Pre-CertiChain Verification Works</h2>
+          <h2 className="text-sm font-bold">{t('panels.employerLegacyInfo')}</h2>
           <p>
             Employers can verify legacy certificates directly via <strong>Verify by ID</strong>,{' '}
             <strong>Scan QR Code</strong>, or <strong>Upload QR Image</strong>, and check exact unmodified PDF bytes under{' '}
@@ -583,7 +590,7 @@ export default function EmployerDashboard() {
         </div>
       )}
 
-      {activeTab === 'security' && isAuthenticated && <AccountSecurityPanel />}
+      {activeTab === 'security' && (isAuthenticated ? <AccountSecurityPanel /> : <LanguagePreferencesCard />)}
     </DashboardLayout>
   )
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
   FileText,
@@ -30,6 +31,8 @@ import EmptyState from '../../components/common/EmptyState'
 import AccountSecurityPanel from '../../components/common/AccountSecurityPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import { formatLocalizedNumber } from '../../utils/formatIntl'
+import { normalizeLanguageCode } from '../../i18n/languages'
 import StudentManagementPanel from '../../components/institution/StudentManagementPanel'
 import CertificateManagementPanel from '../../components/institution/CertificateManagementPanel'
 import InstitutionBlockchainPanel from '../../components/institution/InstitutionBlockchainPanel'
@@ -47,6 +50,8 @@ const DOC_TYPES = [
 ]
 
 export default function InstitutionDashboard() {
+  const { t, i18n } = useTranslation(['dashboards', 'common'])
+  const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { user, refreshSession } = useAuth()
   const [activeTab, setActiveTab] = useState('overview')
   const [institution, setInstitution] = useState(null)
@@ -196,19 +201,19 @@ export default function InstitutionDashboard() {
   }
 
   const navItems = [
-    { id: 'overview', label: 'Trust Profile & Status', icon: LayoutDashboard },
-    { id: 'blockchain', label: 'Blockchain & Wallet', icon: Wallet },
-    { id: 'students', label: 'Student Management', icon: Users },
-    { id: 'certificates', label: 'Certificate Studio', icon: Award },
-    { id: 'bulk', label: 'Bulk Issuance', icon: FileSpreadsheet },
-    { id: 'revocations', label: 'Revocation Governance', icon: Ban },
-    { id: 'legacy', label: 'Legacy Reviews', icon: FileCheck2 },
-    { id: 'analytics', label: 'Analytics & Reports', icon: BarChart3 },
-    { id: 'documents', label: 'Supporting Documents', icon: FileText, badge: documents.length },
-    { id: 'representatives', label: 'Representatives', icon: Users, badge: representatives.length },
-    { id: 'history', label: 'Verification Timeline', icon: History },
-    { id: 'audit', label: 'Activity Logs', icon: ScrollText },
-    { id: 'security', label: 'Security & MFA', icon: KeyRound },
+    { id: 'overview', label: t('dashboards:institution.nav.overview'), icon: LayoutDashboard },
+    { id: 'blockchain', label: t('dashboards:institution.nav.blockchain'), icon: Wallet },
+    { id: 'students', label: t('dashboards:institution.nav.students'), icon: Users },
+    { id: 'certificates', label: t('dashboards:institution.nav.certificates'), icon: Award },
+    { id: 'bulk', label: t('dashboards:institution.nav.bulk'), icon: FileSpreadsheet },
+    { id: 'revocations', label: t('dashboards:institution.nav.revocations'), icon: Ban },
+    { id: 'legacy', label: t('dashboards:institution.nav.legacy'), icon: FileCheck2 },
+    { id: 'analytics', label: t('dashboards:institution.nav.analytics'), icon: BarChart3 },
+    { id: 'documents', label: t('dashboards:institution.nav.documents'), icon: FileText, badge: documents.length },
+    { id: 'representatives', label: t('dashboards:institution.nav.representatives'), icon: Users, badge: representatives.length },
+    { id: 'history', label: t('dashboards:institution.nav.timeline'), icon: History },
+    { id: 'audit', label: t('dashboards:institution.nav.logs'), icon: ScrollText },
+    { id: 'security', label: t('dashboards:institution.nav.security'), icon: KeyRound },
   ]
 
   const status = institution?.status || user.institutionStatus || 'PENDING'
@@ -216,8 +221,8 @@ export default function InstitutionDashboard() {
 
   return (
     <DashboardLayout
-      roleTitle="Educational Institution"
-      roleSubtitle={institution ? `${institution.name} (${institution.institution_code})` : 'Institution Portal'}
+      roleTitle={t('dashboards:shell.roleLabels.institution')}
+      roleSubtitle={institution ? `${institution.name} (${institution.institution_code})` : t('dashboards:institution.headerTitle')}
       navItems={navItems}
       activeTab={activeTab}
       onSelectTab={setActiveTab}
@@ -226,7 +231,7 @@ export default function InstitutionDashboard() {
         <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
           <span>{error}</span>
           <button type="button" onClick={() => setError('')} className="font-semibold underline">
-            Dismiss
+            {t('common:actions.close')}
           </button>
         </div>
       )}
@@ -235,7 +240,7 @@ export default function InstitutionDashboard() {
         <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
           <span>{toast}</span>
           <button type="button" onClick={() => setToast('')} className="font-semibold underline">
-            Dismiss
+            {t('common:actions.close')}
           </button>
         </div>
       )}
@@ -247,11 +252,8 @@ export default function InstitutionDashboard() {
             <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
               <div>
-                <p className="font-bold">Application Pending Super Admin Review</p>
-                <p className="mt-0.5">
-                  Your registration has been received. Certificate issuance remains disabled until an administrator
-                  reviews and approves your institution.
-                </p>
+                <p className="font-bold">{t('dashboards:institution.statusBanners.PENDING.title')}</p>
+                <p className="mt-0.5">{t('dashboards:institution.statusBanners.PENDING.body')}</p>
               </div>
             </div>
           )}
@@ -260,13 +262,9 @@ export default function InstitutionDashboard() {
             <div className="flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-xs text-sky-950">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-sky-700" />
               <div>
-                <p className="font-bold">
-                  {institution.correction_requested
-                    ? 'Action Required: Additional Information / Corrections Requested'
-                    : 'Application Currently Under Review'}
-                </p>
+                <p className="font-bold">{t('dashboards:institution.statusBanners.UNDER_REVIEW.title')}</p>
                 <p className="mt-0.5">
-                  {institution.status_reason || 'A Super Admin is currently reviewing your dossier and documents.'}
+                  {institution.status_reason || t('dashboards:institution.statusBanners.UNDER_REVIEW.body')}
                 </p>
               </div>
             </div>
@@ -276,12 +274,8 @@ export default function InstitutionDashboard() {
             <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950">
               <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
               <div>
-                <p className="font-bold">CertiChain-Approved Institution</p>
-                <p className="mt-0.5">
-                  Your institution is authorized on CertiChain for platform operations (certificate issuance modules
-                  activate in Phases 5–7). Note: CertiChain approval does not represent government or statutory
-                  accreditation.
-                </p>
+                <p className="font-bold">{t('dashboards:institution.statusBanners.APPROVED.title')}</p>
+                <p className="mt-0.5">{t('dashboards:institution.statusBanners.APPROVED.body')}</p>
               </div>
             </div>
           )}
@@ -290,9 +284,9 @@ export default function InstitutionDashboard() {
             <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-950">
               <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700" />
               <div>
-                <p className="font-bold">Application Rejected — Corrections &amp; Resubmission Available</p>
+                <p className="font-bold">{t('dashboards:institution.statusBanners.REJECTED.title')}</p>
                 <p className="mt-0.5">
-                  <strong>Administrator Remarks:</strong> {institution.status_reason || 'See verification history.'}
+                  {institution.status_reason || t('dashboards:institution.statusBanners.REJECTED.body')}
                 </p>
               </div>
             </div>
@@ -302,10 +296,9 @@ export default function InstitutionDashboard() {
             <div className="flex items-start gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-4 text-xs text-orange-950">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-700" />
               <div>
-                <p className="font-bold">Institution Suspended — New Certificate Issuance Disabled</p>
+                <p className="font-bold">{t('dashboards:institution.statusBanners.SUSPENDED.title')}</p>
                 <p className="mt-0.5">
-                  <strong>Reason:</strong> {institution.status_reason || 'Compliance hold.'} Previously issued
-                  certificates do <strong>not</strong> automatically become invalid while suspended.
+                  {institution.status_reason || t('dashboards:institution.statusBanners.SUSPENDED.body')}
                 </p>
               </div>
             </div>
@@ -316,13 +309,28 @@ export default function InstitutionDashboard() {
       {activeTab === 'overview' && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard title="Verification Status" value={status} icon={CheckCircle2} accent="indigo" />
-            <StatCard title="Submitted Documents" value={documents.length} icon={FileText} accent="sky" />
-            <StatCard title="Representatives" value={representatives.length} icon={Users} accent="emerald" />
             <StatCard
-              title="Issuance Permission"
-              value={institution?.can_issue_certificates ? 'Eligible' : 'Disabled'}
-              subtitle="Phases 5–7 issuance modules"
+              title={t('common:actions.status')}
+              value={t(`common:statuses.${status}`, { defaultValue: status })}
+              icon={CheckCircle2}
+              accent="indigo"
+            />
+            <StatCard
+              title={t('dashboards:institution.nav.documents')}
+              value={formatLocalizedNumber(documents.length, activeLang)}
+              icon={FileText}
+              accent="sky"
+            />
+            <StatCard
+              title={t('dashboards:institution.nav.representatives')}
+              value={formatLocalizedNumber(representatives.length, activeLang)}
+              icon={Users}
+              accent="emerald"
+            />
+            <StatCard
+              title={t('dashboards:institution.nav.blockchain')}
+              value={institution?.can_issue_certificates ? t('common:statuses.ACTIVE') : t('common:statuses.INACTIVE')}
+              subtitle={institution?.name || ''}
               icon={Award}
               accent={institution?.can_issue_certificates ? 'emerald' : 'amber'}
             />
@@ -331,7 +339,7 @@ export default function InstitutionDashboard() {
           {institution && (
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-slate-900">Institution Profile &amp; Account Information</h2>
+                <h2 className="text-base font-bold text-slate-900">{t('panels.instDashProfile')}</h2>
                 <StatusBadge status={institution.status} />
               </div>
               <dl className="grid gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
@@ -390,7 +398,7 @@ export default function InstitutionDashboard() {
               onSubmit={handleResubmit}
               className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-xs space-y-4"
             >
-              <h2 className="text-base font-bold text-slate-900">Correct Details &amp; Resubmit Application</h2>
+              <h2 className="text-base font-bold text-slate-900">{t('panels.instDashResubmit')}</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700">Official Website</label>
@@ -459,7 +467,7 @@ export default function InstitutionDashboard() {
       {activeTab === 'documents' && (
         <div className="space-y-6">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <h2 className="text-base font-bold text-slate-900">Upload Supporting Document</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('panels.instDashUploadDoc')}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Document Type</label>
@@ -492,7 +500,7 @@ export default function InstitutionDashboard() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">Submitted Documents</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.instDashSubmittedDocs')}</h3>
             {documents.length === 0 ? (
               <EmptyState
                 icon={FileText}
@@ -541,7 +549,7 @@ export default function InstitutionDashboard() {
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-              <h2 className="text-base font-bold text-slate-900">Authorized Representatives</h2>
+              <h2 className="text-base font-bold text-slate-900">{t('panels.instDashReps')}</h2>
               {representatives.map((rep) => (
                 <div
                   key={rep.id}
@@ -592,7 +600,7 @@ export default function InstitutionDashboard() {
             >
               <div className="flex items-center gap-2">
                 <UserPlus className="h-5 w-5 text-indigo-600" />
-                <h3 className="text-base font-bold text-slate-900">Invite Representative</h3>
+                <h3 className="text-base font-bold text-slate-900">{t('panels.instDashInviteRep')}</h3>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700">Full Name</label>
@@ -658,7 +666,7 @@ export default function InstitutionDashboard() {
 
       {activeTab === 'history' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <h2 className="text-base font-bold text-slate-900">Verification History</h2>
+          <h2 className="text-base font-bold text-slate-900">{t('panels.instDashVerHistory')}</h2>
           {history.length === 0 ? (
             <p className="text-xs text-slate-500">No verification events recorded yet.</p>
           ) : (
@@ -680,7 +688,7 @@ export default function InstitutionDashboard() {
 
       {activeTab === 'audit' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-          <h2 className="text-base font-bold text-slate-900">Institution Activity Logs</h2>
+          <h2 className="text-base font-bold text-slate-900">{t('panels.instDashLogs')}</h2>
           {auditLogs.map((log) => (
             <div key={log.id} className="rounded-xl border border-slate-200 p-3 text-xs">
               <div className="flex justify-between">

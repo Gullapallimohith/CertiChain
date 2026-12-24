@@ -9,14 +9,16 @@ import {
   UserCheck,
   ChevronRight,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import PreviewModeBanner from '../components/common/PreviewModeBanner'
 import StatusBadge from '../components/common/StatusBadge'
 import NotificationBell from '../components/common/NotificationBell'
+import LanguageSelector from '../components/common/LanguageSelector'
 
 const PREVIEW_ROLE_LINKS = [
-  { role: 'STUDENT', label: 'Student (Preview)', path: '/dashboard/student' },
-  { role: 'EMPLOYER', label: 'Employer (Preview)', path: '/dashboard/employer' },
+  { role: 'STUDENT', path: '/dashboard/student' },
+  { role: 'EMPLOYER', path: '/dashboard/employer' },
 ]
 
 export default function DashboardLayout({
@@ -29,6 +31,7 @@ export default function DashboardLayout({
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const { user, isAuthenticated, isPreviewMode, previewRole, setPreviewRole, logout } = useAuth()
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
 
   const handleRoleSwitch = (target) => {
@@ -52,8 +55,8 @@ export default function DashboardLayout({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        className={`fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         }`}
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
@@ -62,7 +65,7 @@ export default function DashboardLayout({
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-base font-bold text-slate-900">CertiChain</span>
+              <span className="text-base font-bold text-slate-900">{t('brand.name')}</span>
               <span className="block text-[11px] font-medium text-slate-500">{roleTitle}</span>
             </div>
           </Link>
@@ -70,7 +73,7 @@ export default function DashboardLayout({
             type="button"
             onClick={() => setSidebarOpen(false)}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 lg:hidden"
-            aria-label="Close sidebar"
+            aria-label={t('nav.closeMenu')}
           >
             <X className="h-5 w-5" />
           </button>
@@ -88,14 +91,14 @@ export default function DashboardLayout({
                   onSelectTab(item.id)
                   setSidebarOpen(false)
                 }}
-                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-start text-sm font-medium transition ${
                   isActive
                     ? 'bg-indigo-50 text-indigo-700'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`h-4 w-4 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
                   {item.label}
                 </span>
                 {item.badge !== undefined && (
@@ -116,7 +119,7 @@ export default function DashboardLayout({
           {isPreviewMode && !isAuthenticated && (
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Future-Phase Previews
+                {t('preview.switchRoleLabel')}
               </p>
               <div className="mt-2 grid grid-cols-1 gap-1.5">
                 {PREVIEW_ROLE_LINKS.map((item) => (
@@ -130,7 +133,7 @@ export default function DashboardLayout({
                         : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100'
                     }`}
                   >
-                    {item.label}
+                    {t(`roles.${item.role}`)}
                   </button>
                 ))}
               </div>
@@ -140,7 +143,7 @@ export default function DashboardLayout({
           <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-slate-900">{user.fullName}</p>
-              <p className="truncate text-xs text-slate-500">{user.email}</p>
+              <p className="truncate text-xs text-slate-500" data-ltr="true">{user.email}</p>
             </div>
             <UserCheck className="h-4 w-4 shrink-0 text-indigo-600" />
           </div>
@@ -150,54 +153,55 @@ export default function DashboardLayout({
               to="/verify"
               className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
-              Public Verify
+              {t('nav.verify')}
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <button
               type="button"
               onClick={handleLogout}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              title="Sign out"
+              title={t('nav.logout')}
             >
               <LogOut className="h-3.5 w-3.5" />
-              {isAuthenticated ? 'Logout' : ''}
+              {isAuthenticated ? t('nav.logout') : ''}
             </button>
           </div>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 py-2 backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
-              aria-label="Open sidebar"
+              aria-label={t('nav.openMenu')}
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div>
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span>{roleTitle}</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-                <span className="font-medium text-slate-800">
-                  {navItems.find((i) => i.id === activeTab)?.label || 'Overview'}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs leading-relaxed text-slate-500">
+                <span className="truncate py-0.5">{roleTitle}</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 rtl:rotate-180" />
+                <span className="truncate py-0.5 font-medium text-slate-800">
+                  {navItems.find((i) => i.id === activeTab)?.label || ''}
                 </span>
               </div>
-              <p className="text-sm font-semibold text-slate-900">{roleSubtitle}</p>
+              <p className="truncate py-0.5 text-sm font-semibold leading-relaxed text-slate-900">{roleSubtitle}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {user.institutionStatus && <StatusBadge status={user.institutionStatus} />}
+            <LanguageSelector compact />
             <NotificationBell />
             {!isAuthenticated && (
               <Link
                 to="/login"
                 className="hidden rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
               >
-                Sign In
+                {t('nav.login')}
               </Link>
             )}
           </div>

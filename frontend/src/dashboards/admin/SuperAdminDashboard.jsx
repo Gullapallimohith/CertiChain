@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
   Building2,
@@ -33,8 +34,12 @@ import AdminRevocationGovernancePanel from '../../components/admin/AdminRevocati
 import AdminAnalyticsPanel from '../../components/admin/AdminAnalyticsPanel'
 import AdminSystemHealthPanel from '../../components/admin/AdminSystemHealthPanel'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
+import { formatLocalizedDateTime, formatLocalizedNumber } from '../../utils/formatIntl'
+import { normalizeLanguageCode } from '../../i18n/languages'
 
 export default function SuperAdminDashboard() {
+  const { t, i18n } = useTranslation(['dashboards', 'common'])
+  const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const [activeTab, setActiveTab] = useState('overview')
   const [analytics, setAnalytics] = useState(null)
   const [instResponse, setInstResponse] = useState({ items: [], total: 0, page: 1, page_size: 10, counts: {} })
@@ -155,23 +160,23 @@ export default function SuperAdminDashboard() {
   const pendingOrReviewCount = (counts.PENDING || 0) + (counts.UNDER_REVIEW || 0)
 
   const navItems = [
-    { id: 'overview', label: 'Platform Overview', icon: LayoutDashboard },
-    { id: 'trust', label: 'Institutional Trust', icon: Building2, badge: pendingOrReviewCount },
-    { id: 'revocations', label: 'Revocation Governance', icon: ShieldAlert, badge: revRequests.length },
-    { id: 'blockchain', label: 'Blockchain Monitor', icon: Blocks },
-    { id: 'legacy', label: 'Legacy Monitor', icon: FileText },
-    { id: 'analytics', label: 'Platform Analytics', icon: BarChart3 },
-    { id: 'health', label: 'System Health', icon: Activity },
-    { id: 'audit', label: 'Audit Logs', icon: ScrollText },
-    { id: 'security', label: 'Security & MFA', icon: KeyRound },
+    { id: 'overview', label: t('dashboards:admin.nav.overview'), icon: LayoutDashboard },
+    { id: 'trust', label: t('dashboards:admin.nav.institutions'), icon: Building2, badge: pendingOrReviewCount },
+    { id: 'revocations', label: t('dashboards:admin.nav.revocations'), icon: ShieldAlert, badge: revRequests.length },
+    { id: 'blockchain', label: t('dashboards:admin.nav.blockchain'), icon: Blocks },
+    { id: 'legacy', label: t('dashboards:admin.nav.legacy'), icon: FileText },
+    { id: 'analytics', label: t('dashboards:admin.nav.analytics'), icon: BarChart3 },
+    { id: 'health', label: t('admin.nav.systemHealth'), icon: Activity },
+    { id: 'audit', label: t('dashboards:admin.nav.auditLogs'), icon: ScrollText },
+    { id: 'security', label: t('dashboards:admin.nav.security'), icon: KeyRound },
   ]
 
   const totalPages = Math.max(1, Math.ceil((instResponse.total || 0) / (instResponse.page_size || 8)))
 
   return (
     <DashboardLayout
-      roleTitle="Super Admin"
-      roleSubtitle="Platform Governance & Institutional Trust Console"
+      roleTitle={t('dashboards:shell.roleLabels.admin')}
+      roleSubtitle={t('dashboards:admin.headerTitle')}
       navItems={navItems}
       activeTab={activeTab}
       onSelectTab={(tab) => {
@@ -183,7 +188,7 @@ export default function SuperAdminDashboard() {
         <div className="flex items-center justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
           <span>{errorBanner}</span>
           <button type="button" onClick={() => setErrorBanner('')} className="font-semibold underline">
-            Dismiss
+            {t('common:actions.close')}
           </button>
         </div>
       )}
@@ -192,7 +197,7 @@ export default function SuperAdminDashboard() {
         <div className="flex items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
           <span>{toastBanner}</span>
           <button type="button" onClick={() => setToastBanner('')} className="font-semibold underline">
-            Dismiss
+            {t('common:actions.close')}
           </button>
         </div>
       )}
@@ -208,30 +213,30 @@ export default function SuperAdminDashboard() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
-                title="Total Institutions"
-                value={analytics?.total_institutions ?? 0}
-                subtitle={`${analytics?.approved_institutions ?? 0} approved`}
+                title={t('dashboards:admin.metrics.totalInstitutions')}
+                value={formatLocalizedNumber(analytics?.total_institutions ?? 0, activeLang)}
+                subtitle={`${formatLocalizedNumber(analytics?.approved_institutions ?? 0, activeLang)} ${t('common:statuses.APPROVED')}`}
                 icon={Building2}
                 accent="indigo"
               />
               <StatCard
-                title="Pending & Under Review"
-                value={(analytics?.pending_institutions ?? 0) + (analytics?.under_review_institutions ?? 0)}
-                subtitle={`${analytics?.pending_institutions ?? 0} pending • ${analytics?.under_review_institutions ?? 0} reviewing`}
+                title={t('dashboards:admin.metrics.pendingReview')}
+                value={formatLocalizedNumber((analytics?.pending_institutions ?? 0) + (analytics?.under_review_institutions ?? 0), activeLang)}
+                subtitle={`${analytics?.pending_institutions ?? 0} ${t('common:statuses.PENDING')} • ${analytics?.under_review_institutions ?? 0} ${t('common:statuses.UNDER_REVIEW')}`}
                 icon={Clock}
                 accent="amber"
               />
               <StatCard
-                title="Approved Issuers"
-                value={analytics?.approved_institutions ?? 0}
-                subtitle="Authorized on CertiChain"
+                title={t('dashboards:admin.metrics.approvedInstitutions')}
+                value={formatLocalizedNumber(analytics?.approved_institutions ?? 0, activeLang)}
+                subtitle={t('common:statuses.APPROVED')}
                 icon={CheckCircle2}
                 accent="emerald"
               />
               <StatCard
-                title="Rejected & Suspended"
-                value={(analytics?.rejected_institutions ?? 0) + (analytics?.suspended_institutions ?? 0)}
-                subtitle={`${analytics?.rejected_institutions ?? 0} rejected • ${analytics?.suspended_institutions ?? 0} suspended`}
+                title={t('dashboards:admin.metrics.rejectedSuspended')}
+                value={formatLocalizedNumber((analytics?.rejected_institutions ?? 0) + (analytics?.suspended_institutions ?? 0), activeLang)}
+                subtitle={`${analytics?.rejected_institutions ?? 0} ${t('common:statuses.REJECTED')} • ${analytics?.suspended_institutions ?? 0} ${t('common:statuses.SUSPENDED')}`}
                 icon={Ban}
                 accent="rose"
               />
@@ -241,23 +246,23 @@ export default function SuperAdminDashboard() {
           {analytics && (
             <div className="grid gap-4 sm:grid-cols-3">
               <StatCard
-                title="Registered Students"
-                value={analytics.total_students ?? 0}
-                subtitle="Across all institutions"
+                title={t('dashboards:admin.metrics.legacySubmissions')}
+                value={formatLocalizedNumber(analytics.total_students ?? 0, activeLang)}
+                subtitle="PostgreSQL"
                 icon={Users}
                 accent="sky"
               />
               <StatCard
-                title="Generated Certificates"
-                value={analytics.total_certificates ?? 0}
-                subtitle="Finalized PDFs & SHA-256 hashes"
+                title={t('dashboards:admin.metrics.totalCertificates')}
+                value={formatLocalizedNumber(analytics.total_certificates ?? 0, activeLang)}
+                subtitle="SHA-256 PDF"
                 icon={Award}
                 accent="indigo"
               />
               <StatCard
-                title="Awaiting Blockchain"
-                value={analytics.pending_blockchain_certificates ?? 0}
-                subtitle="Pending Phase 7 on-chain tx"
+                title={t('dashboards:admin.metrics.openReconciliations')}
+                value={formatLocalizedNumber(analytics.pending_blockchain_certificates ?? 0, activeLang)}
+                subtitle={t('common:statuses.BLOCKCHAIN_PENDING')}
                 icon={Clock}
                 accent="amber"
               />
@@ -268,23 +273,23 @@ export default function SuperAdminDashboard() {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">Recent Institution Applications</h2>
-                  <p className="text-xs text-slate-500">Live records from PostgreSQL</p>
+                  <h2 className="text-base font-bold text-slate-900">{t('dashboards:admin.institutions.title')}</h2>
+                  <p className="text-xs text-slate-500">PostgreSQL</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveTab('trust')}
                   className="text-xs font-semibold text-indigo-600 hover:underline"
                 >
-                  Manage All &rarr;
+                  {t('common:actions.view')} &rarr;
                 </button>
               </div>
               <div className="mt-4 space-y-2.5">
                 {instResponse.items.length === 0 ? (
                   <EmptyState
                     icon={Building2}
-                    title="No Institutions Registered Yet"
-                    description="New institution registrations will appear here for review."
+                    title={t('common:empty.defaultTitle')}
+                    description={t('common:empty.defaultDescription')}
                   />
                 ) : (
                   instResponse.items.slice(0, 5).map(({ institution, primary_representative }) => (
@@ -298,7 +303,7 @@ export default function SuperAdminDashboard() {
                           <span className="font-mono text-slate-500">({institution.institution_code})</span>
                         </p>
                         <p className="mt-0.5 text-slate-500">
-                          Rep: {primary_representative?.full_name || 'N/A'} &bull; {institution.institution_type}
+                          {primary_representative?.full_name || 'N/A'} &bull; {institution.institution_type}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -308,7 +313,7 @@ export default function SuperAdminDashboard() {
                           onClick={() => openDossier(institution.id)}
                           className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100"
                         >
-                          Review
+                          {t('dashboards:admin.institutions.reviewBtn')}
                         </button>
                       </div>
                     </div>
@@ -319,14 +324,14 @@ export default function SuperAdminDashboard() {
 
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold text-slate-900">Recent Audit Events</h2>
+                <h2 className="text-base font-bold text-slate-900">{t('dashboards:admin.nav.auditLogs')}</h2>
                 <button
                   type="button"
                   onClick={loadDashboardData}
                   className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  Refresh
+                  {t('common:actions.refresh')}
                 </button>
               </div>
               <div className="mt-4 space-y-2.5">
@@ -335,7 +340,7 @@ export default function SuperAdminDashboard() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono font-semibold text-indigo-700">{log.action}</span>
                       <span className="text-[11px] text-slate-400">
-                        {new Date(log.created_at).toLocaleString()}
+                        {formatLocalizedDateTime(log.created_at, activeLang)}
                       </span>
                     </div>
                     <p className="mt-1 text-slate-600">
@@ -350,7 +355,7 @@ export default function SuperAdminDashboard() {
           {analytics && (
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5 space-y-4">
-                <h2 className="text-base font-bold text-slate-900">Certificates by Institution &amp; Type</h2>
+                <h2 className="text-base font-bold text-slate-900">{t('panels.adminDashCertByInst')}</h2>
                 <div className="space-y-2 text-xs">
                   <p className="font-semibold text-slate-600 uppercase tracking-wider text-[11px]">By Institution</p>
                   {(analytics.certificates_by_institution || []).length === 0 ? (
@@ -384,7 +389,7 @@ export default function SuperAdminDashboard() {
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7 space-y-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
-                    Recent Certificate Generation Activity (Masked PII)
+                    {t('panels.adminDashRecentCerts')}
                   </h2>
                   <p className="text-xs text-slate-500">
                     Read-only inspection without exposing unnecessary student personal information.
@@ -792,7 +797,7 @@ export default function SuperAdminDashboard() {
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900">Verification History Timeline</h3>
+                  <h3 className="text-sm font-bold text-slate-900">{t('panels.adminDashVerTimeline')}</h3>
                   {selectedDossier.verification_history.map((item) => (
                     <div key={item.id} className="border-l-2 border-indigo-200 pl-3 text-xs">
                       <div className="flex items-center justify-between gap-2">
@@ -837,7 +842,7 @@ export default function SuperAdminDashboard() {
 
       {activeTab === 'audit' && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-          <h2 className="text-base font-bold text-slate-900">Platform Audit Trail (PostgreSQL)</h2>
+          <h2 className="text-base font-bold text-slate-900">{t('panels.adminDashAuditTrail')}</h2>
           {auditLogs.length === 0 ? (
             <p className="text-xs text-slate-500">No audit entries recorded yet.</p>
           ) : (

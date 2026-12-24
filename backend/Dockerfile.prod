@@ -13,6 +13,14 @@ FROM python:3.13-slim AS runtime
 
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
+    apt-get install -y --no-install-recommends \
+      libpango-1.0-0 \
+      libpangoft2-1.0-0 \
+      libharfbuzz0b \
+      libgdk-pixbuf-2.0-0 \
+      shared-mime-info \
+      fontconfig \
+      fonts-noto-core && \
     rm -rf /var/lib/apt/lists/* && \
     groupadd -g 10001 certichain && \
     useradd -u 10001 -g certichain -m -s /usr/sbin/nologin certichain

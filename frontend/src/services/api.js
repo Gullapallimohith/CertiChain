@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/languages'
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
 export const IS_PHASE2_UI_PREVIEW = import.meta.env.VITE_PREVIEW_MODE !== 'false'
@@ -36,10 +37,21 @@ const PUBLIC_ROUTE_PREFIXES = [
   '/blockchain/health',
   '/blockchain/config',
   '/institutions/approved/public',
+  '/i18n',
   '/health',
 ]
 
 api.interceptors.request.use((config) => {
+  try {
+    const activeLang = normalizeLanguageCode(
+      typeof window !== 'undefined' ? window.localStorage.getItem(LANGUAGE_STORAGE_KEY) : null,
+      DEFAULT_LANGUAGE,
+    )
+    config.headers['X-CertiChain-Lang'] = activeLang
+  } catch {
+    config.headers['X-CertiChain-Lang'] = DEFAULT_LANGUAGE
+  }
+
   if (config._skipSessionAbort) {
     return config
   }

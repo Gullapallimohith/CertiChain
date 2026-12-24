@@ -1,0 +1,195 @@
+{
+  "page": {
+    "badge": "Zero Gas • No Login Required • Privacy-Preserving Public Disclosure",
+    "title": "Public Certificate Verification",
+    "subtitle": "Verify academic and legacy credentials live against PostgreSQL and CertificateRegistry using an ID, live camera QR scan, PDF upload, or QR image upload.",
+    "validateReceiptBtn": "Validate Receipt",
+    "tabs": {
+      "id": "Enter Certificate ID",
+      "camera": "Scan QR Code",
+      "pdf": "Upload Certificate PDF",
+      "qrImage": "Upload QR Code Image"
+    },
+    "idPlaceholder": "Enter Certificate ID (e.g. CC-2026-HIT2026-...)",
+    "verifyBtn": "Verify Credential",
+    "verifyingBtn": "Verifying...",
+    "idHint": "ID or QR verification checks blockchain existence and revocation status. Upload the PDF to verify byte integrity.",
+    "pdfUploadTitle": "Drop or select the certificate PDF file",
+    "pdfUploadSubtitle": "Hashed client/server-side via SHA-256 in memory — uploaded verification PDFs are never persisted.",
+    "pdfCodeOptional": "Certificate ID (optional when verifying embedded registry hash)",
+    "verifyPdfBtn": "Verify PDF Integrity",
+    "choosePdfFile": "Choose PDF File",
+    "selectedFile": "Selected file",
+    "missingIdError": "Enter a CertiChain Certificate ID first.",
+    "missingPdfError": "Select a .pdf certificate file first.",
+    "networkError": "Verification failed due to a network or server error."
+  },
+  "scanner": {
+    "cameraLabel": "Camera Device",
+    "startCamera": "Start Camera",
+    "stopCamera": "Stop Camera",
+    "switchCamera": "Switch Camera",
+    "flashlightOn": "Flash On",
+    "flashlightOff": "Flash Off",
+    "scanningHint": "Position the CertiChain QR code inside the target frame. Camera stops automatically upon detection.",
+    "cameraStopped": "Camera preview stopped. Click Start Camera when ready to scan.",
+    "qrImageHint": "Upload a PNG, JPG, or screenshot containing a CertiChain QR code.",
+    "chooseQrImage": "Upload QR Image",
+    "mobileHttpsNotice": "Camera Note: Mobile browsers block camera access on plain http:// local network IPs. Use localhost or HTTPS deployments, or use Upload QR Code Image / Enter Certificate ID below.",
+    "errors": {
+      "permissionDenied": "Camera permission denied. Allow camera access in browser settings or upload a QR image below.",
+      "noCamera": "No camera device detected on this device. Use Upload QR Code Image or enter the Certificate ID manually.",
+      "cameraInUse": "Camera is currently in use by another application. Close the other app or use Upload QR Code Image.",
+      "browserRestricted": "Camera access is blocked by browser security context (requires HTTPS or localhost).",
+      "invalidQr": "QR code decoded, but it is not a recognized CertiChain verification code or link.",
+      "unsupportedQr": "External URL detected in QR code. CertiChain never auto-navigates to arbitrary external URLs.",
+      "noQrInImage": "No readable QR code was detected in the selected image. Try a clearer image or enter the ID manually."
+    }
+  },
+  "stepper": {
+    "title": "Live Verification Pipeline",
+    "steps": {
+      "record_lookup": "Certificate record lookup",
+      "institution_validation": "Institution record validation",
+      "blockchain_verification": "Blockchain record verification",
+      "document_integrity": "Document integrity verification",
+      "final_result": "Final verification result"
+    },
+    "statusTags": {
+      "COMPLETED": "Verified",
+      "FAILED": "Failed",
+      "PENDING": "Pending",
+      "SKIPPED": "Not Checked",
+      "NOT_CHECKED": "Not Checked"
+    }
+  },
+  "result": {
+    "statuses": {
+      "DOCUMENT_INTEGRITY_VERIFIED": {
+        "heading": "VERIFIED",
+        "badge": "Blockchain & PDF Verified",
+        "explanation": "The certificate is registered on the blockchain and its uploaded document matches the registered hash."
+      },
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": {
+        "heading": "BLOCKCHAIN REGISTRATION CONFIRMED",
+        "badge": "Blockchain Confirmed • PDF Not Checked",
+        "explanation": "Blockchain registration confirmed. Upload the original PDF to verify document integrity."
+      },
+      "DOCUMENT_HASH_MISMATCH": {
+        "heading": "TAMPERED",
+        "badge": "Hash Mismatch Detected",
+        "explanation": "The uploaded document does not match the original certificate registered on the blockchain."
+      },
+      "CERTIFICATE_REVOKED": {
+        "heading": "REVOKED",
+        "badge": "Officially Revoked",
+        "explanation": "This certificate has been officially revoked and is no longer valid."
+      },
+      "BLOCKCHAIN_REGISTRATION_PENDING": {
+        "heading": "PENDING",
+        "badge": "Awaiting Blockchain Confirmation",
+        "explanation": "This certificate is awaiting institutional verification or blockchain confirmation."
+      },
+      "PENDING_BLOCKCHAIN_REGISTRATION": {
+        "heading": "PENDING",
+        "badge": "Awaiting Blockchain Confirmation",
+        "explanation": "This certificate is awaiting institutional verification or blockchain confirmation."
+      },
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": {
+        "heading": "PENDING",
+        "badge": "Institution Verified • Blockchain Pending",
+        "explanation": "Verified by the issuing institution; awaiting blockchain confirmation."
+      },
+      "LEGACY_VERIFICATION_PENDING": {
+        "heading": "PENDING",
+        "badge": "Institutional Review Pending",
+        "explanation": "This legacy certificate is awaiting institutional verification."
+      },
+      "CERTIFICATE_NOT_FOUND": {
+        "heading": "NOT FOUND",
+        "badge": "No Matching Record",
+        "explanation": "No matching certificate record was found in CertiChain."
+      },
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": {
+        "heading": "VERIFICATION UNAVAILABLE",
+        "badge": "Service Temporarily Unavailable",
+        "explanation": "Verification could not be completed because a required service is temporarily unavailable."
+      },
+      "VERIFICATION_REQUIRES_RECONCILIATION": {
+        "heading": "VERIFICATION UNAVAILABLE",
+        "badge": "Reconciliation Required",
+        "explanation": "Verification could not be completed because a required service requires reconciliation."
+      },
+      "LEGACY_VERIFICATION_REJECTED": {
+        "heading": "REJECTED",
+        "badge": "Legacy Claim Rejected",
+        "explanation": "This legacy certificate claim was rejected during institutional review."
+      }
+    },
+    "qrOnlyWarningTitle": "DOCUMENT INTEGRITY NOT CHECKED",
+    "qrOnlyWarningBody": "QR code or Certificate ID lookup confirms on-chain existence only. Upload the original PDF to prove the file has not been modified.",
+    "uploadPdfAction": "Upload PDF Now",
+    "devNetworkTitle": "Local Development Blockchain Notice",
+    "devNetworkBody": "Verified against local test network (Chain ID {{chainId}}). Not Ethereum Mainnet.",
+    "summarySection": "Verified Credential Summary",
+    "fields": {
+      "certificateId": "Certificate ID",
+      "origin": "Certificate Origin",
+      "certificateType": "Certificate Type",
+      "maskedStudent": "Student Name (Masked)",
+      "institution": "Issuing Institution",
+      "degreeCourse": "Degree / Program",
+      "issueDate": "Certificate Issue Date",
+      "instStatus": "Institutional Verification Status",
+      "chainStatus": "Blockchain Registration Status",
+      "docStatus": "Document Integrity Status",
+      "verifiedAt": "Verification Timestamp (UTC)",
+      "revocationDate": "Revocation Date",
+      "revocationCategory": "Revocation Category",
+      "supersededNote": "Replacement / Superseded Status"
+    },
+    "originNative": "Native CertiChain Certificate",
+    "originLegacy": "Legacy Certificate (Pre-Platform Original)",
+    "privacyFooter": "Privacy Protection: Student full names, registration numbers, and raw academic files are hidden in public view.",
+    "advancedToggleShow": "Show Advanced Blockchain & Cryptographic Proof",
+    "advancedToggleHide": "Hide Advanced Blockchain Proof",
+    "advanced": {
+      "network": "Blockchain Network",
+      "contract": "CertificateRegistry Contract",
+      "txHash": "Registration Transaction Hash",
+      "blockNumber": "Block Number",
+      "regHash": "Registered SHA-256 Document Hash",
+      "upHash": "Uploaded PDF SHA-256 Hash",
+      "method": "Verification Method"
+    },
+    "receiptBoxTitle": "Download Cryptographic Verification Receipt (PDF)",
+    "receiptLanguageLabel": "Receipt Language",
+    "receiptModeLabel": "Receipt Edition",
+    "modes": {
+      "selected": "Selected Language ({{lang}})",
+      "bilingual": "Bilingual ({{lang}} + English)",
+      "english": "English Only"
+    },
+    "downloadReceiptBtn": "Download Verification Receipt",
+    "generatingReceipt": "Generating Signed PDF Receipt...",
+    "receiptIssued": "Receipt {{code}} issued & downloaded",
+    "validateReceiptLink": "Inspect / Validate Receipt Online",
+    "verifyAnother": "Verify Another Certificate"
+  },
+  "receiptValidation": {
+    "badge": "Cryptographic Receipt Authenticity Validator",
+    "title": "Validate Verification Receipt",
+    "subtitle": "Enter a CertiChain Receipt ID (RCP-...) or scan the receipt QR code to validate its HMAC signature and compare against live credential status.",
+    "placeholder": "Enter Receipt ID (e.g. RCP-2026-...)",
+    "validateBtn": "Validate Receipt",
+    "checking": "Checking...",
+    "authenticTitle": "AUTHENTIC SERVER RECEIPT",
+    "tamperedTitle": "TAMPERED OR INVALID RECEIPT",
+    "statusChangedBanner": "Live Status Update: Credential status has changed since this receipt was generated.",
+    "statusUnchangedBanner": "Live Check Consistent: Current credential state matches the historical receipt snapshot.",
+    "historicalSection": "Frozen Historical Snapshot",
+    "liveSection": "Live Credential Status Now",
+    "downloadLanguageLabel": "Download Receipt Language / Edition",
+    "downloadPdfBtn": "Download PDF Receipt"
+  }
+}

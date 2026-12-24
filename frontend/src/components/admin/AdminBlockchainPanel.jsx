@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Blocks, RefreshCw, ShieldCheck, AlertTriangle, Eye, CheckCircle2, Ban, Play } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import StatusBadge from '../common/StatusBadge'
 import StatCard from '../common/StatCard'
 import EmptyState from '../common/EmptyState'
@@ -8,6 +9,7 @@ import api from '../../services/api'
 import { submitAdminInstitutionTx } from '../../services/blockchainService'
 
 export default function AdminBlockchainPanel({ institutions = [], onRefreshDashboard, onError, onToast }) {
+  const { t } = useTranslation('dashboards')
   const [health, setHealth] = useState(null)
   const [transactions, setTransactions] = useState([])
   const [reconciliations, setReconciliations] = useState([])
@@ -138,7 +140,7 @@ export default function AdminBlockchainPanel({ institutions = [], onRefreshDashb
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Ethereum Node &amp; Deployment Continuity</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.adminChainContinuity')}</h3>
             <p className="text-slate-500">{health?.message}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -181,7 +183,7 @@ export default function AdminBlockchainPanel({ institutions = [], onRefreshDashb
       {/* Institution Wallet Authorization Table */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-4">
-          <h3 className="text-sm font-bold text-slate-900">Institutional Wallet Authorization Governance</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t('panels.adminChainWallets')}</h3>
           <p className="text-xs text-slate-500">
             PostgreSQL approval and smart-contract authorization remain independent states until confirmed on-chain.
           </p>
@@ -336,7 +338,7 @@ export default function AdminBlockchainPanel({ institutions = [], onRefreshDashb
       {/* Global Transaction Monitor Table */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="border-b border-slate-100 px-5 py-4">
-          <h3 className="text-sm font-bold text-slate-900">Global Blockchain Transaction Monitor</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t('panels.adminChainMonitor')}</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200 text-left text-xs">

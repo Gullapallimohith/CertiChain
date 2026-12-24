@@ -1,0 +1,195 @@
+{
+  "verification": {
+    "labels": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "ચકાસાયેલ",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "બ્લોકચેન નોંધણીની પુષ્ટિ થઈ",
+      "DOCUMENT_HASH_MISMATCH": "છેડછાડ થયેલ (TAMPERED)",
+      "CERTIFICATE_REVOKED": "રદ કરાયેલ",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "બ્લોકચેન નોંધણી બાકી",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "બ્લોકચેન નોંધણી બાકી",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "સંસ્થા દ્વારા ચકાસાયેલ — બ્લોકચેન બાકી",
+      "LEGACY_VERIFICATION_PENDING": "સંસ્થાકીય સમીક્ષા બાકી",
+      "CERTIFICATE_NOT_FOUND": "મળ્યું નથી",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "ચકાસણી અનુપલબ્ધ",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "ચકાસણી માટે સમાધાન જરૂરી છે",
+      "LEGACY_VERIFICATION_REJECTED": "નામંજૂર"
+    },
+    "messages": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "પ્રમાણપત્ર બ્લોકચેન પર નોંધાયેલ છે અને અપલોડ કરેલા દસ્તાવેજનો હેશ નોંધાયેલા હેશ સાથે મેળ ખાય છે.",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "બ્લોકચેન નોંધણીની પુષ્ટિ થઈ ગઈ છે. દસ્તાવેજની અખંડિતતા ચકાસવા માટે મૂળ PDF અપલોડ કરો.",
+      "DOCUMENT_HASH_MISMATCH": "અપલોડ કરેલો દસ્તાવેજ બ્લોકચેન પર નોંધાયેલા મૂળ પ્રમાણપત્ર સાથે મેળ ખાતો નથી.",
+      "CERTIFICATE_REVOKED": "આ પ્રમાણપત્ર સત્તાવાર રીતે રદ કરવામાં આવ્યું છે અને હવે માન્ય નથી.",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "આ પ્રમાણપત્ર સંસ્થાકીય ચકાસણી અથવા બ્લોકચેન પુષ્ટિની રાહ જોઈ રહ્યું છે.",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "આ પ્રમાણપત્ર સંસ્થાકીય ચકાસણી અથવા બ્લોકચેન પુષ્ટિની રાહ જોઈ રહ્યું છે.",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "જારી કરનાર સંસ્થા દ્વારા ચકાસાયેલ; બ્લોકચેન પુષ્ટિની રાહ છે.",
+      "LEGACY_VERIFICATION_PENDING": "આ જૂનું (Legacy) પ્રમાણપત્ર સંસ્થાકીય ચકાસણીની રાહ જોઈ રહ્યું છે.",
+      "CERTIFICATE_NOT_FOUND": "CertiChain માં કોઈ મેળ ખાતો પ્રમાણપત્ર રેકોર્ડ મળ્યો નથી.",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "જરૂરી સેવા અસ્થાયી રૂપે અનુપલબ્ધ હોવાથી ચકાસણી પૂર્ણ થઈ શકી નથી.",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "જરૂરી સેવામાં સમાધાનની જરૂર હોવાથી ચકાસણી પૂર્ણ થઈ શકી નથી.",
+      "LEGACY_VERIFICATION_REJECTED": "સંસ્થાકીય સમીક્ષા દરમિયાન આ જૂના પ્રમાણપત્રનો દાવો નામંજૂર કરવામાં આવ્યો હતો."
+    },
+    "origin": {
+      "NATIVE": "મૂળ CertiChain પ્રમાણપત્ર",
+      "LEGACY": "જૂનું (Legacy) પ્રમાણપત્ર"
+    }
+  },
+  "steps": {
+    "labels": {
+      "record_lookup": "પ્રમાણપત્ર રેકોર્ડ શોધ",
+      "institution_validation": "સંસ્થા રેકોર્ડ માન્યતા",
+      "blockchain_verification": "બ્લોકચેન રેકોર્ડ ચકાસણી",
+      "document_integrity": "દસ્તાવેજ અખંડિતતા ચકાસણી",
+      "final_result": "અંતિમ ચકાસણી પરિણામ"
+    },
+    "details": {
+      "record_lookup": {
+        "COMPLETED": "CertiChain માં પ્રમાણપત્ર રેકોર્ડ મળ્યો.",
+        "FAILED": "કોઈ મેળ ખાતો પ્રમાણપત્ર રેકોર્ડ મળ્યો નથી."
+      },
+      "institution_validation": {
+        "COMPLETED": "પ્રમાણપત્ર આપનાર સંસ્થાનો રેકોર્ડ માન્ય થયો.",
+        "PENDING": "સંસ્થાકીય માન્યતાની રાહ જોઈ રહ્યા છીએ.",
+        "FAILED": "સંસ્થાની માન્યતા નિષ્ફળ ગઈ.",
+        "SKIPPED": "સંસ્થા માન્યતા છોડી દેવામાં આવી."
+      },
+      "blockchain_verification": {
+        "COMPLETED": "બ્લોકચેન પર સ્માર્ટ કોન્ટ્રાક્ટ પ્રતિબદ્ધતા ચકાસાયેલ છે.",
+        "PENDING": "બ્લોકચેન નોંધણી પુષ્ટિની રાહ છે.",
+        "FAILED": "બ્લોકચેન ચકાસણી નિષ્ફળ અથવા નોડ અનુપલબ્ધ.",
+        "SKIPPED": "બ્લોકચેન તપાસ છોડી દેવામાં આવી."
+      },
+      "document_integrity": {
+        "COMPLETED": "અપલોડ કરેલી PDF નો SHA-256 નોંધાયેલા બ્લોકચેન હેશ સાથે મેળ ખાય છે.",
+        "FAILED": "અપલોડ કરેલી PDF નો SHA-256 નોંધાયેલા હેશ સાથે મેળ ખાતો નથી.",
+        "SKIPPED": "કોઈ PDF અપલોડ કરવામાં આવી નથી; દસ્તાવેજની બાઈટ અખંડિતતા ચકાસવામાં આવી નથી."
+      },
+      "final_result": {
+        "COMPLETED": "{verification_label}",
+        "PENDING": "{verification_label}",
+        "FAILED": "{verification_label}"
+      }
+    }
+  },
+  "receipt": {
+    "title": "CertiChain ચકાસણી રસીદ",
+    "subtitle": "સાર્વત્રિક બ્લોકચેન-આધારિત પ્રમાણપત્ર ચકાસણી પ્લેટફોર્મ",
+    "receipt_id": "રસીદ ID (Receipt ID)",
+    "verified_utc": "ચકાસણી સમય (UTC)",
+    "overall_status": "કુલ સ્થિતિ",
+    "authenticity": "રસીદ સહી",
+    "authenticity_valid": "અધિકૃત (HMAC ચકાસાયેલ)",
+    "authenticity_invalid": "છેડછાડ ચેતવણી (સહી મેળ ખાતી નથી)",
+    "qr_warning": "દસ્તાવેજની અખંડિતતા ચકાસાયેલ નથી: PDF અપલોડ વિના માત્ર ID / QR શોધ દ્વારા ચકાસાયેલ.",
+    "dev_warning": "ડેવલપમેન્ટ નેટવર્ક સૂચના: સ્થાનિક ટેસ્ટ બ્લોકચેન પર (Chain ID {chain_id}) ચકાસાયેલ, Ethereum Mainnet પર નહીં.",
+    "section_cert": "૧. પ્રમાણપત્ર માહિતી (ગોપનીયતા નીતિ)",
+    "section_ver": "૨. ચકાસણી વિગતો અને બ્લોકચેન પુરાવો",
+    "section_auth": "૩. સર્વર રસીદ અધિકૃતતા પુરાવો",
+    "certificate_id": "પ્રમાણપત્ર ID (Certificate ID)",
+    "masked_student": "છુપાવેલ વિદ્યાર્થીનું નામ",
+    "institution": "આપનાર સંસ્થા",
+    "cert_type": "પ્રમાણપત્રનો પ્રકાર",
+    "degree": "ડિગ્રી / કોર્સ",
+    "issue_date": "જારી કરવાની તારીખ",
+    "origin": "પ્રમાણપત્રનું મૂળ",
+    "method": "ચકાસણી પદ્ધતિ",
+    "inst_status": "સંસ્થાકીય ચકાસણી",
+    "chain_status": "બ્લોકચેન નોંધણી",
+    "doc_status": "દસ્તાવેજ અખંડિતતા",
+    "rev_status": "રદ કરવાની સ્થિતિ",
+    "not_revoked": "રદ કરેલ નથી",
+    "revoked": "રદ કરેલ",
+    "network": "બ્લોકચેન નેટવર્ક",
+    "contract": "સ્માર્ટ કોન્ટ્રાક્ટ",
+    "tx_hash": "ટ્રાન્ઝેક્શન હેશ",
+    "block_number": "બ્લોક નંબર",
+    "reg_sha256": "નોંધાયેલ SHA-256 હેશ",
+    "up_sha256": "અપલોડ કરેલ PDF SHA-256 હેશ",
+    "not_uploaded": "અપલોડ કરેલ નથી (ID / QR શોધ)",
+    "validation_url": "માન્યતા URL",
+    "snapshot_hash": "સ્નેપશોટ SHA-256",
+    "hmac_sig": "HMAC-SHA256 સહી",
+    "scan_qr_hint": "રસીદની અખંડિતતા ચકાસવા અને જીવંત સ્થિતિ સાથે સરખાવવા માટે QR કોડ સ્કેન કરો.",
+    "disclaimer": "આ રસીદ જણાવેલ UTC સમયના ચકાસણી સ્નેપશોટને સાચવે છે. પ્લેટફોર્મ ચકાસણી સરકારી માન્યતાનો વિકલ્પ નથી.",
+    "bilingual_note": "દ્વિભાષી રસીદ આવૃત્તિ (અંગ્રેજી + સ્થાનિક ભાષા)"
+  },
+  "receipt_validation": {
+    "authentic_message": "સર્વર HMAC-SHA256 સહી અને સ્નેપશોટ ડાયજેસ્ટ ચકાસાયેલ છે. રસીદની વિગતોમાં ફેરફાર થયો નથી.",
+    "tampered_message": "રસીદ અખંડિતતા તપાસ નિષ્ફળ. સંગ્રહિત ડેટા સર્વર ક્રિપ્ટોગ્રાફિક સહી સાથે મેળ ખાતો નથી."
+  },
+  "notifications": {
+    "APPROVED": {
+      "title": "સંસ્થાની અરજી મંજૂર થઈ",
+      "message": "વોલેટ ચકાસણી અને પ્રમાણપત્ર વિતરણ માટે તમારી સંસ્થા CertiChain પર મંજૂર થઈ છે."
+    },
+    "REJECTED": {
+      "title": "સંસ્થાની અરજી નામંજૂર થઈ",
+      "message": "ફરીથી સબમિટ કરતા પહેલા તમારી સંસ્થાની અરજીમાં સુધારા જરૂરી છે."
+    },
+    "SUSPENDED": {
+      "title": "સંસ્થાના વિતરણ અધિકારો સ્થગિત",
+      "message": "નવા પ્રમાણપત્રો આપવાનું અસ્થાયી રૂપે બંધ છે; અગાઉ આપેલા પ્રમાણપત્રો માન્ય રહેશે."
+    },
+    "REACTIVATED": {
+      "title": "સંસ્થાના અધિકારો ફરીથી સક્રિય થયા",
+      "message": "તમારી સંસ્થા CertiChain પર ફરીથી સક્રિય કરવામાં આવી છે."
+    },
+    "DOCUMENTS_REQUESTED": {
+      "title": "સહાયક દસ્તાવેજો મંગાવ્યા છે",
+      "message": "સુપર એડમિને તમારી સંસ્થા માટે અપડેટ કરેલા દસ્તાવેજો અથવા સ્પષ્ટતા મંગાવી છે."
+    },
+    "CERTIFICATE_AVAILABLE": {
+      "title": "પ્રમાણપત્ર જારી કરવામાં આવ્યું",
+      "message": "નવું પ્રમાણપત્ર તૈયાર થઈ ગયું છે અને તમારા વિદ્યાર્થી વોલેટમાં ઉપલબ્ધ છે."
+    },
+    "CERTIFICATE_BLOCKCHAIN_REGISTERED": {
+      "title": "પ્રમાણપત્ર ઓન-ચેઈન પુષ્ટિ થયું",
+      "message": "તમારા પ્રમાણપત્રનો SHA-256 ડાયજેસ્ટ CertificateRegistry પર પુષ્ટિ થયો છે."
+    },
+    "LEGACY_INSTITUTION_VERIFIED": {
+      "title": "જૂનું પ્રમાણપત્ર સંસ્થા દ્વારા મંજૂર",
+      "message": "તમારું જૂનું પ્રમાણપત્ર સબમિશન સંસ્થા દ્વારા ચકાસવામાં આવ્યું છે."
+    },
+    "LEGACY_REQUEST_REJECTED": {
+      "title": "જૂના પ્રમાણપત્રની વિનંતી નામંજૂર",
+      "message": "તમારી જૂના પ્રમાણપત્ર ચકાસણીની વિનંતી નામંજૂર કરવામાં આવી છે."
+    },
+    "LEGACY_ADDITIONAL_INFO_REQUIRED": {
+      "title": "વધારાની માહિતી જરૂરી",
+      "message": "સમીક્ષા કરતી સંસ્થાએ તમારી જૂની વિનંતી માટે વધારાના પુરાવા મંગાવ્યા છે."
+    },
+    "LEGACY_BLOCKCHAIN_REGISTERED": {
+      "title": "જૂનું પ્રમાણપત્ર ઓન-ચેઈન નોંધાયેલ",
+      "message": "તમારા ચકાસાયેલ જૂના પ્રમાણપત્રનો હેશ બ્લોકચેન પર પુષ્ટિ થયો છે."
+    },
+    "REVOCATION_CONFIRMED": {
+      "title": "પ્રમાણપત્ર રદ કરવાની પુષ્ટિ થઈ",
+      "message": "પ્રમાણપત્ર રદ કરવાની પ્રક્રિયા ઓન-ચેઈન પુષ્ટિ થઈ છે."
+    }
+  },
+  "emails": {
+    "brand": "CertiChain ટ્રસ્ટ પ્લેટફોર્મ",
+    "subject_prefix": "CertiChain",
+    "greeting": "નમસ્તે {name},",
+    "cta_label": "CertiChain પોર્ટલ ખોલો",
+    "footer": "CertiChain તરફથી સ્વચાલિત સૂચના. પાસવર્ડ, OTP અથવા પ્રાઇવેટ કી ક્યારેય શેર કરશો નહીં."
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "અમાન્ય ઇમેઇલ અથવા પાસવર્ડ.",
+    "AUTH_ACCOUNT_DISABLED": "આ એકાઉન્ટ નિષ્ક્રિય કરવામાં આવ્યું છે. એડમિનિસ્ટ્રેટરનો સંપર્ક કરો.",
+    "AUTH_ACCOUNT_LOCKED": "ઘણા બધા નિષ્ફળ લોગિન પ્રયાસો. કૃપા કરીને પછીથી પ્રયાસ કરો.",
+    "AUTH_MFA_REQUIRED": "ટુ-ફેક્ટર ઓથેન્ટિકેશન (2FA) કોડ જરૂરી છે.",
+    "AUTH_INVALID_MFA": "અમાન્ય ઓથેન્ટિકેટર OTP અથવા રિકવરી કોડ.",
+    "AUTH_DUPLICATE_EMAIL": "આ ઇમેઇલ સાથેનું એકાઉન્ટ પહેલેથી જ અસ્તિત્વમાં છે.",
+    "AUTH_INVALID_REFRESH": "અમાન્ય અથવા સમાપ્ત થયેલ સત્ર. કૃપા કરીને ફરીથી સાઇન ઇન કરો.",
+    "WALLET_ADDRESS_MISMATCH": "જોડાયેલ વોલેટ સરનામું ચકાસણી ચેલેન્જ સાથે મેળ ખાતું નથી.",
+    "WALLET_CHALLENGE_EXPIRED": "વોલેટ માલિકી ચેલેન્જ સમાપ્ત થઈ ગઈ છે. નવી ચેલેન્જ વિનંતી કરો.",
+    "WALLET_INSTITUTION_MISMATCH": "જોડાયેલ વોલેટ તમારી સંસ્થાના અધિકૃત વોલેટ સાથે મેળ ખાતું નથી.",
+    "CERT_NOT_FOUND": "પ્રમાણપત્ર રેકોર્ડ મળ્યો નથી.",
+    "INSTITUTION_NOT_APPROVED": "ફક્ત મંજૂર થયેલી સંસ્થાઓ જ આ ક્રિયા કરી શકે છે.",
+    "INSTITUTION_SUSPENDED": "સ્થગિત સંસ્થાઓ નવા પ્રમાણપત્રો આપી શકતી નથી.",
+    "BLOCKCHAIN_RPC_UNAVAILABLE": "બ્લોકચેન RPC નોડ અસ્થાયી રૂપે અનુપલબ્ધ છે.",
+    "UPLOAD_MALWARE_DETECTED": "માલવેર સુરક્ષા સ્કેનિંગ દ્વારા અપલોડ કરેલી ફાઇલ નકારવામાં આવી.",
+    "UPLOAD_INVALID_PDF": "માત્ર માન્ય PDF ફાઇલો જ સ્વીકારવામાં આવે છે.",
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "પસંદ કરેલી ભાષા સમર્થિત નથી."
+  }
+}

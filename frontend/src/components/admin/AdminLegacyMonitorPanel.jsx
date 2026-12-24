@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { FileUp, Clock, CheckCircle2, XCircle, Blocks, AlertTriangle, ShieldCheck, RefreshCw } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 import StatCard from '../common/StatCard'
 import StatusBadge from '../common/StatusBadge'
 import EmptyState from '../common/EmptyState'
 
 export default function AdminLegacyMonitorPanel() {
+  const { t } = useTranslation('dashboards')
   const [monitor, setMonitor] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -44,7 +46,7 @@ export default function AdminLegacyMonitorPanel() {
         <div className="flex items-start gap-3">
           <ShieldCheck className="mt-0.5 h-5 w-5 text-indigo-600 shrink-0" />
           <div>
-            <h2 className="text-base font-bold text-slate-900">Legacy Verification Governance Monitor</h2>
+            <h2 className="text-base font-bold text-slate-900">{t('panels.adminLegacyTitle')}</h2>
             <p className="text-xs text-slate-500">
               Platform-wide monitoring of pre-CertiChain credential validations. Super Admins observe audit trails and
               suspicious hash alerts without bypassing institutional verification or modifying PDF hashes.
@@ -93,7 +95,7 @@ export default function AdminLegacyMonitorPanel() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">Institution-Wise Legacy Breakdown</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.adminLegacyBreakdown')}</h3>
             {monitor.institution_breakdown.length === 0 ? (
               <EmptyState
                 icon={Blocks}
@@ -135,7 +137,7 @@ export default function AdminLegacyMonitorPanel() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-slate-900">Suspicious &amp; Duplicate Hash Monitoring</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.adminLegacyDuplicates')}</h3>
             {monitor.suspicious_requests.length === 0 ? (
               <p className="text-xs text-slate-500">No suspicious duplicate-hash legacy submissions detected.</p>
             ) : (
@@ -161,7 +163,7 @@ export default function AdminLegacyMonitorPanel() {
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">Recent Legacy Verification Audit Trail</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.adminLegacyAudit')}</h3>
             {monitor.recent_audit_logs.length === 0 ? (
               <p className="text-xs text-slate-500">No legacy audit events recorded yet.</p>
             ) : (

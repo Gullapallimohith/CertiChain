@@ -1,0 +1,195 @@
+{
+  "verification": {
+    "labels": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "VERIFIED",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "Blockchain Registration Confirmed",
+      "DOCUMENT_HASH_MISMATCH": "TAMPERED",
+      "CERTIFICATE_REVOKED": "REVOKED",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "Blockchain Registration Pending",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "Blockchain Registration Pending",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "Institution Verified — Blockchain Pending",
+      "LEGACY_VERIFICATION_PENDING": "Pending Institutional Review",
+      "CERTIFICATE_NOT_FOUND": "NOT FOUND",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "Verification Unavailable",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "Verification Requires Reconciliation",
+      "LEGACY_VERIFICATION_REJECTED": "Rejected"
+    },
+    "messages": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "The certificate is registered on the blockchain and its uploaded document matches the registered hash.",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "Blockchain registration confirmed. Upload the original PDF to verify document integrity.",
+      "DOCUMENT_HASH_MISMATCH": "The uploaded document does not match the original certificate registered on the blockchain.",
+      "CERTIFICATE_REVOKED": "This certificate has been officially revoked and is no longer valid.",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "This certificate is awaiting institutional verification or blockchain confirmation.",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "This certificate is awaiting institutional verification or blockchain confirmation.",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "Verified by the issuing institution; awaiting blockchain confirmation.",
+      "LEGACY_VERIFICATION_PENDING": "This legacy certificate is awaiting institutional verification.",
+      "CERTIFICATE_NOT_FOUND": "No matching certificate record was found in CertiChain.",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "Verification could not be completed because a required service is temporarily unavailable.",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "Verification could not be completed because a required service requires reconciliation.",
+      "LEGACY_VERIFICATION_REJECTED": "This legacy certificate claim was rejected during institutional review."
+    },
+    "origin": {
+      "NATIVE": "Native CertiChain Certificate",
+      "LEGACY": "Legacy Certificate"
+    }
+  },
+  "steps": {
+    "labels": {
+      "record_lookup": "Certificate record lookup",
+      "institution_validation": "Institution record validation",
+      "blockchain_verification": "Blockchain record verification",
+      "document_integrity": "Document integrity verification",
+      "final_result": "Final verification result"
+    },
+    "details": {
+      "record_lookup": {
+        "COMPLETED": "Located credential record in CertiChain.",
+        "FAILED": "No matching credential record found."
+      },
+      "institution_validation": {
+        "COMPLETED": "Issuing institution record validated.",
+        "PENDING": "Awaiting institutional validation.",
+        "FAILED": "Issuing institution validation failed.",
+        "SKIPPED": "Institution validation skipped."
+      },
+      "blockchain_verification": {
+        "COMPLETED": "Smart contract commitment verified on blockchain.",
+        "PENDING": "Awaiting blockchain registration confirmation.",
+        "FAILED": "Blockchain verification failed or node unavailable.",
+        "SKIPPED": "Blockchain check skipped."
+      },
+      "document_integrity": {
+        "COMPLETED": "Uploaded PDF SHA-256 matches the registered blockchain hash.",
+        "FAILED": "Uploaded PDF SHA-256 does not match the registered hash.",
+        "SKIPPED": "No PDF uploaded; document byte integrity not checked."
+      },
+      "final_result": {
+        "COMPLETED": "{verification_label}",
+        "PENDING": "{verification_label}",
+        "FAILED": "{verification_label}"
+      }
+    }
+  },
+  "receipt": {
+    "title": "CertiChain Verification Receipt",
+    "subtitle": "Universal Blockchain-Based Certificate Verification Platform",
+    "receipt_id": "Receipt ID",
+    "verified_utc": "Verified (UTC)",
+    "overall_status": "Overall Status",
+    "authenticity": "Receipt Signature",
+    "authenticity_valid": "AUTHENTIC (HMAC Verified)",
+    "authenticity_invalid": "TAMPER ALERT (Signature Mismatch)",
+    "qr_warning": "DOCUMENT INTEGRITY NOT CHECKED: Verified via ID / QR lookup only without PDF upload.",
+    "dev_warning": "DEVELOPMENT NETWORK NOTICE: Verified on local test blockchain (Chain ID {chain_id}), not Ethereum Mainnet.",
+    "section_cert": "1. Certificate Information (Masked Privacy Policy)",
+    "section_ver": "2. Verification Details & Blockchain Evidence",
+    "section_auth": "3. Server Receipt Authenticity Proof",
+    "certificate_id": "Certificate ID",
+    "masked_student": "Masked Student Name",
+    "institution": "Issuing Institution",
+    "cert_type": "Certificate Type",
+    "degree": "Degree / Program",
+    "issue_date": "Issue Date",
+    "origin": "Certificate Origin",
+    "method": "Verification Method",
+    "inst_status": "Institutional Verification",
+    "chain_status": "Blockchain Registration",
+    "doc_status": "Document Integrity",
+    "rev_status": "Revocation Status",
+    "not_revoked": "NOT REVOKED",
+    "revoked": "REVOKED",
+    "network": "Blockchain Network",
+    "contract": "Smart Contract",
+    "tx_hash": "Transaction Hash",
+    "block_number": "Block Number",
+    "reg_sha256": "Registered SHA-256 Hash",
+    "up_sha256": "Uploaded PDF SHA-256 Hash",
+    "not_uploaded": "Not Uploaded (ID / QR Lookup)",
+    "validation_url": "Validation URL",
+    "snapshot_hash": "Snapshot SHA-256",
+    "hmac_sig": "HMAC-SHA256 Signature",
+    "scan_qr_hint": "Scan QR code to validate receipt integrity and compare against live credential status.",
+    "disclaimer": "This receipt preserves the verification snapshot at the stated UTC timestamp. Platform verification does not replace government accreditation.",
+    "bilingual_note": "Bilingual Receipt Edition (English + Local Language)"
+  },
+  "receipt_validation": {
+    "authentic_message": "Server HMAC-SHA256 signature and canonical snapshot digest verified. Receipt contents have not been modified.",
+    "tampered_message": "Receipt integrity check failed. Stored snapshot data does not match the server cryptographic signature."
+  },
+  "notifications": {
+    "APPROVED": {
+      "title": "Institution Application Approved",
+      "message": "Your institution has been approved on CertiChain to prepare wallet verification and certificate issuance."
+    },
+    "REJECTED": {
+      "title": "Institution Application Rejected",
+      "message": "Your institution application requires corrections before resubmission."
+    },
+    "SUSPENDED": {
+      "title": "Institution Issuing Privileges Suspended",
+      "message": "New certificate issuance is paused; previously issued certificates remain valid unless individually revoked."
+    },
+    "REACTIVATED": {
+      "title": "Institution Issuing Privileges Reactivated",
+      "message": "Your institution has been reactivated on CertiChain."
+    },
+    "DOCUMENTS_REQUESTED": {
+      "title": "Supporting Documents Requested",
+      "message": "Super Admin requested updated documents or clarifications for your institution."
+    },
+    "CERTIFICATE_AVAILABLE": {
+      "title": "Certificate Issued",
+      "message": "A new certificate has been finalized and is ready in your Student Credential Wallet."
+    },
+    "CERTIFICATE_BLOCKCHAIN_REGISTERED": {
+      "title": "Certificate Confirmed On-Chain",
+      "message": "Your certificate SHA-256 digest has been confirmed on CertificateRegistry."
+    },
+    "LEGACY_INSTITUTION_VERIFIED": {
+      "title": "Legacy Certificate Approved by Institution",
+      "message": "Your legacy certificate submission has been verified by the institution."
+    },
+    "LEGACY_REQUEST_REJECTED": {
+      "title": "Legacy Certificate Request Rejected",
+      "message": "Your legacy certificate verification request was rejected."
+    },
+    "LEGACY_ADDITIONAL_INFO_REQUIRED": {
+      "title": "Additional Information Requested",
+      "message": "The reviewing institution requested additional evidence for your legacy request."
+    },
+    "LEGACY_BLOCKCHAIN_REGISTERED": {
+      "title": "Legacy Certificate Anchored On-Chain",
+      "message": "Your verified legacy certificate hash has been confirmed on the blockchain."
+    },
+    "REVOCATION_CONFIRMED": {
+      "title": "Certificate Revocation Confirmed",
+      "message": "A certificate revocation has been confirmed on-chain."
+    }
+  },
+  "emails": {
+    "brand": "CertiChain Trust Platform",
+    "subject_prefix": "CertiChain",
+    "greeting": "Hello {name},",
+    "cta_label": "Open CertiChain Portal",
+    "footer": "Automated notification from CertiChain. Never share passwords, OTP codes, or private keys."
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
+    "AUTH_ACCOUNT_DISABLED": "This account is deactivated. Contact support or your administrator.",
+    "AUTH_ACCOUNT_LOCKED": "Too many failed login attempts. Try again later.",
+    "AUTH_MFA_REQUIRED": "Two-factor authentication code is required.",
+    "AUTH_INVALID_MFA": "Invalid authenticator OTP or recovery code.",
+    "AUTH_DUPLICATE_EMAIL": "An account with this email already exists.",
+    "AUTH_INVALID_REFRESH": "Invalid or expired refresh token. Please sign in again.",
+    "WALLET_ADDRESS_MISMATCH": "Connected wallet address does not match the verification challenge.",
+    "WALLET_CHALLENGE_EXPIRED": "Wallet ownership challenge expired. Request a new challenge.",
+    "WALLET_INSTITUTION_MISMATCH": "Connected wallet does not match your institution's authorized wallet.",
+    "CERT_NOT_FOUND": "Certificate record was not found.",
+    "INSTITUTION_NOT_APPROVED": "Only approved institutions can perform this action.",
+    "INSTITUTION_SUSPENDED": "Suspended institutions cannot issue new certificates.",
+    "BLOCKCHAIN_RPC_UNAVAILABLE": "Blockchain RPC node is temporarily unavailable.",
+    "UPLOAD_MALWARE_DETECTED": "Uploaded file was rejected by malware security scanning.",
+    "UPLOAD_INVALID_PDF": "Only valid PDF files are accepted.",
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "Selected language is not supported."
+  }
+}

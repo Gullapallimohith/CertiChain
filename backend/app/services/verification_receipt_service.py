@@ -1,8 +1,11 @@
 from datetime import datetime, timezone
+import base64
 import hashlib
 import hmac
+import html
 import io
 import json
+import logging
 import secrets
 import uuid
 import jwt
@@ -17,6 +20,8 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.i18n.languages import DEFAULT_LANGUAGE, get_language_meta, normalize_language_code
+from app.i18n.translator import translate_key
 from app.models.blockchain import VerificationHistory, VerificationReceipt
 from app.models.user import User
 from app.services.audit_service import record_audit_log
@@ -444,6 +449,20 @@ def validate_verification_receipt(db: Session, *, receipt_code: str) -> dict:
     }
 
 
+logger = logging.getLogger("certichain.receipt")
+
+
+def _status_css_palette(status_key: str) -> tuple[str, str, str, str]:
+    s = (status_key or "").upper()
+    if s in {"DOCUMENT_INTEGRITY_VERIFIED", "BLOCKCHAIN_REGISTRATION_CONFIRMED", "VERIFIED"}:
+        return "#065F46", "#D1FAE5", "#10B981", ("VERIFIED" if s == "DOCUMENT_INTEGRITY_VERIFIED" else "CONFIRMED")
+    if s in {"CERTIFICATE_REVOKED", "REVOKED", "DOCUMENT_HASH_MISMATCH", "TAMPERED", "LEGACY_VERIFICATION_REJECTED"}:
+        return "#991B1B", "#FEE2E2", "#EF4444", ("REVOKED" if "REVOKED" in s else "INVALID")
+    if s in {"CERTIFICATE_NOT_FOUND", "UNREGISTERED"}:
+        return "#334155", "#F1F5F9", "#94A3B8", "NOT FOUND"
+    return "#92400E", "#FEF3C7", "#F59E0B", "PENDING"
+
+
 def _status_theme(status_key: str) -> tuple[colors.Color, colors.Color, str]:
     s = (status_key or "").upper()
     if s in {"DOCUMENT_INTEGRITY_VERIFIED", "BLOCKCHAIN_REGISTRATION_CONFIRMED", "VERIFIED"}:
@@ -455,7 +474,325 @@ def _status_theme(status_key: str) -> tuple[colors.Color, colors.Color, str]:
     return colors.HexColor("#92400E"), colors.HexColor("#FEF3C7"), "PENDING / ATTN"
 
 
-def render_verification_receipt_pdf(receipt: VerificationReceipt, *, integrity_valid: bool = True) -> bytes:
+def _label_pair(key: str, primary_lang: str, bilingual: bool) -> str:
+    primary = translate_key(primary_lang, f"receipt.{key}")
+    if not bilingual or primary_lang == DEFAULT_LANGUAGE:
+        return html.escape(primary)
+    eng = translate_key(DEFAULT_LANGUAGE, f"receipt.{key}")
+    if eng == primary:
+        return html.escape(primary)
+    return f"{html.escape(primary)} <span class='sub-en'>/ {html.escape(eng)}</span>"
+
+
+def _render_receipt_pdf_weasyprint(
+    receipt: VerificationReceipt,
+    *,
+    integrity_valid: bool,
+    lang: str,
+    mode: str,
+) -> bytes:
+    import weasyprint  # noqa: PLC0415
+
+    norm_mode = mode if mode in {"english", "selected", "bilingual"} else "selected"
+    primary_lang = DEFAULT_LANGUAGE if norm_mode == "english" else normalize_language_code(lang, DEFAULT_LANGUAGE)
+    bilingual = norm_mode == "bilingual" and primary_lang != DEFAULT_LANGUAGE
+    meta = get_language_meta(primary_lang)
+    direction = meta["dir"]
+
+    snap = receipt.snapshot_payload or {}
+    qr_png = generate_qr_png_bytes(receipt.receipt_validation_url)
+    qr_b64 = base64.b64encode(qr_png).decode("ascii")
+    fg_hex, bg_hex, border_hex, _ = _status_css_palette(receipt.verification_status)
+
+    status_code = str(receipt.verification_status or "")
+    loc_label = translate_key(primary_lang, f"verification.labels.{status_code}")
+    if loc_label.startswith("verification."):
+        loc_label = receipt.verification_label
+    eng_label = receipt.verification_label
+    loc_msg = translate_key(primary_lang, f"verification.messages.{status_code}")
+    if loc_msg.startswith("verification."):
+        loc_msg = str(snap.get("message") or "")
+    eng_msg = str(snap.get("message") or "")
+
+    origin_raw = str(snap.get("credential_origin") or "")
+    origin_key = "LEGACY" if origin_raw == "LEGACY_INSTITUTION_VERIFIED" else "NATIVE"
+    origin_txt = (
+        f"{translate_key(primary_lang, f'verification.origin.{origin_key}')}"
+        + (f" ({translate_key(DEFAULT_LANGUAGE, f'verification.origin.{origin_key}')})" if bilingual else "")
+        if receipt.certificate_code
+        else "Unknown"
+    )
+
+    utc_str = _format_utc_iso(receipt.verified_at).replace("T", " ")
+    auth_txt = translate_key(
+        primary_lang,
+        "receipt.authenticity_valid" if integrity_valid else "receipt.authenticity_invalid",
+    )
+    if bilingual:
+        auth_en = translate_key(
+            DEFAULT_LANGUAGE,
+            "receipt.authenticity_valid" if integrity_valid else "receipt.authenticity_invalid",
+        )
+        auth_txt = f"{auth_txt} / {auth_en}"
+
+    warnings_html = ""
+    if not receipt.document_integrity_checked:
+        qr_w = translate_key(primary_lang, "receipt.qr_warning")
+        qr_w_en = translate_key(DEFAULT_LANGUAGE, "receipt.qr_warning")
+        warnings_html += (
+            "<div class='banner banner-amber'>"
+            f"<div>{html.escape(qr_w)}</div>"
+            + (f"<div class='sub-en-block' dir='ltr'>{html.escape(qr_w_en)}</div>" if bilingual else "")
+            + "</div>"
+        )
+    if receipt.is_development_network:
+        cid = receipt.chain_id if receipt.chain_id is not None else "31337"
+        dev_w = translate_key(primary_lang, "receipt.dev_warning", chain_id=cid)
+        dev_w_en = translate_key(DEFAULT_LANGUAGE, "receipt.dev_warning", chain_id=cid)
+        warnings_html += (
+            "<div class='banner banner-slate'>"
+            f"<div>{html.escape(dev_w)}</div>"
+            + (f"<div class='sub-en-block' dir='ltr'>{html.escape(dev_w_en)}</div>" if bilingual else "")
+            + "</div>"
+        )
+
+    bilingual_banner = ""
+    if bilingual:
+        bilingual_banner = (
+            f"<div class='bilingual-tag'>{html.escape(translate_key(primary_lang, 'receipt.bilingual_note'))} "
+            f"• {html.escape(meta['native_name'])} + English</div>"
+        )
+
+    rev_cat = snap.get("revocation_reason_category") or "Governance"
+    rev_txt = (
+        f"{translate_key(primary_lang, 'receipt.revoked')} ({rev_cat})"
+        if snap.get("is_revoked")
+        else translate_key(primary_lang, "receipt.not_revoked")
+    )
+    if bilingual:
+        rev_en = (
+            f"{translate_key(DEFAULT_LANGUAGE, 'receipt.revoked')} ({rev_cat})"
+            if snap.get("is_revoked")
+            else translate_key(DEFAULT_LANGUAGE, "receipt.not_revoked")
+        )
+        rev_txt = f"{rev_txt} / {rev_en}"
+
+    not_uploaded_txt = translate_key(primary_lang, "receipt.not_uploaded")
+    cert_rows = [
+        ("certificate_id", receipt.certificate_code or "Unmatched Uploaded File", True),
+        ("masked_student", receipt.masked_student_name or "Not Available (Masked)", False),
+        ("institution", receipt.institution_name or "N/A", False),
+        ("cert_type", str(snap.get("certificate_type") or "N/A"), True),
+        ("degree", str(snap.get("degree_or_course") or "N/A"), False),
+        ("issue_date", str(snap.get("issue_date") or "N/A"), True),
+        ("origin", origin_txt, False),
+    ]
+    ver_rows = [
+        ("method", receipt.verification_method.replace("_", " "), True),
+        ("inst_status", str(snap.get("institutional_verification_status") or "UNKNOWN"), True),
+        ("chain_status", str(snap.get("blockchain_registration_status") or "UNREGISTERED"), True),
+        ("doc_status", str(receipt.document_integrity_status), True),
+        ("rev_status", rev_txt, False),
+        ("network", f"{receipt.network_name or 'N/A'} (Chain ID: {receipt.chain_id if receipt.chain_id is not None else 'N/A'})", True),
+        ("contract", receipt.contract_address or "N/A", True),
+        ("tx_hash", receipt.tx_hash or "Pending / Not Anchored", True),
+        ("block_number", f"#{receipt.block_number}" if receipt.block_number is not None else "Pending / N/A", True),
+        ("reg_sha256", receipt.registered_hash_sha256 or "N/A", True),
+        ("up_sha256", receipt.uploaded_pdf_sha256 or not_uploaded_txt, bool(receipt.uploaded_pdf_sha256)),
+    ]
+
+    def _rows_html(rows: list[tuple[str, str, bool]]) -> str:
+        parts = []
+        for k, val, is_ltr_mono in rows:
+            cls = "mono ltr-val" if is_ltr_mono else "val-text"
+            parts.append(
+                f"<tr><th>{_label_pair(k, primary_lang, bilingual)}</th>"
+                f"<td class='{cls}'>{html.escape(val)}</td></tr>"
+            )
+        return "".join(parts)
+
+    sec1_title = _label_pair("section_cert", primary_lang, bilingual)
+    sec2_title = _label_pair("section_ver", primary_lang, bilingual)
+    sec3_title = _label_pair("section_auth", primary_lang, bilingual)
+    disclaimer_local = translate_key(primary_lang, "receipt.disclaimer")
+    disclaimer_en = translate_key(DEFAULT_LANGUAGE, "receipt.disclaimer")
+
+    html_doc = f"""<!doctype html>
+<html lang="{html.escape(primary_lang)}" dir="{direction}">
+<head>
+<meta charset="utf-8" />
+<title>CertiChain Verification Receipt - {html.escape(receipt.receipt_code)}</title>
+<style>
+  @page {{ size: A4; margin: 11mm 12mm; }}
+  * {{ box-sizing: border-box; }}
+  body {{
+    font-family: '{meta["pdf_font_family"]}', 'Noto Sans Arabic', 'Noto Sans Devanagari', 'Noto Sans Telugu',
+                 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Malayalam', 'Noto Sans Bengali',
+                 'Noto Sans Gujarati', 'Noto Sans', sans-serif;
+    font-size: 9.2pt;
+    line-height: 1.42;
+    color: #0f172a;
+    margin: 0;
+    padding: 0;
+    direction: {direction};
+  }}
+  .header {{
+    background: #1e1b4b;
+    color: #ffffff;
+    border-radius: 8px;
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }}
+  .brand-title {{ font-size: 14pt; font-weight: 700; margin: 0 0 2px 0; }}
+  .brand-sub {{ font-size: 8pt; color: #c7d2fe; margin: 0; }}
+  .hdr-meta {{ text-align: {'left' if direction == 'rtl' else 'right'}; font-size: 8pt; }}
+  .ltr-val {{ direction: ltr; unicode-bidi: embed; text-align: {'right' if direction == 'rtl' else 'left'}; }}
+  .mono {{ font-family: 'DejaVu Sans Mono', 'Noto Sans Mono', monospace; font-size: 7.5pt; overflow-wrap: anywhere; }}
+  .sub-en {{ color: #64748b; font-weight: 400; font-size: 7.8pt; }}
+  .sub-en-block {{ margin-top: 3px; font-size: 8pt; opacity: 0.9; }}
+  .bilingual-tag {{
+    background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+    border-radius: 6px; padding: 4px 10px; font-size: 7.8pt; font-weight: 600; margin-bottom: 8px;
+  }}
+  .status-card {{
+    background: {bg_hex};
+    border: 1.2px solid {border_hex};
+    color: {fg_hex};
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin-bottom: 9px;
+  }}
+  .status-heading {{ font-size: 11.5pt; font-weight: 700; margin: 0 0 4px 0; }}
+  .status-msg {{ font-size: 8.6pt; margin: 0 0 5px 0; }}
+  .auth-line {{ font-size: 7.8pt; font-weight: 700; }}
+  .banner {{
+    border-radius: 6px; padding: 6px 10px; font-size: 7.9pt; font-weight: 600; margin-bottom: 7px;
+  }}
+  .banner-amber {{ background: #fffbeb; border: 1px solid #d97706; color: #92400e; }}
+  .banner-slate {{ background: #f8fafc; border: 1px solid #64748b; color: #334155; }}
+  .sec-title {{
+    color: #312e81; font-size: 9.8pt; font-weight: 700;
+    border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin: 10px 0 6px 0;
+  }}
+  table {{ width: 100%; border-collapse: collapse; margin-bottom: 6px; }}
+  th {{
+    width: 34%;
+    text-align: {'right' if direction == 'rtl' else 'left'};
+    color: #475569;
+    font-weight: 600;
+    font-size: 8pt;
+    padding: 3px 6px;
+    vertical-align: top;
+    border-bottom: 1px solid #f1f5f9;
+  }}
+  td {{
+    width: 66%;
+    color: #0f172a;
+    font-size: 8.2pt;
+    padding: 3px 6px;
+    vertical-align: top;
+    border-bottom: 1px solid #f1f5f9;
+    word-break: break-word;
+  }}
+  .auth-box {{
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+  }}
+  .auth-details {{ flex: 1; font-size: 7.5pt; color: #334155; }}
+  .auth-qr img {{ width: 24mm; height: 24mm; display: block; border-radius: 4px; }}
+  .footer {{
+    margin-top: 9px;
+    font-size: 7.2pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 5px;
+  }}
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand-title">{html.escape(translate_key(primary_lang, "receipt.title"))}</div>
+      <div class="brand-sub">{html.escape(translate_key(primary_lang, "receipt.subtitle"))}</div>
+    </div>
+    <div class="hdr-meta">
+      <div><strong>{html.escape(translate_key(primary_lang, "receipt.receipt_id"))}:</strong> <span class="mono ltr-val">{html.escape(receipt.receipt_code)}</span></div>
+      <div><strong>{html.escape(translate_key(primary_lang, "receipt.verified_utc"))}:</strong> <span class="mono ltr-val">{html.escape(utc_str)}</span></div>
+    </div>
+  </div>
+  {bilingual_banner}
+  <div class="status-card">
+    <div class="status-heading">{html.escape(loc_label)}{f" / {html.escape(eng_label)}" if bilingual and loc_label != eng_label else ""}</div>
+    <div class="status-msg">{html.escape(loc_msg)}</div>
+    {f'<div class="sub-en-block" dir="ltr">{html.escape(eng_msg)}</div>' if bilingual and loc_msg != eng_msg else ''}
+    <div class="auth-line">{html.escape(translate_key(primary_lang, "receipt.authenticity"))}: {html.escape(auth_txt)}</div>
+  </div>
+  {warnings_html}
+  <div class="sec-title">{sec1_title}</div>
+  <table>{_rows_html(cert_rows)}</table>
+  <div class="sec-title">{sec2_title}</div>
+  <table>{_rows_html(ver_rows)}</table>
+  <div class="auth-box">
+    <div class="auth-details">
+      <div style="color:#312e81;font-weight:700;font-size:8.6pt;margin-bottom:4px">{sec3_title}</div>
+      <div><strong>{_label_pair("validation_url", primary_lang, bilingual)}:</strong> <span class="mono ltr-val">{html.escape(receipt.receipt_validation_url)}</span></div>
+      <div><strong>{_label_pair("snapshot_hash", primary_lang, bilingual)}:</strong> <span class="mono ltr-val">{html.escape(receipt.snapshot_hash_sha256)}</span></div>
+      <div><strong>{_label_pair("hmac_sig", primary_lang, bilingual)}:</strong> <span class="mono ltr-val">{html.escape(receipt.signature_hmac)}</span></div>
+      <div style="margin-top:4px">{html.escape(translate_key(primary_lang, "receipt.scan_qr_hint"))}</div>
+    </div>
+    <div class="auth-qr">
+      <img src="data:image/png;base64,{qr_b64}" alt="Validation QR" />
+    </div>
+  </div>
+  <div class="footer">
+    <div>{html.escape(disclaimer_local)}</div>
+    {f'<div class="sub-en-block" dir="ltr">{html.escape(disclaimer_en)}</div>' if bilingual else ''}
+  </div>
+</body>
+</html>"""
+    return weasyprint.HTML(string=html_doc).write_pdf()
+
+
+def render_verification_receipt_pdf(
+    receipt: VerificationReceipt,
+    *,
+    integrity_valid: bool = True,
+    lang: str | None = None,
+    mode: str = "selected",
+) -> bytes:
+    """
+    Generate an immutable historical Verification Receipt PDF.
+    Uses WeasyPrint + Noto/HarfBuzz shaping for accurate Unicode & Urdu RTL layout across all
+    10 supported languages, falling back to ReportLab only when Pango OS libs are absent.
+    """
+    resolved_lang = normalize_language_code(lang, DEFAULT_LANGUAGE)
+    norm_mode = (mode or "selected").strip().lower()
+    if resolved_lang == DEFAULT_LANGUAGE and norm_mode in {"english", "selected"}:
+        return _render_verification_receipt_pdf_reportlab(receipt, integrity_valid=integrity_valid)
+    try:
+        return _render_receipt_pdf_weasyprint(
+            receipt,
+            integrity_valid=integrity_valid,
+            lang=resolved_lang,
+            mode=norm_mode,
+        )
+    except Exception as exc:
+        logger.warning("WeasyPrint receipt render failed (%s); falling back to ReportLab.", exc)
+        return _render_verification_receipt_pdf_reportlab(receipt, integrity_valid=integrity_valid)
+
+
+def _render_verification_receipt_pdf_reportlab(receipt: VerificationReceipt, *, integrity_valid: bool = True) -> bytes:
     """
     Generate an immutable historical Verification Receipt PDF using ReportLab from
     the frozen database snapshot without altering historical claims.

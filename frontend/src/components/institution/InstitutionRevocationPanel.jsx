@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ShieldAlert, Ban, RefreshCw, CheckCircle2, FileWarning } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
 import { submitRevokeCertificateTx } from '../../services/blockchainService'
 import StatusBadge from '../common/StatusBadge'
@@ -16,6 +17,7 @@ const REASON_CODES = [
 ]
 
 export default function InstitutionRevocationPanel({ institution, onUpdated }) {
+  const { t } = useTranslation('dashboards')
   const [certs, setCerts] = useState([])
   const [revocations, setRevocations] = useState([])
   const [selectedCertId, setSelectedCertId] = useState('')
@@ -169,7 +171,7 @@ export default function InstitutionRevocationPanel({ institution, onUpdated }) {
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Initiate Certificate Revocation</h3>
+            <h3 className="text-sm font-bold text-slate-900">{t('panels.instRevInitiate')}</h3>
             <p className="text-xs text-slate-500">
               Detailed internal reasons stay private in PostgreSQL; only numeric category codes go on-chain.
             </p>
@@ -239,7 +241,7 @@ export default function InstitutionRevocationPanel({ institution, onUpdated }) {
 
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h3 className="text-sm font-bold text-slate-900">Revocation Requests &amp; On-Chain Status</h3>
+          <h3 className="text-sm font-bold text-slate-900">{t('panels.instRevList')}</h3>
           <button
             type="button"
             onClick={loadData}

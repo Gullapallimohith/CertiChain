@@ -55,6 +55,17 @@ jobs:
           npm ci
           npx hardhat compile
           npx hardhat run scripts/deploy.js --network localhost
+      - name: Install WeasyPrint system libraries & Noto fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpango-1.0-0 \
+            libpangoft2-1.0-0 \
+            libharfbuzz0b \
+            libgdk-pixbuf-2.0-0 \
+            shared-mime-info \
+            fontconfig \
+            fonts-noto-core
       - name: Install backend dependencies and security linters
         working-directory: backend
         run: |

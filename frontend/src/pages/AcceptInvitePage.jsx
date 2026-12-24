@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { KeyRound, AlertCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 
 export default function AcceptInvitePage() {
+  const { t } = useTranslation('auth')
   const [searchParams] = useSearchParams()
   const [token, setToken] = useState(searchParams.get('token') || '')
   const [password, setPassword] = useState('')
@@ -17,7 +19,7 @@ export default function AcceptInvitePage() {
     e.preventDefault()
     setError('')
     if (password !== confirmPassword) {
-      setError('Passwords do not match.')
+      setError(t('errors.passwordMismatch'))
       return
     }
     setSubmitting(true)
@@ -25,7 +27,7 @@ export default function AcceptInvitePage() {
       await acceptRepresentativeInvite(token.trim(), password)
       navigate('/dashboard/institution', { replace: true })
     } catch (err) {
-      setError(err.message || 'Activation failed.')
+      setError(err.message || t('errors.genericFailure'))
     } finally {
       setSubmitting(false)
     }
@@ -42,8 +44,8 @@ export default function AcceptInvitePage() {
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Activate Representative Account</h1>
-            <p className="text-xs text-slate-500">Enter your invitation token and set a secure password.</p>
+            <h1 className="text-xl font-bold text-slate-900">{t('recovery.inviteTitle')}</h1>
+            <p className="text-xs text-slate-500">{t('recovery.inviteSubtitle')}</p>
           </div>
         </div>
 
@@ -55,32 +57,33 @@ export default function AcceptInvitePage() {
         )}
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Invitation Token</label>
+          <label className="block text-xs font-semibold text-slate-700">{t('recovery.tokenLabel')}</label>
           <input
             type="text"
             required
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            placeholder="Paste one-time representative token"
             className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-xs outline-none focus:border-indigo-500"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">New Password</label>
+          <label className="block text-xs font-semibold text-slate-700">{t('recovery.newPasswordLabel')}</label>
           <input
             type="password"
             required
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Min 8 chars with letter and digit"
+            placeholder={t('register.passwordHint')}
             className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm outline-none focus:border-indigo-500"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-700">Confirm Password</label>
+          <label className="block text-xs font-semibold text-slate-700">
+            {t('recovery.confirmNewPasswordLabel')}
+          </label>
           <input
             type="password"
             required
@@ -95,7 +98,7 @@ export default function AcceptInvitePage() {
           disabled={submitting}
           className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
         >
-          {submitting ? 'Activating Account...' : 'Activate & Sign In'}
+          {submitting ? '...' : t('recovery.activateBtn')}
         </button>
       </form>
     </div>

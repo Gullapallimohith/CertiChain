@@ -9,6 +9,11 @@ from app.api.deps import get_current_institution, require_roles
 from app.core.rate_limit import limiter
 from app.core.security import decode_access_token
 from app.database.session import get_db
+from app.i18n.translator import (
+    localize_receipt_validation_payload,
+    localize_verification_payload,
+    resolve_request_language,
+)
 from app.models.blockchain import VerificationHistory, VerificationReceipt
 from app.models.enums import UserRole
 from app.models.institution import Institution
@@ -70,6 +75,7 @@ def public_verify_certificate(
     request: Request,
     certificate_code: str,
     method: str = "ID_LOOKUP",
+    lang: str | None = None,
     optional_user: User | None = Depends(_resolve_optional_user),
     db: Session = Depends(get_db),
 ):
@@ -78,12 +84,14 @@ def public_verify_certificate(
     Enforces masked student name privacy and zero gas cost.
     """
     norm_method = normalize_verification_method(method)
-    return verify_certificate_against_blockchain(
+    resolved_lang = resolve_request_language(request, current_user=optional_user, explicit_lang=lang)
+    result = verify_certificate_against_blockchain(
         db,
         certificate_code=certificate_code,
         method=norm_method,
         verifier_user=optional_user,
     )
+    return localize_verification_payload(result, resolved_lang)
 
 
 @router.post("/public/verify-pdf", response_model=PublicBlockchainVerificationResponse)
@@ -92,6 +100,7 @@ async def public_verify_certificate_pdf(
     request: Request,
     file: UploadFile = File(...),
     certificate_code: str | None = Form(default=None),
+    lang: str | None = Form(default=None),
     optional_user: User | None = Depends(_resolve_optional_user),
     db: Session = Depends(get_db),
 ):
@@ -99,14 +108,16 @@ async def public_verify_certificate_pdf(
     Validates uploaded PDF in memory (extension, MIME, %PDF- magic bytes, ClamAV scan, max size),
     computes exact SHA-256 without persisting the file, and verifies against on-chain CertificateRegistry.
     """
+    resolved_lang = resolve_request_language(request, current_user=optional_user, explicit_lang=lang)
     sha256_hex = await hash_uploaded_public_pdf(file, db=db)
-    return verify_certificate_against_blockchain(
+    result = verify_certificate_against_blockchain(
         db,
         certificate_code=certificate_code,
         uploaded_pdf_sha256=sha256_hex,
         method="PDF_UPLOAD",
         verifier_user=optional_user,
     )
+    return localize_verification_payload(result, resolved_lang)
 
 
 @router.post("/public/receipts", response_model=VerificationReceiptRead, status_code=status.HTTP_201_CREATED)
@@ -166,13 +177,19 @@ async def generate_receipt_from_pdf_upload(
 def validate_public_verification_receipt(
     request: Request,
     receipt_code: str,
+    lang: str | None = None,
+    optional_user: User | None = Depends(_resolve_optional_user),
     db: Session = Depends(get_db),
 ):
     """
     Validate receipt HMAC-SHA256 authenticity and compare the frozen historical
     snapshot against current live certificate status.
     """
-    return validate_verification_receipt(db, receipt_code=receipt_code)
+    resolved_lang = resolve_request_language(request, current_user=optional_user, explicit_lang=lang)
+    result = validate_verification_receipt(db, receipt_code=receipt_code)
+    localized = localize_receipt_validation_payload(result, resolved_lang)
+    localized["language"] = resolved_lang
+    return localized
 
 
 @router.get("/public/receipts/{receipt_code}/pdf")
@@ -180,6 +197,8 @@ def validate_public_verification_receipt(
 def download_public_verification_receipt_pdf(
     request: Request,
     receipt_code: str,
+    lang: str | None = None,
+    mode: str = "selected",
     optional_user: User | None = Depends(_resolve_optional_user),
     db: Session = Depends(get_db),
 ):
@@ -188,8 +207,26 @@ def download_public_verification_receipt_pdf(
     if not receipt:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Verification receipt not found.")
 
+    norm_mode = (mode or "selected").strip().lower()
+    if norm_mode not in {"english", "selected", "bilingual"}:
+        norm_mode = "selected"
+    resolved_lang = (
+        "en"
+        if norm_mode == "english"
+        else resolve_request_language(
+            request,
+            current_user=optional_user,
+            explicit_lang=None if (lang or "").strip().lower() == "auto" else lang,
+        )
+    )
+
     integrity_valid, _, _ = verify_receipt_integrity(receipt)
-    pdf_bytes = render_verification_receipt_pdf(receipt, integrity_valid=integrity_valid)
+    pdf_bytes = render_verification_receipt_pdf(
+        receipt,
+        integrity_valid=integrity_valid,
+        lang=resolved_lang,
+        mode=norm_mode,
+    )
     receipt.download_count += 1
     record_audit_log(
         db,
@@ -198,17 +235,29 @@ def download_public_verification_receipt_pdf(
         entity_id=receipt.id,
         actor_user_id=optional_user.id if optional_user else None,
         actor_role=optional_user.role.value if optional_user else "PUBLIC_VERIFIER",
-        metadata={"receipt_code": receipt.receipt_code, "integrity_valid": integrity_valid},
+        metadata={
+            "receipt_code": receipt.receipt_code,
+            "integrity_valid": integrity_valid,
+            "language": resolved_lang,
+            "mode": norm_mode,
+        },
         request=request,
     )
     db.commit()
 
+    filename = (
+        f"CertiChain_Receipt_{receipt.receipt_code}.pdf"
+        if resolved_lang == "en" and norm_mode != "bilingual"
+        else f"CertiChain_Receipt_{receipt.receipt_code}_{resolved_lang}.pdf"
+    )
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="CertiChain_Receipt_{receipt.receipt_code}.pdf"',
+            "Content-Disposition": f'attachment; filename="{filename}"',
             "Cache-Control": "no-store",
+            "X-CertiChain-Lang": resolved_lang,
+            "X-CertiChain-Receipt-Mode": norm_mode,
         },
     )
 

@@ -11,33 +11,38 @@ import {
   ArrowRight,
   ArrowLeft,
 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
-
-const STEPS = [
-  { id: 1, title: 'Institution Info' },
-  { id: 2, title: 'Address' },
-  { id: 3, title: 'Representative' },
-  { id: 4, title: 'Documents & Submit' },
-]
-
-const DOC_TYPE_OPTIONS = [
-  { value: 'REGISTRATION_CERTIFICATE', label: 'Institution Registration Certificate' },
-  { value: 'AFFILIATION_CERTIFICATE', label: 'University Affiliation Certificate' },
-  { value: 'ACCREDITATION_DOCUMENT', label: 'Recognition / Accreditation Document' },
-  { value: 'AUTHORIZATION_LETTER', label: 'Representative Authorization Letter' },
-  { value: 'ADDITIONAL_SUPPORTING', label: 'Additional Supporting Document' },
-]
+import LanguageSelector from '../components/common/LanguageSelector'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const ALLOWED_EXTS = ['.pdf', '.jpg', '.jpeg', '.png']
 
 export default function InstitutionRegisterPage() {
+  const { t } = useTranslation(['auth', 'common'])
   const { registerInstitution } = useAuth()
   const [step, setStep] = useState(1)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [submittedSummary, setSubmittedSummary] = useState(null)
+
+  const stepsList = t('auth:instRegister.steps', { returnObjects: true }) || [
+    { id: 1, title: 'Institution Info' },
+    { id: 2, title: 'Address' },
+    { id: 3, title: 'Representative' },
+    { id: 4, title: 'Documents & Submit' },
+  ]
+  const docTypeOptions = [
+    'REGISTRATION_CERTIFICATE',
+    'AFFILIATION_CERTIFICATE',
+    'ACCREDITATION_DOCUMENT',
+    'AUTHORIZATION_LETTER',
+    'ADDITIONAL_SUPPORTING',
+  ].map((value) => ({
+    value,
+    label: t(`auth:instRegister.fields.docTypes.${value}`),
+  }))
 
   const [form, setForm] = useState({
     institutionName: '',
@@ -77,27 +82,27 @@ export default function InstitutionRegisterPage() {
         !form.registrationNumber.trim() ||
         !form.officialDomain.trim()
       ) {
-        setError('Please complete all required Institution Information fields.')
+        setError(t('auth:instRegister.validation.step1Required'))
         return false
       }
     }
     if (currentStep === 2) {
       if (!form.addressLine.trim() || !form.city.trim() || !form.state.trim() || !form.country.trim()) {
-        setError('Please complete the institution street address, city, state, and country.')
+        setError(t('auth:instRegister.validation.step2Required'))
         return false
       }
     }
     if (currentStep === 3) {
       if (!form.repFullName.trim() || !form.repDesignation.trim() || !form.repEmail.trim() || !form.repPhone.trim()) {
-        setError('Please complete all authorized representative fields.')
+        setError(t('auth:instRegister.validation.step3Required'))
         return false
       }
       if (form.password.length < 8 || !/[A-Za-z]/.test(form.password) || !/\d/.test(form.password)) {
-        setError('Password must be at least 8 characters and contain both a letter and a digit.')
+        setError(t('auth:instRegister.validation.weakPassword'))
         return false
       }
       if (form.password !== form.confirmPassword) {
-        setError('Representative passwords do not match.')
+        setError(t('auth:instRegister.validation.passwordMismatch'))
         return false
       }
     }
@@ -117,11 +122,11 @@ export default function InstitutionRegisterPage() {
       const lower = file.name.toLowerCase()
       const hasValidExt = ALLOWED_EXTS.some((ext) => lower.endsWith(ext))
       if (!hasValidExt) {
-        setError(`Unsupported file "${file.name}". Only PDF, JPG, JPEG, and PNG files are allowed.`)
+        setError(t('auth:instRegister.validation.unsupportedFile'))
         return
       }
       if (file.size === 0 || file.size > MAX_BYTES) {
-        setError(`File "${file.name}" must be non-empty and at most 10 MB.`)
+        setError(t('auth:instRegister.validation.fileTooLarge'))
         return
       }
       const previewUrl = URL.createObjectURL(file)
@@ -145,11 +150,11 @@ export default function InstitutionRegisterPage() {
     e.preventDefault()
     setError('')
     if (!form.disclaimerAccepted) {
-      setError('You must acknowledge the platform authorization vs. accreditation disclaimer.')
+      setError(t('auth:instRegister.validation.disclaimerRequired'))
       return
     }
     if (queuedDocs.length === 0) {
-      setError('Please attach at least one supporting verification document (e.g., Registration Certificate).')
+      setError(t('auth:instRegister.validation.docsRequired'))
       return
     }
 
@@ -211,24 +216,22 @@ export default function InstitutionRegisterPage() {
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Institution Application Submitted</h1>
+          <h1 className="text-2xl font-bold text-slate-900">{t('auth:instRegister.submitted.title')}</h1>
           <p className="text-sm text-slate-600">
-            <strong>{submittedSummary.institutionName}</strong> has been registered in PostgreSQL with status{' '}
+            <strong>{submittedSummary.institutionName}</strong> •{' '}
             <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-800">
               {submittedSummary.status}
             </span>{' '}
-            and {submittedSummary.documentsUploaded} supporting document(s) securely uploaded.
+            ({submittedSummary.documentsUploaded})
           </p>
-          <p className="text-xs text-slate-500">
-            A CertiChain Super Admin will review your documents before platform authorization is granted.
-          </p>
+          <p className="text-xs text-slate-500">{t('auth:instRegister.submitted.body')}</p>
           <div className="pt-4">
             <Link
               to="/dashboard/institution"
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-700"
             >
-              Open Institution Dashboard
-              <ArrowRight className="h-4 w-4" />
+              {t('auth:instRegister.submitted.goToDashboard')}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -239,21 +242,21 @@ export default function InstitutionRegisterPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="mb-8">
-        <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-          <Building2 className="h-4 w-4" />
-          Institutional Trust Management Onboarding
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+            <Building2 className="h-4 w-4" />
+            {t('auth:instRegister.badge')}
+          </div>
+          <LanguageSelector compact />
         </div>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-          Educational Institution Registration
+          {t('auth:instRegister.title')}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Complete all 4 steps. Applications enter <strong>PENDING</strong> status until reviewed by a CertiChain Super
-          Admin.
-        </p>
+        <p className="mt-2 text-sm text-slate-600">{t('auth:instRegister.subtitle')}</p>
 
         {/* Progress Indicator */}
         <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {STEPS.map((s) => (
+          {stepsList.map((s) => (
             <div
               key={s.id}
               className={`rounded-xl border px-3 py-2.5 text-xs transition ${
@@ -264,7 +267,7 @@ export default function InstitutionRegisterPage() {
                     : 'border-slate-200 bg-white text-slate-500'
               }`}
             >
-              <span className="font-mono text-[11px]">STEP 0{s.id}</span>
+              <span className="font-mono text-[11px]">0{s.id}</span>
               <p className="mt-0.5 truncate">{s.title}</p>
             </div>
           ))}
@@ -284,10 +287,14 @@ export default function InstitutionRegisterPage() {
 
         {step === 1 && (
           <div className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">1. Institution Information</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+              1. {stepsList[0]?.title}
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700">Official Institution Name *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.institutionName')}
+                </label>
                 <input
                   type="text"
                   required
@@ -298,43 +305,51 @@ export default function InstitutionRegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Institution Short Code *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.institutionCode')}
+                </label>
                 <input
                   type="text"
                   required
                   maxLength={12}
                   value={form.institutionCode}
                   onChange={(e) => setForm((f) => ({ ...f, institutionCode: e.target.value.toUpperCase() }))}
-                  placeholder="MIT"
+                  placeholder="HIT2026"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 font-mono text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Institution Type *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.institutionType')}
+                </label>
                 <select
                   value={form.institutionType}
                   onChange={(e) => setForm((f) => ({ ...f, institutionType: e.target.value }))}
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 >
-                  <option>University</option>
-                  <option>Autonomous College</option>
-                  <option>Affiliated College</option>
-                  <option>Polytechnic Institute</option>
-                  <option>Training &amp; Skill Academy</option>
+                  <option value="University">{t('auth:instRegister.fields.types.University')}</option>
+                  <option value="Engineering College">{t('auth:instRegister.fields.types.Engineering College')}</option>
+                  <option value="Autonomous Institute">{t('auth:instRegister.fields.types.Autonomous Institute')}</option>
+                  <option value="Polytechnic">{t('auth:instRegister.fields.types.Polytechnic')}</option>
+                  <option value="Training Institute">{t('auth:instRegister.fields.types.Training Institute')}</option>
+                  <option value="EdTech Academy">{t('auth:instRegister.fields.types.EdTech Academy')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Affiliated University (if any)</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.affiliatedUniversity')}
+                </label>
                 <input
                   type="text"
                   value={form.affiliatedUniversity}
                   onChange={(e) => setForm((f) => ({ ...f, affiliatedUniversity: e.target.value }))}
-                  placeholder="State Technological University"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Year of Establishment</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.yearOfEstablishment')}
+                </label>
                 <input
                   type="number"
                   min={1600}
@@ -346,7 +361,9 @@ export default function InstitutionRegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Registration / Affiliation Number *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.registrationNumber')}
+                </label>
                 <input
                   type="text"
                   required
@@ -357,38 +374,46 @@ export default function InstitutionRegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Official Domain *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.officialDomain')}
+                </label>
                 <input
                   type="text"
                   required
                   value={form.officialDomain}
                   onChange={(e) => setForm((f) => ({ ...f, officialDomain: e.target.value }))}
-                  placeholder="mittech.edu"
+                  placeholder="hit.edu.in"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Official Website</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.websiteUrl')}
+                </label>
                 <input
                   type="url"
                   value={form.websiteUrl}
                   onChange={(e) => setForm((f) => ({ ...f, websiteUrl: e.target.value }))}
-                  placeholder="https://mittech.edu"
+                  placeholder="https://hit.edu.in"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Official Email Address</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.officialEmail')}
+                </label>
                 <input
                   type="email"
                   value={form.officialEmail}
                   onChange={(e) => setForm((f) => ({ ...f, officialEmail: e.target.value }))}
-                  placeholder="info@mittech.edu"
+                  placeholder="info@hit.edu.in"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Institution Contact Number</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.contactNumber')}
+                </label>
                 <input
                   type="tel"
                   value={form.contactNumber}
@@ -399,13 +424,13 @@ export default function InstitutionRegisterPage() {
               </div>
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-slate-700">
-                  Accreditation Details (if applicable)
+                  {t('auth:instRegister.fields.accreditationDetails')}
                 </label>
                 <textarea
                   rows={2}
                   value={form.accreditationDetails}
                   onChange={(e) => setForm((f) => ({ ...f, accreditationDetails: e.target.value }))}
-                  placeholder="e.g., NAAC Grade A+ / AICTE Approval Reference"
+                  placeholder="NAAC / NBA / AICTE"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
                 />
               </div>
@@ -415,43 +440,50 @@ export default function InstitutionRegisterPage() {
 
         {step === 2 && (
           <div className="space-y-4">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">2. Institution Address</h2>
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
+              2. {stepsList[1]?.title}
+            </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700">Street / Campus Address *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.addressLine')}
+                </label>
                 <input
                   type="text"
                   required
                   value={form.addressLine}
                   onChange={(e) => setForm((f) => ({ ...f, addressLine: e.target.value }))}
-                  placeholder="100 Academic Boulevard, Knowledge Park"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">City *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.city')}
+                </label>
                 <input
                   type="text"
                   required
                   value={form.city}
                   onChange={(e) => setForm((f) => ({ ...f, city: e.target.value }))}
-                  placeholder="Bengaluru"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">State / Province *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.state')}
+                </label>
                 <input
                   type="text"
                   required
                   value={form.state}
                   onChange={(e) => setForm((f) => ({ ...f, state: e.target.value }))}
-                  placeholder="Karnataka"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Country *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.country')}
+                </label>
                 <input
                   type="text"
                   required
@@ -461,12 +493,13 @@ export default function InstitutionRegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Postal Code</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.postalCode')}
+                </label>
                 <input
                   type="text"
                   value={form.postalCode}
                   onChange={(e) => setForm((f) => ({ ...f, postalCode: e.target.value }))}
-                  placeholder="560001"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
@@ -477,22 +510,25 @@ export default function InstitutionRegisterPage() {
         {step === 3 && (
           <div className="space-y-4">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              3. Primary Authorized Representative &amp; Account
+              3. {stepsList[2]?.title}
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Full Name *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.repFullName')}
+                </label>
                 <input
                   type="text"
                   required
                   value={form.repFullName}
                   onChange={(e) => setForm((f) => ({ ...f, repFullName: e.target.value }))}
-                  placeholder="Prof. Rajesh Menon"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Designation *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.repDesignation')}
+                </label>
                 <input
                   type="text"
                   required
@@ -502,47 +538,51 @@ export default function InstitutionRegisterPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Official Login Email *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.repEmail')}
+                </label>
                 <input
                   type="email"
                   required
                   value={form.repEmail}
                   onChange={(e) => setForm((f) => ({ ...f, repEmail: e.target.value }))}
-                  placeholder="registrar@mittech.edu"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Contact Number *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.repPhone')}
+                </label>
                 <input
                   type="tel"
                   required
                   value={form.repPhone}
                   onChange={(e) => setForm((f) => ({ ...f, repPhone: e.target.value }))}
-                  placeholder="+91 98765 43210"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Account Password *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.password')}
+                </label>
                 <input
                   type="password"
                   required
                   minLength={8}
                   value={form.password}
                   onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                  placeholder="Min 8 chars (letter + digit)"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Confirm Password *</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.confirmPassword')}
+                </label>
                 <input
                   type="password"
                   required
                   value={form.confirmPassword}
                   onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))}
-                  placeholder="Repeat password"
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 />
               </div>
@@ -553,18 +593,20 @@ export default function InstitutionRegisterPage() {
         {step === 4 && (
           <div className="space-y-5">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-700">
-              4. Supporting Documents &amp; Confirmation
+              4. {stepsList[3]?.title}
             </h2>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700">Document Category</label>
+                <label className="block text-xs font-semibold text-slate-700">
+                  {t('auth:instRegister.fields.docType')}
+                </label>
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"
                 >
-                  {DOC_TYPE_OPTIONS.map((opt) => (
+                  {docTypeOptions.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                       {opt.label}
                     </option>
@@ -574,7 +616,7 @@ export default function InstitutionRegisterPage() {
               <div className="flex items-end">
                 <label className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
                   <Upload className="h-4 w-4" />
-                  Attach PDF / JPG / PNG (Max 10 MB)
+                  {t('auth:instRegister.fields.chooseFile')}
                   <input
                     type="file"
                     accept=".pdf,.jpg,.jpeg,.png"
@@ -598,7 +640,8 @@ export default function InstitutionRegisterPage() {
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-slate-900">{item.file.name}</p>
                         <p className="text-[11px] text-slate-500">
-                          {item.documentType.replaceAll('_', ' ')} &bull; {(item.file.size / 1024).toFixed(1)} KB
+                          {t(`auth:instRegister.fields.docTypes.${item.documentType}`)} &bull;{' '}
+                          {(item.file.size / 1024).toFixed(1)} KB
                         </p>
                       </div>
                     </div>
@@ -609,13 +652,13 @@ export default function InstitutionRegisterPage() {
                         rel="noreferrer"
                         className="font-semibold text-indigo-600 hover:underline"
                       >
-                        Preview
+                        {t('common:actions.preview')}
                       </a>
                       <button
                         type="button"
                         onClick={() => removeQueuedDoc(item.id)}
                         className="rounded-lg p-1 text-rose-600 hover:bg-rose-50"
-                        aria-label="Remove document"
+                        aria-label={t('auth:instRegister.fields.removeDoc')}
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -636,11 +679,9 @@ export default function InstitutionRegisterPage() {
                 <span>
                   <strong className="inline-flex items-center gap-1 font-semibold">
                     <ShieldAlert className="h-3.5 w-3.5" />
-                    Platform Authorization vs. Accreditation Disclaimer:
+                    {t('auth:instRegister.fields.disclaimerTitle')}:
                   </strong>{' '}
-                  I understand that approval on CertiChain authorizes this institution to issue verifiable platform
-                  credentials, and does <strong>not</strong> independently certify or replace statutory government
-                  accreditation.
+                  {t('auth:instRegister.fields.disclaimerText')}
                 </span>
               </label>
             </div>
@@ -654,8 +695,8 @@ export default function InstitutionRegisterPage() {
               onClick={() => setStep((s) => s - 1)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              <ArrowLeft className="h-4 w-4" />
-              Back
+              <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+              {t('auth:instRegister.actions.previous')}
             </button>
           ) : (
             <span />
@@ -667,8 +708,8 @@ export default function InstitutionRegisterPage() {
               onClick={handleNext}
               className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
             >
-              Continue
-              <ArrowRight className="h-4 w-4" />
+              {t('auth:instRegister.actions.nextStep')}
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </button>
           ) : (
             <button
@@ -676,7 +717,9 @@ export default function InstitutionRegisterPage() {
               disabled={submitting}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
             >
-              {submitting ? 'Submitting Application & Uploading...' : 'Submit Institution Application'}
+              {submitting
+                ? t('auth:instRegister.actions.submitting')
+                : t('auth:instRegister.actions.submitApplication')}
             </button>
           )}
         </div>

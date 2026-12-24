@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import StatCard from '../common/StatCard'
+import { useTranslation } from 'react-i18next'
 import StatusBadge from '../common/StatusBadge'
 import EmptyState from '../common/EmptyState'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
@@ -35,6 +36,7 @@ const INITIAL_STUDENT_FORM = {
 }
 
 export default function StudentManagementPanel({ onError, onToast }) {
+  const { t } = useTranslation('dashboards')
   const [subTab, setSubTab] = useState('directory')
   const [directory, setDirectory] = useState({
     items: [],
@@ -632,7 +634,7 @@ export default function StudentManagementPanel({ onError, onToast }) {
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Excel (.xlsx) &amp; CSV Student Import</h3>
+              <h3 className="text-base font-bold text-slate-900">{t('panels.studentImportTitle')}</h3>
               <p className="text-xs text-slate-500">
                 Download the template, upload your roster, edit any invalid rows inline, and confirm transactional import.
               </p>

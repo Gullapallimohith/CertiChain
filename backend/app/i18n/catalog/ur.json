@@ -1,0 +1,195 @@
+{
+  "verification": {
+    "labels": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "تصدیق شدہ",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "بلاک چین رجسٹریشن کی تصدیق ہوگئی",
+      "DOCUMENT_HASH_MISMATCH": "چھیڑ چھاڑ شدہ (TAMPERED)",
+      "CERTIFICATE_REVOKED": "منسوخ شدہ",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "بلاک چین رجسٹریشن زیرِ التوا",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "بلاک چین رجسٹریشن زیرِ التوا",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "ادارے سے تصدیق شدہ — بلاک چین زیرِ التوا",
+      "LEGACY_VERIFICATION_PENDING": "ادارہ جاتی جائزہ زیرِ التوا",
+      "CERTIFICATE_NOT_FOUND": "ریکارڈ نہیں ملا",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "تصدیق دستیاب نہیں",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "تصدیق کے لیے مطابقت درکار ہے",
+      "LEGACY_VERIFICATION_REJECTED": "مسترد شدہ"
+    },
+    "messages": {
+      "DOCUMENT_INTEGRITY_VERIFIED": "سرٹیفکیٹ بلاک چین پر رجسٹرڈ ہے اور اپ لوڈ کردہ دستاویز کا ہیش رجسٹرڈ ہیش سے میل کھاتا ہے۔",
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": "بلاک چین رجسٹریشن کی تصدیق ہوگئی ہے۔ دستاویز کی سالمیت کی تصدیق کے لیے اصل PDF اپ لوڈ کریں۔",
+      "DOCUMENT_HASH_MISMATCH": "اپ لوڈ کردہ دستاویز بلاک چین پر رجسٹرڈ اصل سرٹیفکیٹ سے میل نہیں کھاتی۔",
+      "CERTIFICATE_REVOKED": "یہ سرٹیفکیٹ باضابطہ طور پر منسوخ کر دیا گیا ہے اور اب قابلِ قبول نہیں ہے۔",
+      "BLOCKCHAIN_REGISTRATION_PENDING": "یہ سرٹیفکیٹ ادارہ جاتی تصدیق یا بلاک چین کی توثیق کا منتظر ہے۔",
+      "PENDING_BLOCKCHAIN_REGISTRATION": "یہ سرٹیفکیٹ ادارہ جاتی تصدیق یا بلاک چین کی توثیق کا منتظر ہے۔",
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": "جاری کرنے والے ادارے سے تصدیق شدہ؛ بلاک چین کی توثیق کا انتظار ہے۔",
+      "LEGACY_VERIFICATION_PENDING": "یہ پرانا (Legacy) سرٹیفکیٹ ادارہ جاتی تصدیق کا منتظر ہے۔",
+      "CERTIFICATE_NOT_FOUND": "CertiChain میں کوئی مماثل سرٹیفکیٹ ریکارڈ نہیں ملا۔",
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": "مطلوبہ سروس عارضی طور پر دستیاب نہ ہونے کی وجہ سے تصدیق مکمل نہیں ہو سکی۔",
+      "VERIFICATION_REQUIRES_RECONCILIATION": "مطلوبہ سروس میں مطابقت درکار ہونے کی وجہ سے تصدیق مکمل نہیں ہو سکی۔",
+      "LEGACY_VERIFICATION_REJECTED": "ادارہ جاتی جائزے کے دوران اس پرانے سرٹیفکیٹ کا دعویٰ مسترد کر دیا گیا۔"
+    },
+    "origin": {
+      "NATIVE": "اصل CertiChain سرٹیفکیٹ",
+      "LEGACY": "پرانا (Legacy) سرٹیفکیٹ"
+    }
+  },
+  "steps": {
+    "labels": {
+      "record_lookup": "سرٹیفکیٹ ریکارڈ کی تلاش",
+      "institution_validation": "ادارے کے ریکارڈ کی توثیق",
+      "blockchain_verification": "بلاک چین ریکارڈ کی تصدیق",
+      "document_integrity": "دستاویز کی سالمیت کی تصدیق",
+      "final_result": "حتمی تصدیقی نتیجہ"
+    },
+    "details": {
+      "record_lookup": {
+        "COMPLETED": "CertiChain میں سرٹیفکیٹ ریکارڈ مل گیا۔",
+        "FAILED": "کوئی مماثل سرٹیفکیٹ ریکارڈ نہیں ملا۔"
+      },
+      "institution_validation": {
+        "COMPLETED": "جاری کرنے والے ادارے کے ریکارڈ کی توثیق ہو گئی۔",
+        "PENDING": "ادارہ جاتی توثیق کا انتظار ہے۔",
+        "FAILED": "ادارے کی توثیق ناکام ہو گئی۔",
+        "SKIPPED": "ادارہ جاتی توثیق چھوڑ دی گئی۔"
+      },
+      "blockchain_verification": {
+        "COMPLETED": "بلاک چین پر اسمارٹ کنٹریکٹ ریکارڈ کی تصدیق ہو گئی۔",
+        "PENDING": "بلاک چین رجسٹریشن کی توثیق کا انتظار ہے۔",
+        "FAILED": "بلاک چین تصدیق ناکام ہو گئی یا نوڈ دستیاب نہیں ہے۔",
+        "SKIPPED": "بلاک چین جانچ چھوڑ دی گئی۔"
+      },
+      "document_integrity": {
+        "COMPLETED": "اپ لوڈ کردہ PDF کا SHA-256 رجسٹرڈ بلاک چین ہیش سے میل کھاتا ہے۔",
+        "FAILED": "اپ لوڈ کردہ PDF کا SHA-256 رجسٹرڈ ہیش سے میل نہیں کھاتا۔",
+        "SKIPPED": "کوئی PDF اپ لوڈ نہیں کی گئی؛ دستاویز کے بائٹس کی سالمیت چیک نہیں کی گئی۔"
+      },
+      "final_result": {
+        "COMPLETED": "{verification_label}",
+        "PENDING": "{verification_label}",
+        "FAILED": "{verification_label}"
+      }
+    }
+  },
+  "receipt": {
+    "title": "CertiChain تصدیقی رسید",
+    "subtitle": "عالمی بلاک چین پر مبنی سرٹیفکیٹ تصدیقی پلیٹ فارم",
+    "receipt_id": "رسید نمبر (Receipt ID)",
+    "verified_utc": "تصدیق کا وقت (UTC)",
+    "overall_status": "مجموعی حیثیت",
+    "authenticity": "رسید کے دستخط",
+    "authenticity_valid": "مستند (HMAC تصدیق شدہ)",
+    "authenticity_invalid": "چھیڑ چھاڑ کا انتباہ (دستخط میل نہیں کھاتے)",
+    "qr_warning": "دستاویز کی سالمیت چیک نہیں کی گئی: PDF اپ لوڈ کے بغیر صرف ID / QR تلاش کے ذریعے تصدیق کی گئی۔",
+    "dev_warning": "ترقیاتی نیٹ ورک اطلاع: مقامی ٹیسٹ بلاک چین (Chain ID {chain_id}) پر تصدیق شدہ، Ethereum Mainnet پر نہیں۔",
+    "section_cert": "1. سرٹیفکیٹ کی معلومات (رازداری کی پالیسی)",
+    "section_ver": "2. تصدیقی تفصیلات اور بلاک چین ثبوت",
+    "section_auth": "3. سرور رسید کی صداقت کا ثبوت",
+    "certificate_id": "سرٹیفکیٹ آئی ڈی (Certificate ID)",
+    "masked_student": "مخفی طالب علم کا نام",
+    "institution": "جاری کرنے والا ادارہ",
+    "cert_type": "سرٹیفکیٹ کی قسم",
+    "degree": "ڈگری / کورس",
+    "issue_date": "اجراء کی تاریخ",
+    "origin": "سرٹیفکیٹ کا ماخذ",
+    "method": "تصدیق کا طریقہ",
+    "inst_status": "ادارہ جاتی تصدیق",
+    "chain_status": "بلاک چین رجسٹریشن",
+    "doc_status": "دستاویز کی سالمیت",
+    "rev_status": "منسوخی کی حیثیت",
+    "not_revoked": "منسوخ نہیں",
+    "revoked": "منسوخ شدہ",
+    "network": "بلاک چین نیٹ ورک",
+    "contract": "اسمارٹ کنٹریکٹ",
+    "tx_hash": "ٹرانزیکشن ہیش",
+    "block_number": "بلاک نمبر",
+    "reg_sha256": "رجسٹرڈ SHA-256 ہیش",
+    "up_sha256": "اپ لوڈ کردہ PDF SHA-256 ہیش",
+    "not_uploaded": "اپ لوڈ نہیں کی گئی (ID / QR تلاش)",
+    "validation_url": "توثیقی لنک (URL)",
+    "snapshot_hash": "اسنیپ شاٹ SHA-256",
+    "hmac_sig": "HMAC-SHA256 دستخط",
+    "scan_qr_hint": "رسید کی سالمیت کی توثیق اور موجودہ حیثیت سے موازنہ کرنے کے لیے QR کوڈ اسکین کریں۔",
+    "disclaimer": "یہ رسید بیان کردہ UTC وقت پر تصدیقی سنیپ شاٹ محفوظ رکھتی ہے۔ پلیٹ فارم کی تصدیق سرکاری منظوری کا متبادل نہیں ہے۔",
+    "bilingual_note": "دو لسانی رسید ایڈیشن (انگریزی + مقامی زبان)"
+  },
+  "receipt_validation": {
+    "authentic_message": "سرور HMAC-SHA256 دستخط اور اسنیپ شاٹ ہیش کی تصدیق ہو گئی ہے۔ رسید کے مواد میں کوئی تبدیلی نہیں کی گئی۔",
+    "tampered_message": "رسید کی سالمیت کی جانچ ناکام ہو گئی۔ محفوظ کردہ ڈیٹا سرور کرپٹوگرافک دستخط سے میل نہیں کھاتا۔"
+  },
+  "notifications": {
+    "APPROVED": {
+      "title": "ادارے کی درخواست منظور ہوگئی",
+      "message": "والٹ کی تصدیق اور سرٹیفکیٹ جاری کرنے کے لیے آپ کے ادارے کو CertiChain پر منظور کر لیا گیا ہے۔"
+    },
+    "REJECTED": {
+      "title": "ادارے کی درخواست مسترد ہوگئی",
+      "message": "دوبارہ جمع کرانے سے پہلے آپ کے ادارے کی درخواست میں اصلاحات درکار ہیں۔"
+    },
+    "SUSPENDED": {
+      "title": "ادارے کے سرٹیفکیٹ جاری کرنے کے اختیارات معطل",
+      "message": "نئے سرٹیفکیٹس کا اجراء روک دیا گیا ہے؛ پہلے جاری کردہ سرٹیفکیٹس قابلِ قبول رہیں گے۔"
+    },
+    "REACTIVATED": {
+      "title": "ادارے کے اختیارات بحال ہوگئے",
+      "message": "آپ کا ادارہ CertiChain پر دوبارہ فعال کر دیا گیا ہے۔"
+    },
+    "DOCUMENTS_REQUESTED": {
+      "title": "معاون دستاویزات طلب کی گئی ہیں",
+      "message": "سپر ایڈمن نے آپ کے ادارے کے لیے تازہ دستاویزات یا وضاحت طلب کی ہے۔"
+    },
+    "CERTIFICATE_AVAILABLE": {
+      "title": "سرٹیفکیٹ جاری کردیا گیا",
+      "message": "نیا سرٹیفکیٹ مکمل ہو گیا ہے اور آپ کے اسٹوڈنٹ والٹ میں دستیاب ہے۔"
+    },
+    "CERTIFICATE_BLOCKCHAIN_REGISTERED": {
+      "title": "سرٹیفکیٹ آن چین تصدیق شدہ",
+      "message": "آپ کے سرٹیفکیٹ کا SHA-256 ڈائجسٹ CertificateRegistry پر تصدیق ہو گیا ہے۔"
+    },
+    "LEGACY_INSTITUTION_VERIFIED": {
+      "title": "پرانا سرٹیفکیٹ ادارے سے منظور شدہ",
+      "message": "آپ کا پرانا سرٹیفکیٹ جمع کرانا ادارے کی جانب سے تصدیق ہو گیا ہے۔"
+    },
+    "LEGACY_REQUEST_REJECTED": {
+      "title": "پرانے سرٹیفکیٹ کی درخواست مسترد",
+      "message": "آپ کی پرانے سرٹیفکیٹ کی تصدیقی درخواست مسترد کر دی گئی ہے۔"
+    },
+    "LEGACY_ADDITIONAL_INFO_REQUIRED": {
+      "title": "مزید معلومات درکار ہیں",
+      "message": "جائزہ لینے والے ادارے نے آپ کی پرانی درخواست کے لیے اضافی ثبوت طلب کیے ہیں۔"
+    },
+    "LEGACY_BLOCKCHAIN_REGISTERED": {
+      "title": "پرانا سرٹیفکیٹ آن چین رجسٹرڈ",
+      "message": "آپ کے تصدیق شدہ پرانے سرٹیفکیٹ کا ہیش بلاک چین پر محفوظ ہو گیا ہے۔"
+    },
+    "REVOCATION_CONFIRMED": {
+      "title": "سرٹیفکیٹ کی منسوخی کی تصدیق ہوگئی",
+      "message": "سرٹیفکیٹ کی منسوخی آن چین تصدیق ہو گئی ہے۔"
+    }
+  },
+  "emails": {
+    "brand": "CertiChain ٹرسٹ پلیٹ فارم",
+    "subject_prefix": "CertiChain",
+    "greeting": "سلام {name}،",
+    "cta_label": "CertiChain پورٹل کھولیں",
+    "footer": "CertiChain کی جانب سے خودکار اطلاع۔ پاس ورڈ، OTP یا نجی کلیدیں ہرگز شیئر نہ کریں۔"
+  },
+  "errors": {
+    "AUTH_INVALID_CREDENTIALS": "غلط ای میل یا پاس ورڈ۔",
+    "AUTH_ACCOUNT_DISABLED": "یہ اکاؤنٹ غیر فعال ہے۔ براہ کرم منتظم سے رابطہ کریں۔",
+    "AUTH_ACCOUNT_LOCKED": "لاگ ان کی بہت سی ناکام کوششیں۔ براہ کرم بعد میں کوشش کریں۔",
+    "AUTH_MFA_REQUIRED": "دو مرحلہ وار تصدیق (2FA) کوڈ درکار ہے۔",
+    "AUTH_INVALID_MFA": "غلط تصدیقی OTP یا ریکوری کوڈ۔",
+    "AUTH_DUPLICATE_EMAIL": "اس ای میل کے ساتھ ایک اکاؤنٹ پہلے سے موجود ہے۔",
+    "AUTH_INVALID_REFRESH": "غلط یا میعاد ختم سیشن۔ براہ کرم دوبارہ سائن ان کریں۔",
+    "WALLET_ADDRESS_MISMATCH": "منسلک والٹ پتہ تصدیقی چیلنج سے میل نہیں کھاتا۔",
+    "WALLET_CHALLENGE_EXPIRED": "والٹ ملکیت کا چیلنج ختم ہو گیا ہے۔ نیا چیلنج طلب کریں۔",
+    "WALLET_INSTITUTION_MISMATCH": "منسلک والٹ آپ کے ادارے کے مجاز والٹ سے میل نہیں کھاتا۔",
+    "CERT_NOT_FOUND": "سرٹیفکیٹ ریکارڈ نہیں ملا۔",
+    "INSTITUTION_NOT_APPROVED": "صرف منظور شدہ ادارے ہی یہ عمل انجام دے سکتے ہیں۔",
+    "INSTITUTION_SUSPENDED": "معطل شدہ ادارے نئے سرٹیفکیٹس جاری نہیں کر سکتے۔",
+    "BLOCKCHAIN_RPC_UNAVAILABLE": "بلاک چین RPC نوڈ عارضی طور پر دستیاب نہیں ہے۔",
+    "UPLOAD_MALWARE_DETECTED": "میلویئر سیکیورٹی اسکیننگ نے اپ لوڈ کردہ فائل مسترد کر دی ہے۔",
+    "UPLOAD_INVALID_PDF": "صرف درست PDF فائلیں قبول کی جاتی ہیں۔",
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "منتخب کردہ زبان کی سہولت دستیاب نہیں ہے۔"
+  }
+}

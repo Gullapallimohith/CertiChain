@@ -1,45 +1,43 @@
 import { CheckCircle2, XCircle, Clock, MinusCircle, Loader2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 
 const STEP_STYLE = {
   COMPLETED: {
     icon: CheckCircle2,
     badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
     iconColor: 'text-emerald-600',
-    label: 'Done',
   },
   FAILED: {
     icon: XCircle,
     badge: 'bg-rose-50 text-rose-700 ring-rose-600/20',
     iconColor: 'text-rose-600',
-    label: 'Failed',
   },
   PENDING: {
     icon: Clock,
     badge: 'bg-amber-50 text-amber-800 ring-amber-600/25',
     iconColor: 'text-amber-600',
-    label: 'Pending',
   },
   SKIPPED: {
     icon: MinusCircle,
     badge: 'bg-slate-100 text-slate-600 ring-slate-500/20',
     iconColor: 'text-slate-400',
-    label: 'Skipped',
   },
 }
 
 export default function VerificationProgressStepper({ loading, steps = [] }) {
+  const { t } = useTranslation('verify')
   if (!loading && (!steps || steps.length === 0)) return null
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">
-          Live Verification Pipeline
+          {t('stepper.title')}
         </h2>
         {loading && (
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600">
             <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            Running server & smart contract verification...
+            {t('page.verifyingBtn')}
           </span>
         )}
       </div>
@@ -47,15 +45,15 @@ export default function VerificationProgressStepper({ loading, steps = [] }) {
       {loading ? (
         <div className="flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-900">
           <Loader2 className="h-4 w-4 animate-spin text-indigo-600 shrink-0" />
-          <span>
-            Querying PostgreSQL credential records, verifying issuing institution status, and checking CertificateRegistry on-chain...
-          </span>
+          <span>{t('page.verifyingBtn')}</span>
         </div>
       ) : (
         <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map((step, idx) => {
             const cfg = STEP_STYLE[step.status] || STEP_STYLE.SKIPPED
             const Icon = cfg.icon
+            const stepLabel = t(`stepper.steps.${step.key}`, { defaultValue: step.label })
+            const tagLabel = t(`stepper.statusTags.${step.status}`, { defaultValue: step.status })
             return (
               <li
                 key={step.key || idx}
@@ -65,7 +63,7 @@ export default function VerificationProgressStepper({ loading, steps = [] }) {
                   <div className="flex items-center gap-1.5">
                     <Icon className={`h-4 w-4 shrink-0 ${cfg.iconColor}`} />
                     <span className="text-xs font-bold text-slate-800">
-                      {idx + 1}. {step.label}
+                      {idx + 1}. {stepLabel}
                     </span>
                   </div>
                 </div>
@@ -73,7 +71,7 @@ export default function VerificationProgressStepper({ loading, steps = [] }) {
                 <span
                   className={`mt-2 self-start rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${cfg.badge}`}
                 >
-                  {cfg.label}
+                  {tagLabel}
                 </span>
               </li>
             )

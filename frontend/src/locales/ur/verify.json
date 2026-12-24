@@ -1,0 +1,195 @@
+{
+  "page": {
+    "badge": "بغیر گیس فیس • لاگ ان کی ضرورت نہیں • رازداری سے محفوظ عوامی تصدیق",
+    "title": "عوامی سرٹیفکیٹ تصدیق",
+    "subtitle": "سرٹیفکیٹ ID، لائیو کیمرہ QR اسکین، PDF اپ لوڈ یا QR تصویر کے ذریعے PostgreSQL اور CertificateRegistry پر تصدیق کریں۔",
+    "validateReceiptBtn": "رسید کی توثیق",
+    "tabs": {
+      "id": "سرٹیفکیٹ ID درج کریں",
+      "camera": "QR کوڈ اسکین کریں",
+      "pdf": "سرٹیفکیٹ PDF اپ لوڈ",
+      "qrImage": "QR تصویر اپ لوڈ"
+    },
+    "idPlaceholder": "سرٹیفکیٹ ID درج کریں (مثلاً CC-2026-HIT2026-...)",
+    "verifyBtn": "سرٹیفکیٹ تصدیق کریں",
+    "verifyingBtn": "تصدیق جاری ہے...",
+    "idHint": "ID یا QR تلاش صرف بلاک چین رجسٹریشن کی تصدیق کرتی ہے۔ دستاویز کی سالمیت جانچنے کے لیے اصل PDF اپ لوڈ کریں۔",
+    "pdfUploadTitle": "سرٹیفکیٹ PDF فائل منتخب کریں یا یہاں چھوڑیں",
+    "pdfUploadSubtitle": "میموری میں ہی SHA-256 شمار کیا جاتا ہے — تصدیقی PDF سرور پر محفوظ نہیں کی جاتی۔",
+    "pdfCodeOptional": "سرٹیفکیٹ ID (رجسٹرڈ ہیش ملانے کے لیے اختیاری)",
+    "verifyPdfBtn": "PDF سالمیت تصدیق کریں",
+    "choosePdfFile": "PDF فائل منتخب کریں",
+    "selectedFile": "منتخب فائل",
+    "missingIdError": "براہ کرم پہلے CertiChain سرٹیفکیٹ ID درج کریں۔",
+    "missingPdfError": "براہ کرم پہلے .pdf سرٹیفکیٹ فائل منتخب کریں۔",
+    "networkError": "نیٹ ورک یا سرور کی خرابی کی وجہ سے تصدیق ناکام ہوگئی۔"
+  },
+  "scanner": {
+    "cameraLabel": "کیمرہ ڈیوائس",
+    "startCamera": "کیمرہ شروع کریں",
+    "stopCamera": "کیمرہ بند کریں",
+    "switchCamera": "کیمرہ تبدیل کریں",
+    "flashlightOn": "فلیش آن",
+    "flashlightOff": "فلیش آف",
+    "scanningHint": "CertiChain QR کوڈ کو فریم کے اندر رکھیں۔ شناخت ہوتے ہی کیمرہ خود بخود بند ہوجائے گا۔",
+    "cameraStopped": "کیمرہ بند ہے۔ اسکین کرنے کے لیے کیمرہ شروع کریں دبائیں۔",
+    "qrImageHint": "CertiChain QR کوڈ والی PNG، JPG یا اسکرین شاٹ اپ لوڈ کریں۔",
+    "chooseQrImage": "QR تصویر اپ لوڈ کریں",
+    "mobileHttpsNotice": "کیمرہ نوٹ: غیر محفوظ http:// مقامی IP پر موبائل براؤزرز کیمرہ بلاک کر سکتے ہیں۔ HTTPS یا localhost استعمال کریں یا QR تصویر / ID منتخب کریں۔",
+    "errors": {
+      "permissionDenied": "کیمرہ اجازت مسترد کردی گئی۔ براؤزر سیٹنگز میں اجازت دیں یا QR تصویر اپ لوڈ کریں۔",
+      "noCamera": "اس ڈیوائس پر کوئی کیمرہ نہیں ملا۔ QR تصویر اپ لوڈ کریں یا دستی طور پر ID درج کریں۔",
+      "cameraInUse": "کیمرہ کسی دوسری ایپ میں زیرِ استعمال ہے۔ اسے بند کریں یا QR تصویر استعمال کریں۔",
+      "browserRestricted": "براؤزر سیکیورٹی پالیسی سے کیمرہ بلاک ہے (HTTPS یا localhost درکار ہے)۔",
+      "invalidQr": "QR کوڈ پڑھا گیا لیکن یہ تسلیم شدہ CertiChain تصدیقی کوڈ نہیں ہے۔",
+      "unsupportedQr": "QR کوڈ میں بیرونی URL پایا گیا۔ CertiChain نامعلوم بیرونی لنکس خودکار نہیں کھولتا۔",
+      "noQrInImage": "منتخب تصویر میں قابلِ مطالعہ QR کوڈ نہیں ملا۔ واضح تصویر آزمائیں۔"
+    }
+  },
+  "stepper": {
+    "title": "لائیو تصدیقی مراحل",
+    "steps": {
+      "record_lookup": "سرٹیفکیٹ ریکارڈ کی تلاش",
+      "institution_validation": "ادارے کے ریکارڈ کی توثیق",
+      "blockchain_verification": "بلاک چین ریکارڈ کی تصدیق",
+      "document_integrity": "دستاویز کی سالمیت کی تصدیق",
+      "final_result": "حتمی تصدیقی نتیجہ"
+    },
+    "statusTags": {
+      "COMPLETED": "تصدیق شدہ",
+      "FAILED": "ناکام",
+      "PENDING": "زیرِ التوا",
+      "SKIPPED": "چیک نہیں کیا گیا",
+      "NOT_CHECKED": "چیک نہیں کیا گیا"
+    }
+  },
+  "result": {
+    "statuses": {
+      "DOCUMENT_INTEGRITY_VERIFIED": {
+        "heading": "تصدیق شدہ (VERIFIED)",
+        "badge": "بلاک چین اور PDF تصدیق شدہ",
+        "explanation": "سرٹیفکیٹ بلاک چین پر رجسٹرڈ ہے اور اپ لوڈ کردہ دستاویز کا ہیش رجسٹرڈ ہیش سے میل کھاتا ہے۔"
+      },
+      "BLOCKCHAIN_REGISTRATION_CONFIRMED": {
+        "heading": "بلاک چین رجسٹریشن کی تصدیق ہوگئی",
+        "badge": "بلاک چین توثیق شدہ • PDF چیک نہیں ہوا",
+        "explanation": "بلاک چین رجسٹریشن کی تصدیق ہوگئی ہے۔ دستاویز کی سالمیت کی تصدیق کے لیے اصل PDF اپ لوڈ کریں۔"
+      },
+      "DOCUMENT_HASH_MISMATCH": {
+        "heading": "چھیڑ چھاڑ شدہ (TAMPERED)",
+        "badge": "ہیش میل نہیں کھاتا",
+        "explanation": "اپ لوڈ کردہ دستاویز بلاک چین پر رجسٹرڈ اصل سرٹیفکیٹ سے میل نہیں کھاتی۔"
+      },
+      "CERTIFICATE_REVOKED": {
+        "heading": "منسوخ شدہ (REVOKED)",
+        "badge": "باضابطہ طور پر منسوخ",
+        "explanation": "یہ سرٹیفکیٹ باضابطہ طور پر منسوخ کر دیا گیا ہے اور اب قابلِ قبول نہیں ہے۔"
+      },
+      "BLOCKCHAIN_REGISTRATION_PENDING": {
+        "heading": "زیرِ التوا (PENDING)",
+        "badge": "بلاک چین توثیق زیرِ التوا",
+        "explanation": "یہ سرٹیفکیٹ ادارہ جاتی تصدیق یا بلاک چین کی توثیق کا منتظر ہے۔"
+      },
+      "PENDING_BLOCKCHAIN_REGISTRATION": {
+        "heading": "زیرِ التوا (PENDING)",
+        "badge": "بلاک چین توثیق زیرِ التوا",
+        "explanation": "یہ سرٹیفکیٹ ادارہ جاتی تصدیق یا بلاک چین کی توثیق کا منتظر ہے۔"
+      },
+      "INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN": {
+        "heading": "زیرِ التوا (PENDING)",
+        "badge": "ادارے سے تصدیق شدہ • بلاک چین زیرِ التوا",
+        "explanation": "جاری کرنے والے ادارے سے تصدیق شدہ؛ بلاک چین توثیق کا انتظار ہے۔"
+      },
+      "LEGACY_VERIFICATION_PENDING": {
+        "heading": "زیرِ التوا (PENDING)",
+        "badge": "ادارہ جاتی جائزہ زیرِ التوا",
+        "explanation": "یہ پرانا سرٹیفکیٹ ادارہ جاتی تصدیق کا منتظر ہے۔"
+      },
+      "CERTIFICATE_NOT_FOUND": {
+        "heading": "ریکارڈ نہیں ملا (NOT FOUND)",
+        "badge": "کوئی ریکارڈ نہیں",
+        "explanation": "CertiChain میں کوئی مماثل سرٹیفکیٹ ریکارڈ نہیں ملا۔"
+      },
+      "BLOCKCHAIN_TEMPORARILY_UNAVAILABLE": {
+        "heading": "تصدیق دستیاب نہیں",
+        "badge": "سروس عارضی طور پر دستیاب نہیں",
+        "explanation": "مطلوبہ سروس عارضی طور پر دستیاب نہ ہونے کی وجہ سے تصدیق مکمل نہیں ہو سکی۔"
+      },
+      "VERIFICATION_REQUIRES_RECONCILIATION": {
+        "heading": "تصدیق دستیاب نہیں",
+        "badge": "مطابقت درکار ہے",
+        "explanation": "مطلوبہ سروس میں مطابقت درکار ہونے کی وجہ سے تصدیق مکمل نہیں ہو سکی۔"
+      },
+      "LEGACY_VERIFICATION_REJECTED": {
+        "heading": "مسترد شدہ (REJECTED)",
+        "badge": "پرانا دعویٰ مسترد",
+        "explanation": "ادارہ جاتی جائزے کے دوران اس پرانے سرٹیفکیٹ کا دعویٰ مسترد کر دیا گیا۔"
+      }
+    },
+    "qrOnlyWarningTitle": "دستاویز کی سالمیت چیک نہیں کی گئی",
+    "qrOnlyWarningBody": "QR کوڈ یا ID تلاش صرف بلاک چین پر موجودگی کی تصدیق کرتی ہے۔ فائل کے اصل ہونے کا ثبوت دینے کے لیے اصل PDF اپ لوڈ کریں۔",
+    "uploadPdfAction": "ابھی PDF اپ لوڈ کریں",
+    "devNetworkTitle": "مقامی ترقیاتی بلاک چین نوٹس",
+    "devNetworkBody": "مقامی ٹیسٹ نیٹ ورک (Chain ID {{chainId}}) پر تصدیق شدہ۔ Ethereum Mainnet نہیں ہے۔",
+    "summarySection": "تصدیق شدہ سند کا خلاصہ",
+    "fields": {
+      "certificateId": "سرٹیفکیٹ ID",
+      "origin": "سرٹیفکیٹ کا ماخذ",
+      "certificateType": "سرٹیفکیٹ کی قسم",
+      "maskedStudent": "طالب علم کا نام (مخفی)",
+      "institution": "جاری کرنے والا ادارہ",
+      "degreeCourse": "ڈگری / کورس",
+      "issueDate": "اجراء کی تاریخ",
+      "instStatus": "ادارہ جاتی تصدیق کی حیثیت",
+      "chainStatus": "بلاک چین رجسٹریشن حیثیت",
+      "docStatus": "دستاویز کی سالمیت",
+      "verifiedAt": "تصدیق کا وقت (UTC)",
+      "revocationDate": "منسوخی کی تاریخ",
+      "revocationCategory": "منسوخی کی قسم",
+      "supersededNote": "تبدیلی کی حیثیت"
+    },
+    "originNative": "اصل CertiChain سرٹیفکیٹ",
+    "originLegacy": "پرانا سرٹیفکیٹ (Legacy)",
+    "privacyFooter": "رازداری کا تحفظ: عوامی منظر میں طالب علم کا پورا نام، رجسٹریشن نمبر اور نجی فائلیں مخفی رکھی جاتی ہیں۔",
+    "advancedToggleShow": "اعلیٰ بلاک چین اور کرپٹوگرافک ثبوت دکھائیں",
+    "advancedToggleHide": "اعلیٰ ثبوت چھپائیں",
+    "advanced": {
+      "network": "بلاک چین نیٹ ورک",
+      "contract": "CertificateRegistry معاہدہ",
+      "txHash": "رجسٹریشن ٹرانزیکشن ہیش",
+      "blockNumber": "بلاک نمبر",
+      "regHash": "رجسٹرڈ SHA-256 ہیش",
+      "upHash": "اپ لوڈ کردہ PDF کا SHA-256 ہیش",
+      "method": "تصدیق کا طریقہ"
+    },
+    "receiptBoxTitle": "کرپٹوگرافک تصدیقی رسید ڈاؤن لوڈ کریں (PDF)",
+    "receiptLanguageLabel": "رسید کی زبان",
+    "receiptModeLabel": "رسید کا ایڈیشن",
+    "modes": {
+      "selected": "منتخب زبان ({{lang}})",
+      "bilingual": "دو لسانی ({{lang}} + English)",
+      "english": "صرف English"
+    },
+    "downloadReceiptBtn": "تصدیقی رسید ڈاؤن لوڈ کریں",
+    "generatingReceipt": "دستخط شدہ PDF رسید تیار ہو رہی ہے...",
+    "receiptIssued": "رسید {{code}} جاری اور ڈاؤن لوڈ ہوگئی",
+    "validateReceiptLink": "آن لائن رسید کی توثیق کریں",
+    "verifyAnother": "دوسرا سرٹیفکیٹ چیک کریں"
+  },
+  "receiptValidation": {
+    "badge": "کرپٹوگرافک رسید کی صداقت کا معائنہ کار",
+    "title": "تصدیقی رسید کی توثیق کریں",
+    "subtitle": "HMAC دستخط اور لائیو اسٹیٹس سے موازنہ کرنے کے لیے رسید ID (RCP-...) درج کریں۔",
+    "placeholder": "رسید ID درج کریں (مثلاً RCP-2026-...)",
+    "validateBtn": "رسید کی توثیق کریں",
+    "checking": "جانچ جاری ہے...",
+    "authenticTitle": "مستند سرور رسید",
+    "tamperedTitle": "چھیڑ چھاڑ شدہ یا غیر معتبر رسید",
+    "statusChangedBanner": "لائیو اسٹیٹس اپ ڈیٹ: یہ رسید بننے کے بعد سرٹیفکیٹ کی حیثیت تبدیل ہوئی ہے۔",
+    "statusUnchangedBanner": "لائیو جانچ مطابق: موجودہ حیثیت تاریخی رسید سے میل کھاتی ہے۔",
+    "historicalSection": "محفوظ تاریخی اسنیپ شاٹ",
+    "liveSection": "موجودہ لائیو حیثیت",
+    "downloadLanguageLabel": "رسید کی زبان / ایڈیشن ڈاؤن لوڈ",
+    "downloadPdfBtn": "PDF رسید ڈاؤن لوڈ کریں"
+  }
+}
