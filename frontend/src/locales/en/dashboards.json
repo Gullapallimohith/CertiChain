@@ -21,6 +21,19 @@
       "savedLocal": "Saved locally in browser storage.",
       "errorSaving": "Failed to save language preference.",
       "disclaimer": "Offline translation catalog active. Native-speaker review is recommended for regional academic nomenclature."
+    },
+    "appearancePrefs": {
+      "title": "Appearance & Language Preferences",
+      "subtitle": "Customize your visual theme and UI language. Authenticated preferences sync to PostgreSQL across sessions and devices without altering certificate records.",
+      "themeTitle": "Theme Mode",
+      "themeSubtitle": "Independent of language selection — switching theme never clears forms or logs you out.",
+      "lightDesc": "Clean academic daylight surfaces",
+      "darkDesc": "Low-glare slate & indigo night palette",
+      "systemDesc": "Automatically syncs with OS appearance",
+      "savedThemeDb": "Appearance theme saved to your PostgreSQL account profile.",
+      "savedThemeLocal": "Appearance theme saved locally in your browser.",
+      "errorThemeSaving": "Failed to save theme preference.",
+      "storedThemeLabel": "PostgreSQL stored theme"
     }
   },
   "security": {
@@ -300,6 +313,15 @@
     "securityEnrollHeading": "Confirm Authenticator Enrollment",
     "securitySessionControls": "Active Session Controls",
     "securitySignOutAll": "Sign Out All Sessions",
-    "securityRefreshStatus": "Refresh Status"
+    "securityRefreshStatus": "Refresh Status",
+    "chartLabels": {
+      "generated": "Generated",
+      "onChain": "On-Chain",
+      "revoked": "Revoked",
+      "confirmed": "Confirmed",
+      "failed": "Failed",
+      "succeeded": "Succeeded",
+      "skipped": "Skipped"
+    }
   }
 }

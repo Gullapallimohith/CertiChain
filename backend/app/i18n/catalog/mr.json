@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "ब्लॉकचेन RPC नोड तात्पुरता अनुपलब्ध आहे.",
     "UPLOAD_MALWARE_DETECTED": "मालवेअर सुरक्षा स्कॅनिंगने अपलोड केलेली फाइल नाकारली.",
     "UPLOAD_INVALID_PDF": "फक्त वैध PDF फाइल्स स्वीकारल्या जातात.",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "निवडलेली भाषा समर्थित नाही."
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "निवडलेली भाषा समर्थित नाही.",
+    "PREFERENCE_UNSUPPORTED_THEME": "असमर्थित थीम प्राधान्य निवडले आहे. light, dark किंवा system निवडा."
   }
 }

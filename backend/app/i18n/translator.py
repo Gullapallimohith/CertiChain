@@ -239,6 +239,7 @@ _ERROR_RULES: list[tuple[str, str]] = [
     ("file rejected by malware scanner", "UPLOAD_MALWARE_DETECTED"),
     ("only pdf", "UPLOAD_INVALID_PDF"),
     ("unsupported language", "PREFERENCE_UNSUPPORTED_LANGUAGE"),
+    ("unsupported theme", "PREFERENCE_UNSUPPORTED_THEME"),
 ]
 
 

@@ -15,6 +15,7 @@ import {
 import { Building2, Users, Blocks, ShieldAlert, Download, RefreshCw, BarChart3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
+import { useTheme } from '../../context/ThemeContext'
 import StatCard from '../common/StatCard'
 import StatusBadge from '../common/StatusBadge'
 
@@ -31,6 +32,18 @@ const ADMIN_EXPORTS = [
 
 export default function AdminAnalyticsPanel() {
   const { t } = useTranslation('dashboards')
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+  const gridColor = isDark ? '#334155' : '#e2e8f0'
+  const tickStyle = { fontSize: 11, fill: isDark ? '#cbd5e1' : '#475569' }
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#1e293b' : '#ffffff',
+    borderColor: isDark ? '#475569' : '#cbd5e1',
+    color: isDark ? '#f8fafc' : '#0f172a',
+    borderRadius: '0.75rem',
+    fontSize: '12px',
+  }
+  const legendStyle = { fontSize: 11, color: isDark ? '#cbd5e1' : '#334155' }
   const [data, setData] = useState(null)
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -222,26 +235,26 @@ export default function AdminAnalyticsPanel() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.adminAnalyticsMonthly')}</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.adminAnalyticsMonthly')}</h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data?.charts?.monthly_issuance || []}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="generated" name="Generated" fill="#4f46e5" />
-                <Bar dataKey="blockchain_registered" name="On-Chain" fill="#10b981" />
-                <Bar dataKey="revoked" name="Revoked" fill="#ef4444" />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                <XAxis dataKey="month" tick={tickStyle} stroke={gridColor} />
+                <YAxis allowDecimals={false} tick={tickStyle} stroke={gridColor} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={legendStyle} />
+                <Bar dataKey="generated" name={t('panels.chartLabels.generated')} fill="#6366f1" />
+                <Bar dataKey="blockchain_registered" name={t('panels.chartLabels.onChain')} fill="#10b981" />
+                <Bar dataKey="revoked" name={t('panels.chartLabels.revoked')} fill="#ef4444" />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.adminAnalyticsTypes')}</h3>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.adminAnalyticsTypes')}</h3>
           <div className="h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -250,8 +263,8 @@ export default function AdminAnalyticsPanel() {
                     <Cell key={entry.certificate_type} fill={COLORS[idx % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 11 }} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={legendStyle} />
               </PieChart>
             </ResponsiveContainer>
           </div>

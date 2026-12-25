@@ -15,6 +15,7 @@ import PreviewModeBanner from '../components/common/PreviewModeBanner'
 import StatusBadge from '../components/common/StatusBadge'
 import NotificationBell from '../components/common/NotificationBell'
 import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 
 const PREVIEW_ROLE_LINKS = [
   { role: 'STUDENT', path: '/dashboard/student' },
@@ -46,16 +47,16 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="flex min-h-screen bg-slate-50 dark:bg-[#0B1120]">
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/50 dark:bg-slate-950/75 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-slate-200 bg-white transition-transform lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 start-0 z-50 flex w-72 flex-col border-e border-slate-200 bg-white transition-transform dark:border-slate-800 dark:bg-[#111827] lg:static lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full'
         }`}
       >
@@ -91,14 +92,14 @@ export default function DashboardLayout({
                   onSelectTab(item.id)
                   setSidebarOpen(false)
                 }}
-                className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-start text-sm font-medium transition ${
+                className={`cc-nav-text flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-start text-sm font-medium transition ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-3">
-                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
+                  <Icon className={`h-4 w-4 shrink-0 ${isActive ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 dark:text-slate-400'}`} />
                   {item.label}
                 </span>
                 {item.badge !== undefined && (
@@ -192,14 +193,15 @@ export default function DashboardLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             {user.institutionStatus && <StatusBadge status={user.institutionStatus} />}
+            <ThemeSelector compact />
             <LanguageSelector compact />
             <NotificationBell />
             {!isAuthenticated && (
               <Link
                 to="/login"
-                className="hidden rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
+                className="hidden rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex"
               >
                 {t('nav.login')}
               </Link>

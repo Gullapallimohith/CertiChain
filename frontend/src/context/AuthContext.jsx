@@ -3,8 +3,17 @@ import api, { IS_PHASE2_UI_PREVIEW, abortAndResetSessionRequests } from '../serv
 import { PREVIEW_USERS } from '../data/previewFixtures'
 import { changeAppLanguage } from '../i18n'
 import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, normalizeLanguageCode } from '../i18n/languages'
+import { DEFAULT_THEME_MODE, THEME_STORAGE_KEY, normalizeThemeMode } from './ThemeContext'
 
 const AuthContext = createContext(null)
+
+function syncThemeState(preferredTheme) {
+  const normTheme = normalizeThemeMode(preferredTheme, DEFAULT_THEME_MODE)
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('certichain:theme-sync', { detail: { preferredTheme: normTheme } }))
+  }
+  return normTheme
+}
 
 function normalizeUserSummary(raw) {
   if (!raw) return null
@@ -15,6 +24,7 @@ function normalizeUserSummary(raw) {
     role: raw.role,
     isActive: raw.is_active,
     preferredLanguage: normalizeLanguageCode(raw.preferred_language, DEFAULT_LANGUAGE),
+    preferredTheme: normalizeThemeMode(raw.preferred_theme, DEFAULT_THEME_MODE),
     lastLoginAt: raw.last_login_at,
     institutionId: raw.institution_id || null,
     institutionStatus: raw.institution_status || null,
@@ -43,6 +53,9 @@ export function AuthProvider({ children }) {
       if (normalized?.preferredLanguage) {
         await changeAppLanguage(normalized.preferredLanguage)
       }
+      if (normalized?.preferredTheme) {
+        syncThemeState(normalized.preferredTheme)
+      }
       return normalized
     } catch {
       localStorage.removeItem('certichain_access_token')
@@ -59,8 +72,16 @@ export function AuthProvider({ children }) {
       setAuthenticatedUser(null)
       setAuthLoading(false)
     }
+    const handleThemeRemoteUpdated = (event) => {
+      const nextTheme = normalizeThemeMode(event?.detail?.preferredTheme, DEFAULT_THEME_MODE)
+      setAuthenticatedUser((prev) => (prev ? { ...prev, preferredTheme: nextTheme } : prev))
+    }
     window.addEventListener('certichain:unauthorized', handleUnauthorized)
-    return () => window.removeEventListener('certichain:unauthorized', handleUnauthorized)
+    window.addEventListener('certichain:theme-updated-remote', handleThemeRemoteUpdated)
+    return () => {
+      window.removeEventListener('certichain:unauthorized', handleUnauthorized)
+      window.removeEventListener('certichain:theme-updated-remote', handleThemeRemoteUpdated)
+    }
   }, [refreshSession])
 
   const login = useCallback(async (email, password, mfa = {}) => {
@@ -78,6 +99,9 @@ export function AuthProvider({ children }) {
     if (normalized?.preferredLanguage) {
       await changeAppLanguage(normalized.preferredLanguage)
     }
+    if (normalized?.preferredTheme) {
+      syncThemeState(normalized.preferredTheme)
+    }
     return normalized
   }, [])
 
@@ -86,8 +110,13 @@ export function AuthProvider({ children }) {
       typeof window !== 'undefined' ? window.localStorage.getItem(LANGUAGE_STORAGE_KEY) : null,
       DEFAULT_LANGUAGE,
     )
+    const activeTheme = normalizeThemeMode(
+      typeof window !== 'undefined' ? window.localStorage.getItem(THEME_STORAGE_KEY) : null,
+      DEFAULT_THEME_MODE,
+    )
     const { data } = await api.post('/auth/register-institution', {
       preferred_language: activeLang,
+      preferred_theme: activeTheme,
       ...payload,
     })
     if (data.access_token) {
@@ -97,6 +126,9 @@ export function AuthProvider({ children }) {
     setAuthenticatedUser(normalized)
     if (normalized?.preferredLanguage) {
       await changeAppLanguage(normalized.preferredLanguage)
+    }
+    if (normalized?.preferredTheme) {
+      syncThemeState(normalized.preferredTheme)
     }
     return { user: normalized, raw: data }
   }, [])
@@ -110,6 +142,9 @@ export function AuthProvider({ children }) {
     setAuthenticatedUser(normalized)
     if (normalized?.preferredLanguage) {
       await changeAppLanguage(normalized.preferredLanguage)
+    }
+    if (normalized?.preferredTheme) {
+      syncThemeState(normalized.preferredTheme)
     }
     return normalized
   }, [])

@@ -104,8 +104,8 @@ Combined unit/integration testing via `pytest` against dedicated `certichain_tes
 
 ## 22. Actual Test Results
 - **Smart Contract Suite (`npx hardhat test`):** `29 passing (1s–2s)`, Solhint `0 errors`, Slither `0` High/Critical flaws (`26` benign/OpenZeppelin/informational items).
-- **Backend Suite (`pytest -v`):** Executed across Phases 3–12 suites (`46/46` passed on isolated `certichain_test` PostgreSQL 16 + live Anvil, including `test_phase12_i18n_and_receipts.py` after final Phase 12 implementation), plus `ruff check --select E4,E7,E9,F app tests` and `pip-audit` passing cleanly.
-- **Frontend Production Build (`vite build`):** `✓ built in 6.98s` (bundling `@fontsource/noto-*` offline fonts across all 10 scripts), `npm audit --omit=dev --audit-level=critical`: `0 vulnerabilities`, Playwright E2E verified across all 10 languages, Urdu RTL, form-state preservation, and WeasyPrint receipt PNG renders.
+- **Backend Suite (`pytest -v`):** Executed across Phases 3–13 suites (`49/49` passed on isolated `certichain_test` PostgreSQL 16 + live Anvil after Alembic `0001 -> 0010_phase13_user_theme`, including `test_phase12_i18n_and_receipts.py` and `test_phase13_theme_preferences.py`), plus `ruff check --select E4,E7,E9,F app tests` and `pip-audit` passing cleanly.
+- **Frontend Production Build (`vite build`):** `✓ built in 5.00s` (bundling `@fontsource/noto-*` offline fonts across all 10 scripts), `npm audit --omit=dev`: `0 vulnerabilities`, Playwright E2E verified Light/Dark/System theme switching, PostgreSQL `preferred_theme` persistence, all 10 languages, Telugu hero overlap resolution, Urdu RTL, 7 viewports (`360px`–`1920px`), form-state preservation, and WeasyPrint receipt downloads.
 - **Backup & Isolated Restoration (`verify_restore_isolated.ps1`):** `52` users, `21` institutions, `19` certificates, `28` transactions restored cleanly; **`19/19` PDFs matched SHA-256 digests**.
 
 ## 23. Performance Analysis

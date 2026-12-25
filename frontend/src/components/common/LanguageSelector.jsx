@@ -123,10 +123,10 @@ export default function LanguageSelector({ compact = false, align = 'end', class
 
       {open && (
         <div
-          className={`absolute ${dropdownAlignClass} z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl`}
+          className={`absolute ${dropdownAlignClass} z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900`}
           data-testid="language-selector-menu"
         >
-          <div className="border-b border-slate-100 p-2.5">
+          <div className="border-b border-slate-100 p-2.5 dark:border-slate-800">
             <div className="relative">
               <Search className="pointer-events-none absolute top-2.5 start-2.5 h-3.5 w-3.5 text-slate-400" />
               <input
@@ -136,7 +136,7 @@ export default function LanguageSelector({ compact = false, align = 'end', class
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t('language.searchPlaceholder')}
                 aria-label={t('language.searchPlaceholder')}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 ps-8 pe-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 ps-8 pe-3 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
               />
             </div>
           </div>
@@ -147,7 +147,7 @@ export default function LanguageSelector({ compact = false, align = 'end', class
             className="max-h-72 overflow-y-auto py-1"
           >
             {filtered.length === 0 ? (
-              <li className="px-3.5 py-4 text-center text-xs text-slate-500">
+              <li className="px-3.5 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
                 {t('language.noMatches')}
               </li>
             ) : (
@@ -163,22 +163,22 @@ export default function LanguageSelector({ compact = false, align = 'end', class
                       data-testid={`lang-option-${lang.code}`}
                       className={`flex w-full items-center justify-between px-3.5 py-2 text-start text-xs transition ${
                         isSelected
-                          ? 'bg-indigo-50 font-semibold text-indigo-900'
+                          ? 'bg-indigo-50 font-semibold text-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200'
                           : isHighlighted
-                            ? 'bg-slate-100 text-slate-900'
-                            : 'text-slate-700 hover:bg-slate-50'
+                            ? 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100'
+                            : 'text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <span className="flex flex-col">
                         <span className="text-[13px] font-semibold leading-tight">
                           {lang.nativeName}
                         </span>
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
                           {lang.name} ({lang.code.toUpperCase()})
                           {lang.dir === 'rtl' ? ` • ${t('language.rtlBadge')}` : ''}
                         </span>
                       </span>
-                      {isSelected && <Check className="h-4 w-4 shrink-0 text-indigo-600" />}
+                      {isSelected && <Check className="h-4 w-4 shrink-0 text-indigo-600 dark:text-indigo-400" />}
                     </button>
                   </li>
                 )

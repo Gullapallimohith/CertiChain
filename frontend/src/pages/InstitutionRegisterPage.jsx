@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 
 const MAX_BYTES = 10 * 1024 * 1024
 const ALLOWED_EXTS = ['.pdf', '.jpg', '.jpeg', '.png']
@@ -247,12 +248,15 @@ export default function InstitutionRegisterPage() {
             <Building2 className="h-4 w-4" />
             {t('auth:instRegister.badge')}
           </div>
-          <LanguageSelector compact />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeSelector compact />
+            <LanguageSelector compact />
+          </div>
         </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="cc-page-title mt-3 font-bold text-slate-900 dark:text-slate-50">
           {t('auth:instRegister.title')}
         </h1>
-        <p className="mt-2 text-sm text-slate-600">{t('auth:instRegister.subtitle')}</p>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{t('auth:instRegister.subtitle')}</p>
 
         {/* Progress Indicator */}
         <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -261,10 +265,10 @@ export default function InstitutionRegisterPage() {
               key={s.id}
               className={`rounded-xl border px-3 py-2.5 text-xs transition ${
                 step === s.id
-                  ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800'
+                  ? 'border-indigo-500 bg-indigo-50 font-semibold text-indigo-800 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200'
                   : step > s.id
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 bg-white text-slate-500'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-950/45 dark:text-emerald-200'
+                    : 'border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-400'
               }`}
             >
               <span className="font-mono text-[11px]">0{s.id}</span>

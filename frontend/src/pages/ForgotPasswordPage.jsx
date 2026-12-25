@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { Mail, ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../services/api'
+import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 
 export default function ForgotPasswordPage() {
   const { t } = useTranslation('auth')
@@ -27,8 +29,12 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <form onSubmit={handleSubmit} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm space-y-5">
+    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
+      <div className="mb-3 flex items-center justify-end gap-2">
+        <ThemeSelector compact />
+        <LanguageSelector compact />
+      </div>
+      <form onSubmit={handleSubmit} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-700/80 dark:bg-[#162033] space-y-5">
         <div>
           <Link to="/login" className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
             <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />

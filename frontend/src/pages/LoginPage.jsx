@@ -4,6 +4,7 @@ import { ShieldCheck, Mail, Lock, AlertCircle, ArrowRight, KeyRound } from 'luci
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 
 const ROLE_DASHBOARD_PATH = {
   SUPER_ADMIN: '/dashboard/admin',
@@ -121,7 +122,10 @@ export default function LoginPage() {
               <h2 className="text-xl font-bold text-slate-900">{t('auth:login.title')}</h2>
               <p className="mt-1 text-xs text-slate-500">JWT • RBAC • PostgreSQL</p>
             </div>
-            <LanguageSelector compact />
+            <div className="flex shrink-0 items-center gap-2">
+          <ThemeSelector compact />
+          <LanguageSelector compact />
+        </div>
           </div>
 
           {errorMessage && (

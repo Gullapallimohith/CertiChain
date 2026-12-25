@@ -381,7 +381,8 @@ stateDiagram-v2
 
 ---
 
-## 14. Phase 12 Internationalization & Localization Architecture
+## 14. Phase 12 & 13 Internationalization, Theme Persistence & Adaptive Typography Architecture
 
-- **100% Offline Frontend (`i18next` + `@fontsource/noto-*`):** Supports 10 languages (`en`, `hi`, `te`, `ta`, `kn`, `ml`, `mr`, `bn`, `gu`, and RTL `ur`) across 5 namespaces (`common`, `public`, `auth`, `verify`, `dashboards`) using local browser `localStorage` (`certichain_lang`) synchronized with PostgreSQL `users.preferred_language` (`0009_phase12_user_language`).
+- **100% Offline Frontend (`i18next` + `@fontsource/noto-*`):** Supports 10 languages (`en`, `hi`, `te`, `ta`, `kn`, `ml`, `mr`, `bn`, `gu`, and RTL `ur`) across 5 namespaces (`common`, `public`, `auth`, `verify`, `dashboards`) using local browser `localStorage` (`certichain_lang`) synchronized with PostgreSQL `users.preferred_language` (`0009_phase12_user_language`), paired with per-language CSS `clamp()` hero/heading sizing and generous line heights to avoid glyph clipping on Indic and Urdu Nastaliq scripts.
+- **Global Theme Management (`ThemeContext` + `users.preferred_theme`):** Supports `light`, `dark`, and OS-synced `system` modes via anti-FOUC inline pre-paint boot initialization, CSS custom properties (`#0B1120` dark canvas, `#162033` cards, `#818CF8` accent), non-destructive PostgreSQL persistence (`0010_phase13_user_theme`), theme-aware Recharts palettes, and preserved Light/Dark WCAG AA status contrast.
 - **WeasyPrint Multilingual & Bilingual Receipts:** Non-English and bilingual Verification Receipt PDFs route to `WeasyPrint 70.0` with Pango/HarfBuzz and `fonts-noto-core`, rendering regional Indic ligatures and `dir="rtl"` Urdu while validating against the canonical English HMAC-SHA256 snapshot untouched.

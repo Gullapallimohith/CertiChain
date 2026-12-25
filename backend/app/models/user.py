@@ -25,6 +25,12 @@ class User(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         server_default="en",
         nullable=False,
     )
+    preferred_theme: Mapped[str] = mapped_column(
+        String(16),
+        default="system",
+        server_default="system",
+        nullable=False,
+    )
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Phase 10: Auth hardening & optional TOTP MFA

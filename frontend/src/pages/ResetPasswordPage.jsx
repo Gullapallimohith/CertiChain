@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Lock, CheckCircle2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../services/api'
+import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 
 export default function ResetPasswordPage() {
   const { t } = useTranslation('auth')
@@ -37,8 +39,12 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-16">
-      <form onSubmit={handleSubmit} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm space-y-4">
+    <div className="mx-auto max-w-md px-4 py-12 sm:py-16">
+      <div className="mb-3 flex items-center justify-end gap-2">
+        <ThemeSelector compact />
+        <LanguageSelector compact />
+      </div>
+      <form onSubmit={handleSubmit} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm dark:border-slate-700/80 dark:bg-[#162033] space-y-4">
         <div>
           <h1 className="text-xl font-bold text-slate-900">{t('recovery.resetTitle')}</h1>
           <p className="mt-1 text-xs text-slate-500">{t('recovery.resetSubtitle')}</p>

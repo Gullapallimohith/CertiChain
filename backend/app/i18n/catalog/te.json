@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "బ్లాక్‌చెయిన్ నోడ్ తాత్కాలికంగా అందుబాటులో లేదు.",
     "UPLOAD_MALWARE_DETECTED": "మాల్‌వేర్ స్కానింగ్ ద్వారా అప్‌లోడ్ చేసిన ఫైల్ తిరస్కరించబడింది.",
     "UPLOAD_INVALID_PDF": "చెల్లుబాటు అయ్యే PDF ఫైళ్ళు మాత్రమే అనుమతించబడతాయి.",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "ఎంచుకున్న భాషకు మద్దతు లేదు."
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "ఎంచుకున్న భాషకు మద్దతు లేదు.",
+    "PREFERENCE_UNSUPPORTED_THEME": "మద్దతు లేని థీమ్ ఎంపిక చేయబడింది. light, dark లేదా system ఎంచుకోండి."
   }
 }

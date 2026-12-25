@@ -4,23 +4,23 @@ import { useTranslation } from 'react-i18next'
 const STEP_STYLE = {
   COMPLETED: {
     icon: CheckCircle2,
-    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    iconColor: 'text-emerald-600',
+    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-400/35',
+    iconColor: 'text-emerald-600 dark:text-emerald-400',
   },
   FAILED: {
     icon: XCircle,
-    badge: 'bg-rose-50 text-rose-700 ring-rose-600/20',
-    iconColor: 'text-rose-600',
+    badge: 'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-950/60 dark:text-rose-300 dark:ring-rose-400/35',
+    iconColor: 'text-rose-600 dark:text-rose-400',
   },
   PENDING: {
     icon: Clock,
-    badge: 'bg-amber-50 text-amber-800 ring-amber-600/25',
-    iconColor: 'text-amber-600',
+    badge: 'bg-amber-50 text-amber-800 ring-amber-600/25 dark:bg-amber-950/55 dark:text-amber-200 dark:ring-amber-400/35',
+    iconColor: 'text-amber-600 dark:text-amber-400',
   },
   SKIPPED: {
     icon: MinusCircle,
-    badge: 'bg-slate-100 text-slate-600 ring-slate-500/20',
-    iconColor: 'text-slate-400',
+    badge: 'bg-slate-100 text-slate-600 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-500/40',
+    iconColor: 'text-slate-400 dark:text-slate-400',
   },
 }
 
@@ -43,8 +43,8 @@ export default function VerificationProgressStepper({ loading, steps = [] }) {
       </div>
 
       {loading ? (
-        <div className="flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-900">
-          <Loader2 className="h-4 w-4 animate-spin text-indigo-600 shrink-0" />
+        <div className="flex items-center gap-3 rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3 text-xs text-indigo-900 dark:border-indigo-500/30 dark:bg-indigo-950/50 dark:text-indigo-200">
+          <Loader2 className="h-4 w-4 animate-spin text-indigo-600 dark:text-indigo-400 shrink-0" />
           <span>{t('page.verifyingBtn')}</span>
         </div>
       ) : (

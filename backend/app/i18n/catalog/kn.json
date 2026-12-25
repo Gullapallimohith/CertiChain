@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "ಬ್ಲಾಕ್‌ಚೈನ್ RPC ನೋಡ್ ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ.",
     "UPLOAD_MALWARE_DETECTED": "ಮಾಲ್‌ವೇರ್ ಭದ್ರತಾ ಸ್ಕ್ಯಾನಿಂಗ್‌ನಿಂದ ಅಪ್‌ಲೋಡ್ ಮಾಡಿದ ಫೈಲ್ ಅನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
     "UPLOAD_INVALID_PDF": "ಮಾನ್ಯವಾದ PDF ಫೈಲ್‌ಗಳನ್ನು ಮಾತ್ರ ಸ್ವೀಕರಿಸಲಾಗುತ್ತದೆ.",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ."
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ.",
+    "PREFERENCE_UNSUPPORTED_THEME": "ಬೆಂಬಲಿತವಲ್ಲದ ಥೀಮ್ ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ. light, dark ಅಥವಾ system ಆಯ್ಕೆಮಾಡಿ."
   }
 }

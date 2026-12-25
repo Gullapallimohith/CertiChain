@@ -17,6 +17,7 @@ import {
 import { Users, Award, Blocks, Ban, Download, RefreshCw, BarChart3, Clock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api, { fetchProtectedBlobUrl } from '../../services/api'
+import { useTheme } from '../../context/ThemeContext'
 import StatCard from '../common/StatCard'
 import EmptyState from '../common/EmptyState'
 
@@ -34,6 +35,19 @@ const EXPORT_OPTIONS = [
 
 export default function InstitutionAnalyticsPanel() {
   const { t } = useTranslation('dashboards')
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+  const gridColor = isDark ? '#334155' : '#e2e8f0'
+  const tickStyle = { fontSize: 11, fill: isDark ? '#cbd5e1' : '#475569' }
+  const smallTickStyle = { fontSize: 10, fill: isDark ? '#cbd5e1' : '#475569' }
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#1e293b' : '#ffffff',
+    borderColor: isDark ? '#475569' : '#cbd5e1',
+    color: isDark ? '#f8fafc' : '#0f172a',
+    borderRadius: '0.75rem',
+    fontSize: '12px',
+  }
+  const legendStyle = { fontSize: 11, color: isDark ? '#cbd5e1' : '#334155' }
   const [data, setData] = useState(null)
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
@@ -235,26 +249,26 @@ export default function InstitutionAnalyticsPanel() {
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsMonthly')}</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.instAnalyticsMonthly')}</h3>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={c.monthly_issuance || []}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="generated" name="Generated" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="blockchain_registered" name="On-Chain" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="revoked" name="Revoked" fill="#ef4444" radius={[4, 4, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis dataKey="month" tick={tickStyle} stroke={gridColor} />
+                  <YAxis allowDecimals={false} tick={tickStyle} stroke={gridColor} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={legendStyle} />
+                  <Bar dataKey="generated" name={t('panels.chartLabels.generated')} fill="#6366f1" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="blockchain_registered" name={t('panels.chartLabels.onChain')} fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="revoked" name={t('panels.chartLabels.revoked')} fill="#ef4444" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsDept')}</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.instAnalyticsDept')}</h3>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -263,43 +277,43 @@ export default function InstitutionAnalyticsPanel() {
                       <Cell key={entry.department} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={legendStyle} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsChain')}</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.instAnalyticsChain')}</h3>
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={c.blockchain_trends || []}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Line type="monotone" dataKey="confirmed" name="Confirmed" stroke="#10b981" strokeWidth={2} />
-                  <Line type="monotone" dataKey="failed" name="Failed" stroke="#ef4444" strokeWidth={2} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis dataKey="month" tick={tickStyle} stroke={gridColor} />
+                  <YAxis allowDecimals={false} tick={tickStyle} stroke={gridColor} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={legendStyle} />
+                  <Line type="monotone" dataKey="confirmed" name={t('panels.chartLabels.confirmed')} stroke="#10b981" strokeWidth={2} />
+                  <Line type="monotone" dataKey="failed" name={t('panels.chartLabels.failed')} stroke="#ef4444" strokeWidth={2} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.instAnalyticsBatch')}</h3>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.instAnalyticsBatch')}</h3>
             <div className="h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={c.batch_performance || []}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="batch_code" tick={{ fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: 11 }} />
-                  <Bar dataKey="successful" name="Succeeded" fill="#10b981" />
-                  <Bar dataKey="failed" name="Failed" fill="#ef4444" />
-                  <Bar dataKey="skipped" name="Skipped" fill="#f59e0b" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                  <XAxis dataKey="batch_code" tick={smallTickStyle} stroke={gridColor} />
+                  <YAxis allowDecimals={false} tick={tickStyle} stroke={gridColor} />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Legend wrapperStyle={legendStyle} />
+                  <Bar dataKey="successful" name={t('panels.chartLabels.succeeded')} fill="#10b981" />
+                  <Bar dataKey="failed" name={t('panels.chartLabels.failed')} fill="#ef4444" />
+                  <Bar dataKey="skipped" name={t('panels.chartLabels.skipped')} fill="#f59e0b" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

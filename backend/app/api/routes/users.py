@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_user, require_roles
 from app.database.session import get_db
 from app.i18n.languages import get_language_meta, is_supported_language, normalize_language_code
+from app.i18n.themes import is_supported_theme, normalize_theme_mode
 from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.user import (
@@ -36,6 +37,8 @@ def update_own_profile(
     current_user.full_name = payload.full_name.strip()
     if payload.preferred_language:
         current_user.preferred_language = normalize_language_code(payload.preferred_language)
+    if payload.preferred_theme:
+        current_user.preferred_theme = normalize_theme_mode(payload.preferred_theme)
     record_audit_log(
         db,
         action="USER_PROFILE_UPDATED",
@@ -53,8 +56,10 @@ def update_own_profile(
 @router.get("/me/preferences", response_model=UserPreferencesRead)
 def read_own_preferences(current_user: User = Depends(get_current_user)) -> UserPreferencesRead:
     lang = normalize_language_code(current_user.preferred_language)
+    theme = normalize_theme_mode(getattr(current_user, "preferred_theme", None))
     return UserPreferencesRead(
         preferred_language=lang,
+        preferred_theme=theme,
         language_meta=LanguageMetaRead(**get_language_meta(lang)),
     )
 
@@ -66,28 +71,56 @@ def update_own_preferences(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserPreferencesRead:
-    if not is_supported_language(payload.preferred_language):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Unsupported language preference selected.",
-        )
-    previous = current_user.preferred_language
-    new_lang = normalize_language_code(payload.preferred_language)
-    current_user.preferred_language = new_lang
+    previous_lang = normalize_language_code(current_user.preferred_language)
+    previous_theme = normalize_theme_mode(getattr(current_user, "preferred_theme", None))
+    new_lang = previous_lang
+    new_theme = previous_theme
+
+    if payload.preferred_language is not None:
+        if not is_supported_language(payload.preferred_language):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Unsupported language preference selected.",
+            )
+        new_lang = normalize_language_code(payload.preferred_language)
+        current_user.preferred_language = new_lang
+
+    if payload.preferred_theme is not None:
+        if not is_supported_theme(payload.preferred_theme):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Unsupported theme preference selected.",
+            )
+        new_theme = normalize_theme_mode(payload.preferred_theme)
+        current_user.preferred_theme = new_theme
+
+    if payload.preferred_language is not None and payload.preferred_theme is None:
+        audit_action = "USER_LANGUAGE_UPDATED"
+    elif payload.preferred_theme is not None and payload.preferred_language is None:
+        audit_action = "USER_THEME_UPDATED"
+    else:
+        audit_action = "USER_PREFERENCES_UPDATED"
+
     record_audit_log(
         db,
-        action="USER_LANGUAGE_UPDATED",
+        action=audit_action,
         entity_type="user",
         entity_id=current_user.id,
         actor_user_id=current_user.id,
         actor_role=current_user.role.value,
-        metadata={"previous_language": previous, "preferred_language": new_lang},
+        metadata={
+            "previous_language": previous_lang,
+            "preferred_language": new_lang,
+            "previous_theme": previous_theme,
+            "preferred_theme": new_theme,
+        },
         request=request,
     )
     db.commit()
     db.refresh(current_user)
     return UserPreferencesRead(
         preferred_language=new_lang,
+        preferred_theme=new_theme,
         language_meta=LanguageMetaRead(**get_language_meta(new_lang)),
     )
 

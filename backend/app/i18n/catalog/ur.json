@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "بلاک چین RPC نوڈ عارضی طور پر دستیاب نہیں ہے۔",
     "UPLOAD_MALWARE_DETECTED": "میلویئر سیکیورٹی اسکیننگ نے اپ لوڈ کردہ فائل مسترد کر دی ہے۔",
     "UPLOAD_INVALID_PDF": "صرف درست PDF فائلیں قبول کی جاتی ہیں۔",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "منتخب کردہ زبان کی سہولت دستیاب نہیں ہے۔"
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "منتخب کردہ زبان کی سہولت دستیاب نہیں ہے۔",
+    "PREFERENCE_UNSUPPORTED_THEME": "غیر معاون تھیم ترجیح منتخب کی گئی ہے۔ light، dark یا system منتخب کریں۔"
   }
 }

@@ -107,7 +107,14 @@
         "title": "Audited Trust Actions",
         "desc": "Every approval, suspension, revocation, and login event is recorded in append-focused PostgreSQL audit logs."
       }
-    ]
+    ],
+    "snapshotLabels": {
+      "certId": "Certificate ID",
+      "maskedHolder": "Masked Holder",
+      "program": "Program",
+      "institution": "Institution",
+      "origin": "Origin"
+    }
   },
   "about": {
     "badge": "Platform Architecture & Mission",

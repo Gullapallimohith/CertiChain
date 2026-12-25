@@ -26,75 +26,75 @@ import { formatLocalizedDate, formatLocalizedDateTime } from '../../utils/format
 
 const STATUS_STYLE = {
   DOCUMENT_INTEGRITY_VERIFIED: {
-    toneClass: 'border-emerald-300 bg-emerald-50/90 text-emerald-950',
-    iconBgClass: 'bg-emerald-600 text-white',
-    pillClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+    toneClass: 'border-emerald-300 bg-emerald-50/90 text-emerald-950 dark:border-emerald-500/45 dark:bg-emerald-950/45 dark:text-emerald-100',
+    iconBgClass: 'bg-emerald-600 text-white dark:bg-emerald-500',
+    pillClass: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-500/40',
     Icon: ShieldCheck,
   },
   BLOCKCHAIN_REGISTRATION_CONFIRMED: {
-    toneClass: 'border-emerald-300 bg-emerald-50/75 text-emerald-950',
-    iconBgClass: 'bg-emerald-600 text-white',
-    pillClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    toneClass: 'border-emerald-300 bg-emerald-50/75 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/35 dark:text-emerald-100',
+    iconBgClass: 'bg-emerald-600 text-white dark:bg-emerald-500',
+    pillClass: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/70 dark:text-amber-200 dark:border-amber-500/40',
     Icon: ShieldCheck,
   },
   DOCUMENT_HASH_MISMATCH: {
-    toneClass: 'border-rose-300 bg-rose-50/95 text-rose-950',
-    iconBgClass: 'bg-rose-600 text-white',
-    pillClass: 'bg-rose-100 text-rose-900 border-rose-300',
+    toneClass: 'border-rose-300 bg-rose-50/95 text-rose-950 dark:border-rose-500/45 dark:bg-rose-950/45 dark:text-rose-100',
+    iconBgClass: 'bg-rose-600 text-white dark:bg-rose-500',
+    pillClass: 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-500/40',
     Icon: ShieldAlert,
   },
   CERTIFICATE_REVOKED: {
-    toneClass: 'border-red-300 bg-red-50/95 text-red-950',
-    iconBgClass: 'bg-red-600 text-white',
-    pillClass: 'bg-red-100 text-red-900 border-red-300',
+    toneClass: 'border-red-300 bg-red-50/95 text-red-950 dark:border-red-500/45 dark:bg-red-950/45 dark:text-red-100',
+    iconBgClass: 'bg-red-600 text-white dark:bg-red-500',
+    pillClass: 'bg-red-100 text-red-900 border-red-300 dark:bg-red-950/80 dark:text-red-200 dark:border-red-500/40',
     Icon: Ban,
   },
   BLOCKCHAIN_REGISTRATION_PENDING: {
-    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950',
+    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-100',
     iconBgClass: 'bg-amber-500 text-white',
-    pillClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    pillClass: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/40',
     Icon: Clock,
   },
   PENDING_BLOCKCHAIN_REGISTRATION: {
-    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950',
+    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-100',
     iconBgClass: 'bg-amber-500 text-white',
-    pillClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    pillClass: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/40',
     Icon: Clock,
   },
   INSTITUTION_VERIFIED_PENDING_BLOCKCHAIN: {
-    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950',
+    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-100',
     iconBgClass: 'bg-amber-500 text-white',
-    pillClass: 'bg-sky-100 text-sky-900 border-sky-300',
+    pillClass: 'bg-sky-100 text-sky-900 border-sky-300 dark:bg-sky-950/80 dark:text-sky-200 dark:border-sky-500/40',
     Icon: Clock,
   },
   LEGACY_VERIFICATION_PENDING: {
-    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950',
+    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-100',
     iconBgClass: 'bg-amber-500 text-white',
-    pillClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    pillClass: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/40',
     Icon: Clock,
   },
   CERTIFICATE_NOT_FOUND: {
-    toneClass: 'border-slate-300 bg-slate-50 text-slate-900',
-    iconBgClass: 'bg-slate-600 text-white',
-    pillClass: 'bg-slate-200 text-slate-800 border-slate-300',
+    toneClass: 'border-slate-300 bg-slate-50 text-slate-900 dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-100',
+    iconBgClass: 'bg-slate-600 text-white dark:bg-slate-500',
+    pillClass: 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600',
     Icon: HelpCircle,
   },
   BLOCKCHAIN_TEMPORARILY_UNAVAILABLE: {
-    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950',
+    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-100',
     iconBgClass: 'bg-amber-600 text-white',
-    pillClass: 'bg-amber-100 text-amber-900 border-amber-300',
+    pillClass: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/80 dark:text-amber-200 dark:border-amber-500/40',
     Icon: AlertTriangle,
   },
   VERIFICATION_REQUIRES_RECONCILIATION: {
-    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950',
+    toneClass: 'border-amber-300 bg-amber-50/90 text-amber-950 dark:border-amber-500/45 dark:bg-amber-950/40 dark:text-amber-100',
     iconBgClass: 'bg-amber-600 text-white',
-    pillClass: 'bg-orange-100 text-orange-900 border-orange-300',
+    pillClass: 'bg-orange-100 text-orange-900 border-orange-300 dark:bg-orange-950/80 dark:text-orange-200 dark:border-orange-500/40',
     Icon: AlertTriangle,
   },
   LEGACY_VERIFICATION_REJECTED: {
-    toneClass: 'border-rose-300 bg-rose-50/95 text-rose-950',
-    iconBgClass: 'bg-rose-600 text-white',
-    pillClass: 'bg-rose-100 text-rose-900 border-rose-300',
+    toneClass: 'border-rose-300 bg-rose-50/95 text-rose-950 dark:border-rose-500/45 dark:bg-rose-950/45 dark:text-rose-100',
+    iconBgClass: 'bg-rose-600 text-white dark:bg-rose-500',
+    pillClass: 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-950/80 dark:text-rose-200 dark:border-rose-500/40',
     Icon: ShieldAlert,
   },
 }
@@ -212,7 +212,7 @@ export default function VerificationResultCard({
                 )}
                 {result.verificationMethod && <StatusBadge status={result.verificationMethod} />}
               </div>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl" data-testid="verification-status-heading">
+              <h2 className="cc-section-title font-extrabold" data-testid="verification-status-heading">
                 {heading}
               </h2>
               <p className="text-sm font-medium opacity-95" data-testid="verification-status-explanation">
@@ -238,7 +238,7 @@ export default function VerificationResultCard({
       {/* Main Details */}
       <div className="space-y-5 p-6 sm:p-7">
         {result.isRevoked && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-900 space-y-1">
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-900 dark:border-red-500/40 dark:bg-red-950/45 dark:text-red-100 space-y-1">
             <p className="font-bold">{t('verify:result.fields.revocationDate')}</p>
             <p>
               <span className="font-mono font-semibold" data-ltr="true">{formatUtcTimestamp(result.revokedAt)}</span>
@@ -251,7 +251,7 @@ export default function VerificationResultCard({
         )}
 
         {result.isSuperseded && result.supersededByCode && (
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-orange-200 bg-orange-50 p-4 text-xs text-orange-950">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-orange-200 bg-orange-50 p-4 text-xs text-orange-950 dark:border-orange-500/40 dark:bg-orange-950/45 dark:text-orange-100">
             <div>
               <p className="font-bold">{t('verify:result.fields.supersededNote')}</p>
               <p className="mt-0.5">
@@ -269,10 +269,10 @@ export default function VerificationResultCard({
         )}
 
         {result.verificationStatus === 'BLOCKCHAIN_REGISTRATION_CONFIRMED' && !result.pdfChecked && onSwitchToPdfUpload && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-950">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-950 dark:border-indigo-500/40 dark:bg-indigo-950/50 dark:text-indigo-100">
             <div>
               <p className="font-bold">{t('verify:result.qrOnlyWarningTitle')}</p>
-              <p className="mt-0.5 text-indigo-900/90">{t('verify:result.qrOnlyWarningBody')}</p>
+              <p className="mt-0.5 text-indigo-900/90 dark:text-indigo-200">{t('verify:result.qrOnlyWarningBody')}</p>
             </div>
             <button
               type="button"
@@ -434,15 +434,15 @@ export default function VerificationResultCard({
 
         {/* Receipt Confirmation / Errors */}
         {receiptError && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200">
             {receiptError}
           </div>
         )}
 
         {issuedReceipt && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-950">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/45 dark:text-emerald-100">
             <div className="flex items-start gap-2.5">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
               <div>
                 <p className="font-bold">
                   {t('verify:result.receiptIssued', { code: issuedReceipt.receipt_code })}
@@ -451,7 +451,7 @@ export default function VerificationResultCard({
             </div>
             <Link
               to={`/receipts/${encodeURIComponent(issuedReceipt.receipt_code)}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-50 shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-500/40 dark:bg-slate-800 dark:text-emerald-300 dark:hover:bg-slate-700 shrink-0"
             >
               <Receipt className="h-3.5 w-3.5" />
               {t('verify:result.validateReceiptLink')}
@@ -460,7 +460,7 @@ export default function VerificationResultCard({
         )}
 
         {/* Multilingual Receipt Generation & Actions */}
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-700/80 dark:bg-slate-800/50 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs font-bold text-slate-800">{t('verify:result.receiptBoxTitle')}</p>
             <div className="flex flex-wrap items-center gap-2">
@@ -509,7 +509,7 @@ export default function VerificationResultCard({
                 onClick={handleDownloadReceipt}
                 disabled={receiptLoading}
                 data-testid="download-receipt-btn"
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
                 {receiptLoading ? t('verify:result.generatingReceipt') : t('verify:result.downloadReceiptBtn')}
@@ -535,7 +535,7 @@ export default function VerificationResultCard({
         </div>
 
         {result.isDevelopmentNetwork && (
-          <p className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-[11px] text-amber-900">
+          <p className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 text-[11px] text-amber-900 dark:border-amber-500/35 dark:bg-amber-950/45 dark:text-amber-200">
             <strong>{t('verify:result.devNetworkTitle')}:</strong>{' '}
             {t('verify:result.devNetworkBody', { chainId: result.chainId || 31337 })}
           </p>

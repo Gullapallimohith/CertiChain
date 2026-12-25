@@ -21,6 +21,19 @@
       "savedLocal": "براؤزر اسٹوریج میں مقامی طور پر محفوظ کیا گیا۔",
       "errorSaving": "زبان کی ترجیح محفوظ کرنے میں ناکامی۔",
       "disclaimer": "آف لائن ترجمہ کیٹلاگ فعال ہے۔ علاقائی تعلیمی اصطلاحات کے لیے مقامی زبان کے ماہرین کا جائزہ تجویز کیا جاتا ہے۔"
+    },
+    "appearancePrefs": {
+      "title": "ظاہری شکل اور زبان کی ترجیحات",
+      "subtitle": "اپنی تھیم اور انٹرفیس کی زبان منتخب کریں۔ سرٹیفکیٹ ریکارڈ بدلے بغیر PostgreSQL میں محفوظ ہوتی ہے۔",
+      "themeTitle": "تھیم موڈ",
+      "themeSubtitle": "زبان کے انتخاب سے آزاد — فارم کا ڈیٹا یا سیشن ضائع نہیں ہوتا۔",
+      "lightDesc": "واضح روشن انٹرفیس",
+      "darkDesc": "آنکھوں کے لیے آرام دہ ڈارک سلیٹ اور انڈیگو",
+      "systemDesc": "آپ کے سسٹم کی ظاہری شکل سے خودکار ہم آہنگی",
+      "savedThemeDb": "تھیم کی ترجیح آپ کے PostgreSQL اکاؤنٹ میں محفوظ ہو گئی۔",
+      "savedThemeLocal": "تھیم کی ترجیح براؤزر میں محفوظ ہو گئی۔",
+      "errorThemeSaving": "تھیم کی ترجیح محفوظ کرنے میں ناکامی۔",
+      "storedThemeLabel": "PostgreSQL میں محفوظ تھیم"
     }
   },
   "security": {
@@ -300,6 +313,15 @@
     "securityEnrollHeading": "تصدیق کنندہ اندراج کی توثیق کریں",
     "securitySessionControls": "فعال سیشن کنٹرولز",
     "securitySignOutAll": "تمام سیشنز سے سائن آؤٹ کریں",
-    "securityRefreshStatus": "حیثیت تازہ کریں"
+    "securityRefreshStatus": "حیثیت تازہ کریں",
+    "chartLabels": {
+      "generated": "تیار کردہ",
+      "onChain": "آن چین",
+      "revoked": "منسوخ",
+      "confirmed": "تصدیق شدہ",
+      "failed": "ناکام",
+      "succeeded": "کامیاب",
+      "skipped": "چھوڑے گئے"
+    }
   }
 }

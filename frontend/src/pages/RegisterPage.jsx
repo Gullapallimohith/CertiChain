@@ -4,6 +4,7 @@ import { UserPlus, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 import { normalizeLanguageCode } from '../i18n/languages'
 
 export default function RegisterPage() {
@@ -79,7 +80,10 @@ export default function RegisterPage() {
               </p>
             </div>
           </div>
+          <div className="flex shrink-0 items-center gap-2">
+          <ThemeSelector compact />
           <LanguageSelector compact />
+        </div>
         </div>
 
         {notice && (

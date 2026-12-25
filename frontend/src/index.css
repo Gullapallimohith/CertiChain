@@ -1,16 +1,353 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
-  --font-sans: "Noto Sans", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Noto Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* ============================================================================
+   1. CERTICHAIN THEME DESIGN TOKENS (Light Mode & Dark Mode)
+   ============================================================================ */
+:root,
+html.light {
+  color-scheme: light;
+  --cc-bg-main: #f8fafc;
+  --cc-bg-secondary: #ffffff;
+  --cc-bg-card: #ffffff;
+  --cc-bg-elevated: #f1f5f9;
+  --cc-text-primary: #0f172a;
+  --cc-text-secondary: #475569;
+  --cc-text-muted: #64748b;
+  --cc-border: #e2e8f0;
+  --cc-border-strong: #cbd5e1;
+  --cc-accent: #4f46e5;
+  --cc-accent-soft: #eef2ff;
+  --cc-success: #059669;
+  --cc-error: #e11d48;
+  --cc-warning: #d97706;
+  --cc-chart-grid: #e2e8f0;
+  --cc-chart-axis: #475569;
+  --cc-chart-tooltip-bg: #ffffff;
+  --cc-chart-tooltip-border: #cbd5e1;
+  --cc-chart-tooltip-text: #0f172a;
+}
+
+html.dark {
+  color-scheme: dark;
+  --cc-bg-main: #0b1120;
+  --cc-bg-secondary: #111827;
+  --cc-bg-card: #162033;
+  --cc-bg-elevated: #1e293b;
+  --cc-text-primary: #f8fafc;
+  --cc-text-secondary: #94a3b8;
+  --cc-text-muted: #94a3b8;
+  --cc-border: #334155;
+  --cc-border-strong: #475569;
+  --cc-accent: #818cf8;
+  --cc-accent-soft: rgba(99, 102, 241, 0.16);
+  --cc-success: #34d399;
+  --cc-error: #f87171;
+  --cc-warning: #fbbf24;
+  --cc-chart-grid: #293548;
+  --cc-chart-axis: #cbd5e1;
+  --cc-chart-tooltip-bg: #1e293b;
+  --cc-chart-tooltip-border: #475569;
+  --cc-chart-tooltip-text: #f8fafc;
+}
+
+/* ============================================================================
+   2. LANGUAGE-ADAPTIVE TYPOGRAPHY TOKENS (10 OFFLINE SCRIPTS + CLAMP)
+   ============================================================================ */
+:root {
+  --cc-font-active: "Noto Sans", ui-sans-serif, system-ui, sans-serif;
+  --cc-hero-size: clamp(2rem, 4.2vw, 4rem);
+  --cc-hero-lh: 1.20;
+  --cc-hero-ls: -0.02em;
+  --cc-page-size: clamp(1.5rem, 2.5vw, 2rem);
+  --cc-section-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  --cc-card-size: clamp(1rem, 1.2vw, 1.125rem);
+  --cc-heading-lh: 1.30;
+  --cc-heading-ls: -0.01em;
+  --cc-body-size: 0.95rem;
+  --cc-body-lh: 1.65;
+  --cc-btn-lh: 1.35;
+  --cc-label-lh: 1.45;
+  --cc-table-lh: 1.50;
+  --cc-nav-lh: 1.40;
+  --cc-badge-lh: 1.35;
+  --cc-error-lh: 1.50;
+  --cc-text-ls: 0em;
+}
+
+html[lang="hi"],
+html[lang="mr"] {
+  --cc-font-active: "Noto Sans Devanagari", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  --cc-hero-lh: 1.50;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.45rem, 2.4vw, 1.85rem);
+  --cc-section-size: clamp(1.3rem, 2vw, 1.7rem);
+  --cc-card-size: clamp(1rem, 1.2vw, 1.125rem);
+  --cc-heading-lh: 1.52;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.80;
+  --cc-btn-lh: 1.50;
+  --cc-label-lh: 1.55;
+  --cc-table-lh: 1.65;
+  --cc-nav-lh: 1.50;
+  --cc-badge-lh: 1.45;
+  --cc-error-lh: 1.65;
+  --cc-text-ls: 0em;
+}
+
+html[lang="te"] {
+  --cc-font-active: "Noto Sans Telugu", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.625rem, 3.2vw, 3rem);
+  --cc-hero-lh: 1.58;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.4rem, 2.3vw, 1.8rem);
+  --cc-section-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  --cc-card-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  --cc-heading-lh: 1.58;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.82;
+  --cc-btn-lh: 1.55;
+  --cc-label-lh: 1.60;
+  --cc-table-lh: 1.70;
+  --cc-nav-lh: 1.55;
+  --cc-badge-lh: 1.50;
+  --cc-error-lh: 1.68;
+  --cc-text-ls: 0em;
+}
+
+html[lang="ta"] {
+  --cc-font-active: "Noto Sans Tamil", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.55rem, 3vw, 2.875rem);
+  --cc-hero-lh: 1.52;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.375rem, 2.2vw, 1.75rem);
+  --cc-section-size: clamp(1.2rem, 1.85vw, 1.55rem);
+  --cc-card-size: clamp(0.96rem, 1.1vw, 1.08rem);
+  --cc-heading-lh: 1.52;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.80;
+  --cc-btn-lh: 1.50;
+  --cc-label-lh: 1.55;
+  --cc-table-lh: 1.65;
+  --cc-nav-lh: 1.50;
+  --cc-badge-lh: 1.45;
+  --cc-error-lh: 1.65;
+  --cc-text-ls: 0em;
+}
+
+html[lang="kn"] {
+  --cc-font-active: "Noto Sans Kannada", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.625rem, 3.2vw, 3rem);
+  --cc-hero-lh: 1.56;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.4rem, 2.3vw, 1.8rem);
+  --cc-section-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  --cc-card-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  --cc-heading-lh: 1.56;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.82;
+  --cc-btn-lh: 1.52;
+  --cc-label-lh: 1.58;
+  --cc-table-lh: 1.68;
+  --cc-nav-lh: 1.52;
+  --cc-badge-lh: 1.48;
+  --cc-error-lh: 1.68;
+  --cc-text-ls: 0em;
+}
+
+html[lang="ml"] {
+  --cc-font-active: "Noto Sans Malayalam", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.5rem, 2.95vw, 2.875rem);
+  --cc-hero-lh: 1.62;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.35rem, 2.15vw, 1.72rem);
+  --cc-section-size: clamp(1.18rem, 1.8vw, 1.52rem);
+  --cc-card-size: clamp(0.96rem, 1.1vw, 1.08rem);
+  --cc-heading-lh: 1.60;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.85;
+  --cc-btn-lh: 1.55;
+  --cc-label-lh: 1.60;
+  --cc-table-lh: 1.70;
+  --cc-nav-lh: 1.55;
+  --cc-badge-lh: 1.50;
+  --cc-error-lh: 1.70;
+  --cc-text-ls: 0em;
+}
+
+html[lang="bn"] {
+  --cc-font-active: "Noto Sans Bengali", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.625rem, 3.2vw, 3rem);
+  --cc-hero-lh: 1.56;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.4rem, 2.3vw, 1.8rem);
+  --cc-section-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  --cc-card-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  --cc-heading-lh: 1.55;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.82;
+  --cc-btn-lh: 1.52;
+  --cc-label-lh: 1.58;
+  --cc-table-lh: 1.68;
+  --cc-nav-lh: 1.52;
+  --cc-badge-lh: 1.48;
+  --cc-error-lh: 1.68;
+  --cc-text-ls: 0em;
+}
+
+html[lang="gu"] {
+  --cc-font-active: "Noto Sans Gujarati", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.625rem, 3.2vw, 3rem);
+  --cc-hero-lh: 1.52;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.4rem, 2.3vw, 1.8rem);
+  --cc-section-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  --cc-card-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  --cc-heading-lh: 1.52;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.80;
+  --cc-btn-lh: 1.50;
+  --cc-label-lh: 1.55;
+  --cc-table-lh: 1.65;
+  --cc-nav-lh: 1.50;
+  --cc-badge-lh: 1.45;
+  --cc-error-lh: 1.65;
+  --cc-text-ls: 0em;
+}
+
+html[lang="ur"] {
+  --cc-font-active: "Noto Nastaliq Urdu", "Noto Sans Arabic", "Noto Sans", sans-serif;
+  --cc-hero-size: clamp(1.5rem, 2.85vw, 2.875rem);
+  --cc-hero-lh: 2.02;
+  --cc-hero-ls: 0em;
+  --cc-page-size: clamp(1.35rem, 2.15vw, 1.72rem);
+  --cc-section-size: clamp(1.2rem, 1.85vw, 1.55rem);
+  --cc-card-size: clamp(0.98rem, 1.15vw, 1.1rem);
+  --cc-heading-lh: 1.95;
+  --cc-heading-ls: 0em;
+  --cc-body-lh: 1.95;
+  --cc-btn-lh: 1.75;
+  --cc-label-lh: 1.80;
+  --cc-table-lh: 1.85;
+  --cc-nav-lh: 1.75;
+  --cc-badge-lh: 1.65;
+  --cc-error-lh: 1.85;
+  --cc-text-ls: 0em;
+}
+
+/* ============================================================================
+   3. BASE DOCUMENT & TYPOGRAPHY UTILITY CLASSES
+   ============================================================================ */
 html {
   scroll-behavior: smooth;
+  background-color: var(--cc-bg-main);
+  color: var(--cc-text-primary);
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--cc-font-active);
+  background-color: var(--cc-bg-main);
+  color: var(--cc-text-primary);
+  line-height: var(--cc-body-lh);
+  letter-spacing: var(--cc-text-ls);
+  word-break: normal;
+  overflow-wrap: break-word;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+/* Reusable Language-Adaptive Typography Classes */
+.cc-hero-title {
+  font-size: var(--cc-hero-size);
+  line-height: var(--cc-hero-lh);
+  letter-spacing: var(--cc-hero-ls);
+  padding-block: 0.1em;
+}
+
+.cc-page-title {
+  font-size: var(--cc-page-size);
+  line-height: var(--cc-heading-lh);
+  letter-spacing: var(--cc-heading-ls);
+  padding-block: 0.08em;
+}
+
+.cc-section-title {
+  font-size: var(--cc-section-size);
+  line-height: var(--cc-heading-lh);
+  letter-spacing: var(--cc-heading-ls);
+  padding-block: 0.06em;
+}
+
+.cc-card-title {
+  font-size: var(--cc-card-size);
+  line-height: var(--cc-heading-lh);
+  letter-spacing: var(--cc-heading-ls);
+  padding-block: 0.04em;
+}
+
+.cc-body-text {
+  line-height: var(--cc-body-lh);
+  letter-spacing: var(--cc-text-ls);
+}
+
+.cc-btn-text {
+  line-height: var(--cc-btn-lh);
+  letter-spacing: var(--cc-text-ls);
+}
+
+.cc-label-text {
+  line-height: var(--cc-label-lh);
+}
+
+.cc-table-text {
+  line-height: var(--cc-table-lh);
+}
+
+.cc-nav-text {
+  line-height: var(--cc-nav-lh);
+}
+
+.cc-badge-text {
+  line-height: var(--cc-badge-lh);
+}
+
+.cc-error-text {
+  line-height: var(--cc-error-lh);
+}
+
+/* Prevent negative letter-spacing & clipping for all Indian & Urdu complex scripts */
+html:not([lang="en"]) .tracking-tight,
+html:not([lang="en"]) .tracking-tighter {
+  letter-spacing: 0 !important;
+}
+
+html:not([lang="en"]) h1,
+html:not([lang="en"]) h2,
+html:not([lang="en"]) h3,
+html:not([lang="en"]) h4 {
+  line-height: var(--cc-heading-lh);
+  letter-spacing: var(--cc-heading-ls);
+  padding-top: 0.06em;
+  padding-bottom: 0.06em;
+}
+
+html:not([lang="en"]) h1 {
+  line-height: var(--cc-hero-lh);
+}
+
+html:not([lang="en"]) button,
+html:not([lang="en"]) a,
+html:not([lang="en"]) label,
+html:not([lang="en"]) th,
+html:not([lang="en"]) td {
+  line-height: var(--cc-label-lh);
+  letter-spacing: 0;
 }
 
 /* Keep technical cryptographic IDs, hashes, addresses, and URLs crisp LTR inside Urdu RTL mode */
@@ -21,19 +358,242 @@ html[dir="rtl"] [data-ltr="true"] {
   unicode-bidi: isolate;
 }
 
-html[dir="rtl"] body {
-  line-height: 1.85;
+/* Accessible visible keyboard focus & reduced motion compliance */
+:focus-visible {
+  outline: 2px solid var(--cc-accent);
+  outline-offset: 2px;
 }
 
-/* Give tall Nastaliq ascenders/descenders breathing room so multi-line headings never touch */
-html[lang="ur"] h1,
-html[lang="ur"] h2,
-html[lang="ur"] h3 {
-  line-height: 1.85 !important;
-  padding-top: 0.14em;
-  padding-bottom: 0.14em;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-html[lang="ur"] h1 {
-  font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+/* ============================================================================
+   4. SEMANTIC DARK MODE SURFACE / TEXT / BORDER / FORM TOKENS
+   ============================================================================ */
+html.dark .bg-white:not([class*="dark:bg-"]) {
+  background-color: var(--cc-bg-card);
+}
+
+html.dark .bg-white\/90:not([class*="dark:bg-"]) {
+  background-color: rgba(17, 24, 39, 0.92);
+}
+
+html.dark .bg-slate-50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/50:not([class*="dark:bg-"]) {
+  background-color: var(--cc-bg-secondary);
+}
+
+html.dark .bg-slate-100:not([class*="dark:bg-"]),
+html.dark .bg-slate-200\/70:not([class*="dark:bg-"]),
+html.dark .bg-slate-200:not([class*="dark:bg-"]) {
+  background-color: var(--cc-bg-elevated);
+}
+
+html.dark .bg-slate-900:not([class*="dark:bg-"]) {
+  background-color: #1e293b;
+  border-color: #334155;
+}
+
+html.dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover {
+  background-color: var(--cc-bg-elevated);
+}
+
+html.dark .hover\:bg-slate-800:not([class*="dark:hover:bg-"]):hover {
+  background-color: #334155;
+}
+
+html.dark .text-slate-900:not([class*="dark:text-"]),
+html.dark .text-slate-950:not([class*="dark:text-"]),
+html.dark .text-slate-800:not([class*="dark:text-"]) {
+  color: var(--cc-text-primary);
+}
+
+html.dark .text-slate-700:not([class*="dark:text-"]),
+html.dark .text-slate-600:not([class*="dark:text-"]),
+html.dark .text-slate-500:not([class*="dark:text-"]),
+html.dark .text-slate-400:not([class*="dark:text-"]) {
+  color: var(--cc-text-secondary);
+}
+
+html.dark .hover\:text-slate-900:not([class*="dark:hover:text-"]):hover {
+  color: var(--cc-text-primary);
+}
+
+html.dark .border-slate-200:not([class*="dark:border-"]),
+html.dark .border-slate-200\/80:not([class*="dark:border-"]),
+html.dark .border-slate-100:not([class*="dark:border-"]),
+html.dark .border-slate-300:not([class*="dark:border-"]) {
+  border-color: var(--cc-border);
+}
+
+html.dark .divide-slate-200 > :not(:last-child),
+html.dark .divide-slate-100 > :not(:last-child) {
+  border-color: var(--cc-border);
+}
+
+html.dark .shadow-slate-200\/60 {
+  --tw-shadow-color: rgba(2, 6, 23, 0.55);
+}
+
+/* Form controls in Dark Mode */
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([class*="dark:bg-"]),
+html.dark select:not([class*="dark:bg-"]),
+html.dark textarea:not([class*="dark:bg-"]) {
+  background-color: var(--cc-bg-elevated);
+  color: var(--cc-text-primary);
+  border-color: var(--cc-border-strong);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+/* Tinted semantic containers & alert banners in Dark Mode (WCAG AA contrast) */
+html.dark .bg-indigo-50:not([class*="dark:bg-"]),
+html.dark .bg-indigo-50\/90:not([class*="dark:bg-"]),
+html.dark .bg-indigo-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-indigo-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-indigo-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-indigo-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-indigo-100:not([class*="dark:bg-"]) {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+
+html.dark .text-indigo-600:not([class*="dark:text-"]),
+html.dark .text-indigo-700:not([class*="dark:text-"]),
+html.dark .text-indigo-800:not([class*="dark:text-"]),
+html.dark .text-indigo-900:not([class*="dark:text-"]),
+html.dark .text-indigo-950:not([class*="dark:text-"]) {
+  color: #a5b4fc;
+}
+
+html.dark .border-indigo-100:not([class*="dark:border-"]),
+html.dark .border-indigo-200:not([class*="dark:border-"]),
+html.dark .border-indigo-300:not([class*="dark:border-"]) {
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+html.dark .bg-emerald-50:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/90:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/75:not([class*="dark:bg-"]),
+html.dark .bg-emerald-100:not([class*="dark:bg-"]) {
+  background-color: rgba(16, 185, 129, 0.15);
+}
+
+html.dark .text-emerald-600:not([class*="dark:text-"]),
+html.dark .text-emerald-700:not([class*="dark:text-"]),
+html.dark .text-emerald-800:not([class*="dark:text-"]),
+html.dark .text-emerald-900:not([class*="dark:text-"]),
+html.dark .text-emerald-950:not([class*="dark:text-"]) {
+  color: #6ee7b7;
+}
+
+html.dark .border-emerald-200:not([class*="dark:border-"]),
+html.dark .border-emerald-300:not([class*="dark:border-"]) {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+html.dark .bg-amber-50:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/90:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-amber-100:not([class*="dark:bg-"]) {
+  background-color: rgba(245, 158, 11, 0.15);
+}
+
+html.dark .text-amber-700:not([class*="dark:text-"]),
+html.dark .text-amber-800:not([class*="dark:text-"]),
+html.dark .text-amber-900:not([class*="dark:text-"]),
+html.dark .text-amber-950:not([class*="dark:text-"]) {
+  color: #fcd34d;
+}
+
+html.dark .border-amber-200:not([class*="dark:border-"]),
+html.dark .border-amber-300:not([class*="dark:border-"]) {
+  border-color: rgba(251, 191, 36, 0.38);
+}
+
+html.dark .bg-rose-50:not([class*="dark:bg-"]),
+html.dark .bg-rose-50\/95:not([class*="dark:bg-"]),
+html.dark .bg-rose-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-rose-100:not([class*="dark:bg-"]),
+html.dark .bg-red-50:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/95:not([class*="dark:bg-"]),
+html.dark .bg-red-100:not([class*="dark:bg-"]) {
+  background-color: rgba(244, 63, 94, 0.16);
+}
+
+html.dark .text-rose-600:not([class*="dark:text-"]),
+html.dark .text-rose-700:not([class*="dark:text-"]),
+html.dark .text-rose-800:not([class*="dark:text-"]),
+html.dark .text-rose-900:not([class*="dark:text-"]),
+html.dark .text-rose-950:not([class*="dark:text-"]),
+html.dark .text-red-700:not([class*="dark:text-"]),
+html.dark .text-red-800:not([class*="dark:text-"]),
+html.dark .text-red-900:not([class*="dark:text-"]),
+html.dark .text-red-950:not([class*="dark:text-"]) {
+  color: #fda4af;
+}
+
+html.dark .border-rose-200:not([class*="dark:border-"]),
+html.dark .border-rose-300:not([class*="dark:border-"]),
+html.dark .border-red-200:not([class*="dark:border-"]),
+html.dark .border-red-300:not([class*="dark:border-"]) {
+  border-color: rgba(248, 113, 113, 0.38);
+}
+
+html.dark .bg-sky-50:not([class*="dark:bg-"]),
+html.dark .bg-sky-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-sky-100:not([class*="dark:bg-"]) {
+  background-color: rgba(14, 165, 233, 0.15);
+}
+
+html.dark .text-sky-700:not([class*="dark:text-"]),
+html.dark .text-sky-800:not([class*="dark:text-"]),
+html.dark .text-sky-900:not([class*="dark:text-"]),
+html.dark .text-sky-950:not([class*="dark:text-"]) {
+  color: #7dd3fc;
+}
+
+html.dark .border-sky-200:not([class*="dark:border-"]),
+html.dark .border-sky-300:not([class*="dark:border-"]) {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html.dark .bg-orange-50:not([class*="dark:bg-"]),
+html.dark .bg-orange-100:not([class*="dark:bg-"]) {
+  background-color: rgba(249, 115, 22, 0.16);
+}
+
+html.dark .text-orange-700:not([class*="dark:text-"]),
+html.dark .text-orange-800:not([class*="dark:text-"]) {
+  color: #fdba74;
+}
+
+html.dark .border-orange-200:not([class*="dark:border-"]),
+html.dark .border-orange-300:not([class*="dark:border-"]) {
+  border-color: rgba(251, 146, 60, 0.38);
+}
+
+/* Recharts tooltip & legend styling via CSS variables */
+html.dark .recharts-default-tooltip {
+  background-color: var(--cc-chart-tooltip-bg) !important;
+  border-color: var(--cc-chart-tooltip-border) !important;
+  color: var(--cc-chart-tooltip-text) !important;
+}
+
+html.dark .recharts-tooltip-item,
+html.dark .recharts-legend-item-text {
+  color: var(--cc-text-primary) !important;
 }

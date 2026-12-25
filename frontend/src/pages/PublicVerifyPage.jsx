@@ -122,30 +122,30 @@ export default function PublicVerifyPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:border dark:border-indigo-500/35 dark:bg-indigo-950/50 dark:text-indigo-300">
             <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>{t('verify:page.badge')}</span>
           </div>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="cc-page-title mt-3 font-bold text-slate-900 dark:text-slate-50">
             {t('verify:page.title')}
           </h1>
-          <p className="mt-1.5 text-sm text-slate-600">{t('verify:page.subtitle')}</p>
+          <p className="cc-body-text mt-1.5 text-sm text-slate-600 dark:text-slate-300">{t('verify:page.subtitle')}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             to="/receipts"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Receipt className="h-4 w-4 text-indigo-600" />
+            <Receipt className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
             {t('verify:page.validateReceiptBtn')}
           </Link>
 
           {chainHealth && (
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs shadow-xs">
-              <Activity className="h-4 w-4 text-indigo-600" />
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs shadow-xs dark:border-slate-700 dark:bg-[#162033]">
+              <Activity className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
               <div>
-                <p className="font-semibold text-slate-700" data-ltr="true">
+                <p className="font-semibold text-slate-700 dark:text-slate-200" data-ltr="true">
                   Chain {chainHealth.expected_chain_id} ({chainHealth.network_name})
                 </p>
                 <StatusBadge status={chainHealth.status_label} className="mt-0.5" />
@@ -156,11 +156,11 @@ export default function PublicVerifyPage() {
       </div>
 
       {/* 4 Verification Methods */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs dark:border-slate-700/80 dark:bg-[#162033] space-y-5">
         <div
           role="tablist"
           aria-label={t('verify:page.title')}
-          className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-4 sm:grid-cols-4"
+          className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-4 dark:border-slate-700/80 sm:grid-cols-4"
         >
           {VERIFICATION_TAB_META.map((tab) => {
             const Icon = tab.icon
@@ -175,10 +175,10 @@ export default function PublicVerifyPage() {
                   setErrorMsg('')
                   setActiveMode(tab.id)
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-[11px] sm:px-3 sm:text-xs font-semibold transition text-center leading-tight ${
+                className={`cc-btn-text inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2.5 text-[11px] sm:px-3 sm:text-xs font-semibold transition text-center leading-tight ${
                   selected
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-indigo-600 text-white shadow-xs dark:bg-indigo-500'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -189,7 +189,7 @@ export default function PublicVerifyPage() {
         </div>
 
         {errorMsg && (
-          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
+          <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200">
             {errorMsg}
           </div>
         )}

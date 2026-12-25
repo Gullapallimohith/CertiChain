@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { KeyRound, AlertCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import LanguageSelector from '../components/common/LanguageSelector'
+import ThemeSelector from '../components/common/ThemeSelector'
 
 export default function AcceptInvitePage() {
   const { t } = useTranslation('auth')
@@ -34,10 +36,14 @@ export default function AcceptInvitePage() {
   }
 
   return (
-    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
+    <div className="mx-auto max-w-lg px-4 py-10 sm:px-6 sm:py-12">
+      <div className="mb-3 flex items-center justify-end gap-2">
+        <ThemeSelector compact />
+        <LanguageSelector compact />
+      </div>
       <form
         onSubmit={handleSubmit}
-        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5"
+        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700/80 dark:bg-[#162033] sm:p-8 space-y-5"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">

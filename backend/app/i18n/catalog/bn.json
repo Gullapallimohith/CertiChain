@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "ব্লকচেইন RPC নোড সাময়িকভাবে অনুপলব্ধ।",
     "UPLOAD_MALWARE_DETECTED": "ম্যালওয়্যার নিরাপত্তা স্ক্যানিং দ্বারা আপলোড করা ফাইল প্রত্যাখ্যাত হয়েছে।",
     "UPLOAD_INVALID_PDF": "শুধুমাত্র বৈধ PDF ফাইল গ্রহণ করা হয়।",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "নির্বাচিত ভাষাটি সমর্থিত নয়।"
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "নির্বাচিত ভাষাটি সমর্থিত নয়।",
+    "PREFERENCE_UNSUPPORTED_THEME": "অসমর্থিত থিম পছন্দ করা হয়েছে। light, dark অথবা system নির্বাচন করুন।"
   }
 }

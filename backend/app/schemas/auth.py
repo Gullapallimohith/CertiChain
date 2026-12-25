@@ -26,6 +26,7 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     role: UserRole = UserRole.STUDENT
     preferred_language: str | None = Field(default=None, max_length=16)
+    preferred_theme: str | None = Field(default=None, max_length=16)
 
     @field_validator("role")
     @classmethod
@@ -70,6 +71,7 @@ class InstitutionRegisterRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     accreditation_disclaimer_accepted: bool
     preferred_language: str | None = Field(default=None, max_length=16)
+    preferred_theme: str | None = Field(default=None, max_length=16)
 
     @field_validator("accreditation_disclaimer_accepted")
     @classmethod
@@ -173,6 +175,7 @@ class UserSummary(BaseModel):
     role: UserRole
     is_active: bool
     preferred_language: str = "en"
+    preferred_theme: str = "system"
     totp_enabled: bool = False
     last_login_at: datetime | None = None
     institution_id: uuid.UUID | None = None

@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "બ્લોકચેન RPC નોડ અસ્થાયી રૂપે અનુપલબ્ધ છે.",
     "UPLOAD_MALWARE_DETECTED": "માલવેર સુરક્ષા સ્કેનિંગ દ્વારા અપલોડ કરેલી ફાઇલ નકારવામાં આવી.",
     "UPLOAD_INVALID_PDF": "માત્ર માન્ય PDF ફાઇલો જ સ્વીકારવામાં આવે છે.",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "પસંદ કરેલી ભાષા સમર્થિત નથી."
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "પસંદ કરેલી ભાષા સમર્થિત નથી.",
+    "PREFERENCE_UNSUPPORTED_THEME": "અસમર્થિત થીમ પસંદગી કરવામાં આવી છે. light, dark અથવા system પસંદ કરો."
   }
 }

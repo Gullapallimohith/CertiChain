@@ -15,7 +15,7 @@ Educational institutions issue thousands of academic, degree, diploma, internshi
 
 ---
 
-## Key Features Across Phases 1–12
+## Key Features Across Phases 1–13
 
 - **Four RBAC Portals:** Super Admin Governance Console, Institution Issuance Portal, Student Credential Wallet, and Employer/Public Zero-Gas Verification Portal.
 - **Institutional Trust Management:** Multi-step onboarding (`PENDING` -> `UNDER_REVIEW` -> `APPROVED` / `REJECTED` / `SUSPENDED`), authorized representatives with invite links, verification timeline, and explicit disclaimer distinguishing platform onboarding from statutory government accreditation.
@@ -27,6 +27,7 @@ Educational institutions issue thousands of academic, degree, diploma, internshi
 - **Security Hardening & DevSecOps (Phase 10):** BCRYPT hashing, 5-attempt lockout, JWT `token_version`, refresh token rotation & reuse detection, optional TOTP 2FA with one-time recovery codes, **ClamAV** `zINSTREAM` malware scanning & quarantine, **Mailpit/SMTP** delivery queue, structured redacted JSON logging, isolated PostgreSQL + PDF disaster recovery verification, production Docker/Nginx proxy configuration, and GitHub Actions DevSecOps pipelines.
 - **Smart QR Scanner, Enhanced Results & Signed Verification Receipts (Phase 11):** On-demand Web `MediaDevices` + `jsqr` camera QR scanner & offline QR image decoder on Public Verify & Employer dashboards, strict external-URL/XSS QR sanitization, 5-step Live Verification Pipeline, high-contrast status differentiation (`VERIFIED`, `BLOCKCHAIN_REGISTRATION_CONFIRMED`, `TAMPERED`, `REVOKED`, `PENDING`, `NOT FOUND`, `VERIFICATION UNAVAILABLE`), collapsible blockchain proofs, downloadable ReportLab **Verification Receipt PDFs** (`POST /api/verifications/public/receipts`), and public HMAC-SHA256 receipt integrity validation (`/receipts/:receiptCode`) preserving historical snapshots across post-issuance revocations.
 - **Offline Internationalization, RTL Layout & Multilingual Receipt PDFs (Phase 12):** Complete offline `i18next` + `@fontsource/noto-*` localization across **10 languages** (`en`, `hi`, `te`, `ta`, `kn`, `ml`, `mr`, `bn`, `gu`, `ur` with `dir="rtl"` Urdu Nastaliq support and isolated LTR cryptographic hashes), searchable `LanguageSelector` across navbar/auth/dashboards, cross-device PostgreSQL preference persistence (`0009_phase12_user_language`, `/api/users/me/preferences`), localized HTTP errors/notifications/SMTP emails, and **WeasyPrint `70.0` + HarfBuzz/Noto** multilingual & bilingual Verification Receipt PDFs while preserving canonical HMAC signatures and original certificate SHA-256 digests unchanged.
+- **Theme Management, Adaptive Multilingual Typography & UI Refinement (Phase 13):** Unified **Light Mode, Dark Mode (`#0B1120` / `#162033` / `#818CF8`), and OS-Synced System Mode** via `ThemeContext`, anti-FOUC boot initialization, `ThemeSelector` (`Sun`/`Moon`/`Monitor`) across public/auth/dashboard headers, **Appearance & Language Preferences** settings card, non-destructive PostgreSQL persistence (`0010_phase13_user_theme`, `users.preferred_theme`), theme-aware Recharts analytics charts, WCAG AA verification status badges/banners, and language-specific `clamp()` typography tokens resolving Telugu hero glyph overlap across all 10 scripts.
 
 ---
 
@@ -36,7 +37,7 @@ Educational institutions issue thousands of academic, degree, diploma, internshi
 flowchart TB
     FE["React 18 + Vite 6 + Tailwind v4 SPA + MetaMask"] -->|"REST + JWT / EIP-1193"| NX["Nginx Reverse Proxy (Prod) / Vite Dev"]
     NX --> API["FastAPI Backend + Background Workers"]
-    API --> PG[("PostgreSQL 16 (Alembic 0009)")]
+    API --> PG[("PostgreSQL 16 (Alembic 0010)")]
     API --> ST[("Private Storage Volume")]
     API --> CL["ClamAV clamd (:3310)"]
     API --> SM["Mailpit / TLS SMTP"]
@@ -50,7 +51,7 @@ Detailed UML diagrams (Use Case, ERD, Class, DFD Level 0/1, Sequences, Activitie
 ## Technology Stack
 
 - **Frontend:** React 18, Vite 6, Tailwind CSS v4, React Router 7, Axios, Ethers.js v6, Recharts, Lucide React, jsQR, i18next, react-i18next, `@fontsource/noto-*`
-- **Backend:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic (`0009_phase12_user_language`), PyJWT, bcrypt, pyotp, cryptography, ReportLab, WeasyPrint, QRCode, OpenPyXL, Web3.py, SlowAPI
+- **Backend:** Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2, Alembic (`0010_phase13_user_theme`), PyJWT, bcrypt, pyotp, cryptography, ReportLab, WeasyPrint, QRCode, OpenPyXL, Web3.py, SlowAPI
 - **Blockchain:** Solidity `0.8.24`, OpenZeppelin Contracts `5.1.0`, Hardhat `2.28.6`, Foundry Anvil, Solhint, Slither
 - **Database & Security Infra:** PostgreSQL 16, ClamAV (`clamav/clamav-debian`), Mailpit (`axllent/mailpit`), Nginx Unprivileged, Docker Compose
 
@@ -128,6 +129,7 @@ docker exec certichain-backend rm -f /tmp/seed_demo_dataset.py
 - [Phase 10 Security, Performance, Backup & Traceability Report](documentation/phase10-security-perf-traceability-report.md)
 - [Phase 11 Smart QR Scanner, Verification Results & Receipt Guide](documentation/phase11-qr-scanner-and-receipts-guide.md)
 - [Phase 12 Offline Internationalization & Localization Guide](documentation/phase12-internationalization-and-localization-guide.md)
+- [Phase 13 Theme Management & Adaptive Multilingual Typography Guide](documentation/phase13-theme-and-adaptive-typography-guide.md)
 - [Phase 10 Architecture & 13 UML Diagrams](documentation/phase10-architecture-and-uml-diagrams.md)
 - [Final-Year Academic Project Report Draft](documentation/phase10-academic-project-report.md)
 - [20-Slide Presentation Outline](documentation/phase10-presentation-outline.md)

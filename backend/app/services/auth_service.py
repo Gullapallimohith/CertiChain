@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.security import create_access_token, hash_opaque_token, hash_password, verify_password
 from app.i18n.languages import normalize_language_code
+from app.i18n.themes import normalize_theme_mode
 from app.i18n.translator import resolve_request_language
 from app.models.enums import (
     InstitutionStatus,
@@ -63,6 +64,7 @@ def _build_user_summary(db: Session, user: User) -> UserSummary:
         role=user.role,
         is_active=user.is_active,
         preferred_language=user.preferred_language or "en",
+        preferred_theme=normalize_theme_mode(getattr(user, "preferred_theme", None)),
         totp_enabled=bool(user.totp_enabled),
         last_login_at=user.last_login_at,
         institution_id=inst.id if inst else None,
@@ -112,6 +114,7 @@ def register_public_user(
         if payload.preferred_language
         else resolve_request_language(request)
     )
+    preferred_theme = normalize_theme_mode(payload.preferred_theme)
     user = User(
         email=normalized_email,
         password_hash=hash_password(payload.password),
@@ -119,6 +122,7 @@ def register_public_user(
         role=payload.role,
         is_active=True,
         preferred_language=preferred_lang,
+        preferred_theme=preferred_theme,
     )
     db.add(user)
     db.flush()
@@ -163,6 +167,7 @@ def register_institution_account(
         if payload.preferred_language
         else resolve_request_language(request)
     )
+    preferred_theme = normalize_theme_mode(payload.preferred_theme)
     user = User(
         email=normalized_email,
         password_hash=hash_password(payload.password),
@@ -170,6 +175,7 @@ def register_institution_account(
         role=UserRole.INSTITUTION,
         is_active=True,
         preferred_language=preferred_lang,
+        preferred_theme=preferred_theme,
         last_login_at=now,
     )
     db.add(user)

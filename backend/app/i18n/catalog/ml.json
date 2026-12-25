@@ -190,6 +190,7 @@
     "BLOCKCHAIN_RPC_UNAVAILABLE": "ബ്ലോക്ക്ചെയിൻ RPC നോഡ് താൽക്കാലികമായി ലഭ്യമല്ല.",
     "UPLOAD_MALWARE_DETECTED": "മാൽവെയർ സുരക്ഷാ സ്കാനിംഗിൽ അപ്‌ലോഡ് ചെയ്ത ഫയൽ നിരസിക്കപ്പെട്ടു.",
     "UPLOAD_INVALID_PDF": "സാധുവായ PDF ഫയലുകൾ മാത്രമേ സ്വീകരിക്കുകയുള്ളൂ.",
-    "PREFERENCE_UNSUPPORTED_LANGUAGE": "തിരഞ്ഞെടുത്ത ഭാഷയ്ക്ക് പിന്തുണയില്ല."
+    "PREFERENCE_UNSUPPORTED_LANGUAGE": "തിരഞ്ഞെടുത്ത ഭാഷയ്ക്ക് പിന്തുണയില്ല.",
+    "PREFERENCE_UNSUPPORTED_THEME": "പിന്തുണയ്ക്കാത്ത തീം തിരഞ്ഞെടുക്കപ്പെട്ടു. light, dark അല്ലെങ്കിൽ system തിരഞ്ഞെടുക്കുക."
   }
 }

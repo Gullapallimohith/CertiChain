@@ -28,6 +28,7 @@ import VerificationProgressStepper from '../../components/verification/Verificat
 import QrScannerPanel, { QrImageUploadBox } from '../../components/verification/QrScannerPanel'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import { useTheme } from '../../context/ThemeContext'
 import { formatUtcTimestamp, normalizeVerifyPayload } from '../../utils/verifyMapping'
 import { normalizeLanguageCode } from '../../i18n/languages'
 
@@ -37,6 +38,17 @@ export default function EmployerDashboard() {
   const { t, i18n } = useTranslation(['dashboards', 'verify', 'common'])
   const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { user, isAuthenticated } = useAuth()
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+  const gridColor = isDark ? '#334155' : '#e2e8f0'
+  const tickStyle = { fontSize: 10, fill: isDark ? '#cbd5e1' : '#475569' }
+  const tooltipStyle = {
+    backgroundColor: isDark ? '#1e293b' : '#ffffff',
+    borderColor: isDark ? '#475569' : '#cbd5e1',
+    color: isDark ? '#f8fafc' : '#0f172a',
+    borderRadius: '0.75rem',
+    fontSize: '12px',
+  }
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState('verify')
   const [certCode, setCertCode] = useState('')
@@ -346,16 +358,16 @@ export default function EmployerDashboard() {
           )}
 
           {empAnalytics?.by_status?.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <h3 className="text-sm font-bold text-slate-900 mb-3">{t('panels.employerBreakdown')}</h3>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-700/80 dark:bg-[#162033]">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-3">{t('panels.employerBreakdown')}</h3>
               <div className="h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={empAnalytics.by_status}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="status" tick={{ fontSize: 10 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="count" fill="#4f46e5" radius={[6, 6, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} />
+                    <XAxis dataKey="status" tick={tickStyle} stroke={gridColor} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: isDark ? '#cbd5e1' : '#475569' }} stroke={gridColor} />
+                    <Tooltip contentStyle={tooltipStyle} />
+                    <Bar dataKey="count" fill="#6366f1" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

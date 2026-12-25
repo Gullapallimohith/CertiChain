@@ -21,6 +21,19 @@
       "savedLocal": "ब्राउझरमध्ये स्थानिकरीत्या जतन केले.",
       "errorSaving": "भाषा प्राधान्य जतन करण्यात अयशस्वी.",
       "disclaimer": "ऑफलाइन भाषांतर संच सक्रिय आहे. प्रादेशिक शैक्षणिक शब्दांसाठी मूळ भाषा तज्ज्ञ पुनरावलोकन शिफारस केले जाते."
+    },
+    "appearancePrefs": {
+      "title": "थीम आणि भाषा प्राधान्ये",
+      "subtitle": "तुमची थीम व भाषा निवडा. प्रमाणपत्र नोंदी न बदलता PostgreSQL मध्ये समक्रमित केले जाते.",
+      "themeTitle": "थीम मोड",
+      "themeSubtitle": "भाषा निवडीपासून स्वतंत्र — फॉर्म डेटा गमावला जात नाही.",
+      "lightDesc": "स्वच्छ दिवसाचा प्रकाश मोड",
+      "darkDesc": "डोळ्यांना सुखावह गडद स्लेट व इंडिगो",
+      "systemDesc": "OS सेटिंगनुसार आपोआप बदलते",
+      "savedThemeDb": "थीम प्राधान्य तुमच्या PostgreSQL खात्यात जतन केले.",
+      "savedThemeLocal": "थीम प्राधान्य ब्राउझरमध्ये जतन केले.",
+      "errorThemeSaving": "थीम प्राधान्य जतन करता आले नाही.",
+      "storedThemeLabel": "PostgreSQL मध्ये जतन थीम"
     }
   },
   "security": {
@@ -300,6 +313,15 @@
     "securityEnrollHeading": "ऑथेंटिकेटर नोंदणीची पुष्टी करा",
     "securitySessionControls": "सक्रिय सत्र नियंत्रणे",
     "securitySignOutAll": "सर्व सत्रांतून साइन आउट करा",
-    "securityRefreshStatus": "स्थिती रीफ्रेश करा"
+    "securityRefreshStatus": "स्थिती रीफ्रेश करा",
+    "chartLabels": {
+      "generated": "निर्मित",
+      "onChain": "ऑन-चेन",
+      "revoked": "रद्द",
+      "confirmed": "पुष्ट",
+      "failed": "अयशस्वी",
+      "succeeded": "यशस्वी",
+      "skipped": "वगळलेले"
+    }
   }
 }

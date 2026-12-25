@@ -21,6 +21,19 @@
       "savedLocal": "બ્રાઉઝરમાં સ્થાનિક રીતે સાચવેલ.",
       "errorSaving": "ભાષા પસંદગી સાચવવામાં નિષ્ફળ.",
       "disclaimer": "ઓફલાઇન અનુવાદ કેટલોગ સક્રિય છે. પ્રાદેશિક શૈક્ષણિક પરિભાષા માટે મૂળ ભાષા નિષ્ણાત સમીક્ષા ભલામણ કરાય છે."
+    },
+    "appearancePrefs": {
+      "title": "થીમ અને ભાષા પસંદગીઓ",
+      "subtitle": "તમારી થીમ અને ભાષા પસંદ કરો. પ્રમાણપત્ર રેકોર્ડ બદલ્યા વગર PostgreSQL માં સિંક થાય છે.",
+      "themeTitle": "થીમ મોડ",
+      "themeSubtitle": "ભાષાની પસંદગીથી સ્વતંત્ર — ફોર્મનો ડેટા ગુમાવ્યા વિના બદલાય છે.",
+      "lightDesc": "સ્વચ્છ દિવસનું લાઇટ ઇન્ટરફેસ",
+      "darkDesc": "આંખો માટે આરામદાયક ડાર્ક સ્લેટ પેલેટ",
+      "systemDesc": "ડિવાઇસના OS દેખાવ સાથે આપોઆપ સિંક",
+      "savedThemeDb": "થીમ પસંદગી તમારા PostgreSQL ખાતામાં સાચવવામાં આવી.",
+      "savedThemeLocal": "થીમ પસંદગી બ્રાઉઝરમાં સાચવવામાં આવી.",
+      "errorThemeSaving": "થીમ પસંદગી સાચવવામાં નિષ્ફળ.",
+      "storedThemeLabel": "PostgreSQL માં સાચવેલ થીમ"
     }
   },
   "security": {
@@ -300,6 +313,15 @@
     "securityEnrollHeading": "ઓથેન્ટિકેટર નોંધણીની પુષ્ટિ કરો",
     "securitySessionControls": "સક્રિય સત્ર નિયંત્રણો",
     "securitySignOutAll": "બધા સત્રોમાંથી સાઇન આઉટ કરો",
-    "securityRefreshStatus": "સ્થિતિ રિફ્રેશ કરો"
+    "securityRefreshStatus": "સ્થિતિ રિફ્રેશ કરો",
+    "chartLabels": {
+      "generated": "નિર્મિત",
+      "onChain": "ઓન-ચેઈન",
+      "revoked": "રદ",
+      "confirmed": "પુષ્ટ",
+      "failed": "નિષ્ફળ",
+      "succeeded": "સફળ",
+      "skipped": "છોડેલ"
+    }
   }
 }

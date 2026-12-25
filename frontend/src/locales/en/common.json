@@ -172,5 +172,14 @@
     "roleNote": "Your account role ({{role}}) does not have permission to access this portal.",
     "returnHome": "Return Home",
     "switchAccount": "Switch Account"
+  },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "systemResolvedLight": "Follows OS (currently Light)",
+    "systemResolvedDark": "Follows OS (currently Dark)",
+    "tooltip": "Switch between Light, Dark, and System Default appearance"
   }
 }
