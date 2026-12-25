@@ -95,6 +95,25 @@ switch ($Action) {
     "Status" {
         $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
         $info = if ($null -ne $task) { Get-ScheduledTaskInfo -TaskName $TaskName } else { $null }
+        $syncIntervalDisplay = "NotConfigured"
+        $logonConfigured = $false
+        if ($null -ne $task) {
+            foreach ($tr in $task.Triggers) {
+                if ($tr.CimClass.CimClassName -eq "MSFT_TaskLogonTrigger" -and $tr.Enabled) {
+                    $logonConfigured = $true
+                }
+                if ($tr.PSObject.Properties["Repetition"] -and $null -ne $tr.Repetition -and -not [string]::IsNullOrWhiteSpace($tr.Repetition.Interval)) {
+                    $span = [System.Xml.XmlConvert]::ToTimeSpan($tr.Repetition.Interval)
+                    if ($span.TotalMinutes -ge 1) {
+                        $mins = [int][Math]::Round($span.TotalMinutes)
+                        $syncIntervalDisplay = if ($mins -eq 1) { "1 minute" } else { "$mins minutes" }
+                    }
+                    else {
+                        $syncIntervalDisplay = "$([int]$span.TotalSeconds) seconds"
+                    }
+                }
+            }
+        }
         [pscustomobject]@{
             TaskRegistered = ($null -ne $task)
             TaskState      = if ($null -ne $task) { [string]$task.State } else { "NotInstalled" }
@@ -102,6 +121,8 @@ switch ($Action) {
             NextRunTime    = if ($null -ne $info) { $info.NextRunTime } else { $null }
             Paused         = (Test-Path $PauseFlag)
             ConflictPaused = (Test-Path $ConflictFlag)
+            SyncInterval   = $syncIntervalDisplay
+            AtLogOnTrigger = $logonConfigured
             LogPath        = $LogFile
         } | Format-List
         if (Test-Path $LogFile) {
