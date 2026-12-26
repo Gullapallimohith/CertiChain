@@ -105,6 +105,25 @@ export default function SocialAuthButtons({ redirectPath = null, onError = null,
   const microsoftEnabled = Boolean(providers?.microsoft?.enabled)
   const anyUnconfigured = !loadingProviders && (!googleEnabled || !microsoftEnabled)
 
+  const providerButtons = [
+    {
+      key: 'google',
+      enabled: googleEnabled,
+      Icon: GoogleMark,
+      label: activeProvider === 'google' ? t('oauth.redirectingGoogle') : t('oauth.continueGoogle'),
+      ariaLabel: t('oauth.continueGoogle'),
+      testId: 'oauth-google-btn',
+    },
+    {
+      key: 'microsoft',
+      enabled: microsoftEnabled,
+      Icon: MicrosoftMark,
+      label: activeProvider === 'microsoft' ? t('oauth.redirectingMicrosoft') : t('oauth.continueMicrosoft'),
+      ariaLabel: t('oauth.continueMicrosoft'),
+      testId: 'oauth-microsoft-btn',
+    },
+  ]
+
   return (
     <div className="space-y-3" data-testid="social-auth-section">
       {localError && (
@@ -117,52 +136,36 @@ export default function SocialAuthButtons({ redirectPath = null, onError = null,
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <button
-          type="button"
-          disabled={loadingProviders || !googleEnabled || Boolean(activeProvider)}
-          onClick={() => startSocialLogin('google')}
-          data-testid="oauth-google-btn"
-          aria-label={t('oauth.continueGoogle')}
-          className="cc-btn-text inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700"
-        >
-          {activeProvider === 'google' ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600 dark:text-indigo-400" />
-          ) : (
-            <GoogleMark className="h-4 w-4 shrink-0" />
-          )}
-          <span className="truncate">
-            {activeProvider === 'google' ? t('oauth.redirectingGoogle') : t('oauth.continueGoogle')}
-          </span>
-          {!loadingProviders && !googleEnabled && (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-700 dark:text-slate-300">
-              {t('oauth.unavailableBadge')}
-            </span>
-          )}
-        </button>
+      <div className="flex flex-col gap-2.5">
+        {providerButtons.map((btn) => {
+          const ProviderIcon = btn.Icon
+          const isLoading = activeProvider === btn.key
+          const isDisabled = loadingProviders || !btn.enabled || Boolean(activeProvider)
 
-        <button
-          type="button"
-          disabled={loadingProviders || !microsoftEnabled || Boolean(activeProvider)}
-          onClick={() => startSocialLogin('microsoft')}
-          data-testid="oauth-microsoft-btn"
-          aria-label={t('oauth.continueMicrosoft')}
-          className="cc-btn-text inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-500 dark:hover:bg-slate-700"
-        >
-          {activeProvider === 'microsoft' ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600 dark:text-indigo-400" />
-          ) : (
-            <MicrosoftMark className="h-4 w-4 shrink-0" />
-          )}
-          <span className="truncate">
-            {activeProvider === 'microsoft' ? t('oauth.redirectingMicrosoft') : t('oauth.continueMicrosoft')}
-          </span>
-          {!loadingProviders && !microsoftEnabled && (
-            <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 dark:bg-slate-700 dark:text-slate-300">
-              {t('oauth.unavailableBadge')}
-            </span>
-          )}
-        </button>
+          return (
+            <button
+              key={btn.key}
+              type="button"
+              disabled={isDisabled}
+              onClick={() => startSocialLogin(btn.key)}
+              data-testid={btn.testId}
+              aria-label={btn.ariaLabel}
+              className="cc-btn-text inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-800 shadow-xs transition enabled:hover:border-slate-400 enabled:hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:enabled:hover:border-slate-500 dark:enabled:hover:bg-slate-700"
+            >
+              {isLoading ? (
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600 dark:text-indigo-400" />
+              ) : (
+                <ProviderIcon className="h-4 w-4 shrink-0" />
+              )}
+              <span className="text-center leading-snug">{btn.label}</span>
+              {!loadingProviders && !btn.enabled && (
+                <span className="shrink-0 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-600 dark:bg-slate-700/90 dark:text-slate-300">
+                  {t('oauth.unavailableBadge')}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
 
       {anyUnconfigured && (
