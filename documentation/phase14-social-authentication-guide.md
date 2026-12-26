@@ -187,7 +187,7 @@ MICROSOFT_TENANT=common
 3. **Account Settings -> Connected Accounts (`Language & Security` tab):** Users can link Google and/or Microsoft, view connected email addresses and login timestamps, set an initial local password for passwordless accounts, re-authenticate before sensitive changes, and disconnect a provider (while preventing removal of their final sign-in method).
 
 ### Captured Verification Screenshots
-- [phase14_login_light.png](screenshots/phase14_login_light.png) & [phase14_login_dark.png](screenshots/phase14_login_dark.png) — Login screen with Google & Microsoft buttons + `OR` divider in Light and Dark modes.
+- [phase14_login_light.png](screenshots/phase14_login_light.png), [phase14_login_dark.png](screenshots/phase14_login_dark.png), & [phase14_login_unconfigured_dark.png](screenshots/phase14_login_unconfigured_dark.png) — Login screen with Google & Microsoft buttons + `OR` divider in Light, Dark, and unconfigured Dark modes.
 - [phase14_login_ur_rtl.png](screenshots/phase14_login_ur_rtl.png) & [phase14_register_light.png](screenshots/phase14_register_light.png) — Urdu RTL social login layout and Registration screen.
 - [phase14_onboarding_google.png](screenshots/phase14_onboarding_google.png) & [phase14_onboarding_microsoft_inst.png](screenshots/phase14_onboarding_microsoft_inst.png) — Google role selection/policy onboarding and Microsoft 4-step Institution onboarding.
 - [phase14_connected_accounts_light.png](screenshots/phase14_connected_accounts_light.png) & [phase14_connected_accounts_dark.png](screenshots/phase14_connected_accounts_dark.png) — Connected Accounts management, single-method guard, and Set Local Password in Light/Dark modes.
