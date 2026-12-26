@@ -7,6 +7,7 @@ import {
   Link2,
   Loader2,
   Lock,
+  Mail,
   ShieldCheck,
   Unlink,
 } from 'lucide-react'
@@ -40,6 +41,13 @@ export default function ConnectedAccountsCard({ onDataChanged }) {
   const [confirmLocalPassword, setConfirmLocalPassword] = useState('')
   const [localPwTotp, setLocalPwTotp] = useState('')
   const [settingLocalPw, setSettingLocalPw] = useState(false)
+
+  // Passwordless Email OTP step-up reauthentication state
+  const [emailReauthSent, setEmailReauthSent] = useState(false)
+  const [emailReauthOtp, setEmailReauthOtp] = useState('')
+  const [emailReauthTotp, setEmailReauthTotp] = useState('')
+  const [requestingEmailReauth, setRequestingEmailReauth] = useState(false)
+  const [verifyingEmailReauth, setVerifyingEmailReauth] = useState(false)
 
   // Unlink confirmation modal
   const [unlinkTarget, setUnlinkTarget] = useState(null)
@@ -99,6 +107,44 @@ export default function ConnectedAccountsCard({ onDataChanged }) {
     } catch (err) {
       setError(err?.message || t('dashboards:connectedAccounts.connectFailed'))
       setBusyProvider('')
+    }
+  }
+
+  const handleRequestEmailReauth = async () => {
+    setError('')
+    setToast('')
+    setRequestingEmailReauth(true)
+    try {
+      await api.post('/auth/email-otp/reauth/request')
+      setEmailReauthSent(true)
+      setToast(t('auth:emailOtp.codeSentBanner', { email: user?.email || '' }))
+    } catch (err) {
+      setError(err?.message || t('auth:errors.genericFailure'))
+    } finally {
+      setRequestingEmailReauth(false)
+    }
+  }
+
+  const handleVerifyEmailReauth = async (e) => {
+    e.preventDefault()
+    setError('')
+    setToast('')
+    setVerifyingEmailReauth(true)
+    try {
+      const { data } = await api.post('/auth/email-otp/reauth/verify', {
+        otp_code: emailReauthOtp.trim(),
+        totp_code: emailReauthTotp.trim() || null,
+      })
+      await applySessionTokens(data)
+      setEmailReauthSent(false)
+      setEmailReauthOtp('')
+      setEmailReauthTotp('')
+      setToast(t('dashboards:connectedAccounts.reauthSuccess'))
+      await loadConnections()
+    } catch (err) {
+      setError(err?.message || t('auth:errors.genericFailure'))
+    } finally {
+      setVerifyingEmailReauth(false)
     }
   }
 
@@ -266,19 +312,66 @@ export default function ConnectedAccountsCard({ onDataChanged }) {
               </button>
             </form>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              {connectedProviders.map((cp) => (
-                <button
-                  key={cp.provider}
-                  type="button"
-                  disabled={!cp.enabled || Boolean(busyProvider)}
-                  onClick={() => handleReauthenticateOAuth(cp.provider)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-100/60 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
-                >
-                  {cp.provider === 'microsoft' ? <MicrosoftMark className="h-3.5 w-3.5" /> : <GoogleMark className="h-3.5 w-3.5" />}
-                  {t('dashboards:connectedAccounts.reauthWithProvider', { provider: cp.display_name })}
-                </button>
-              ))}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap gap-2">
+                {connectedProviders.map((cp) => (
+                  <button
+                    key={cp.provider}
+                    type="button"
+                    disabled={!cp.enabled || Boolean(busyProvider)}
+                    onClick={() => handleReauthenticateOAuth(cp.provider)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-100/60 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    {cp.provider === 'microsoft' ? <MicrosoftMark className="h-3.5 w-3.5" /> : <GoogleMark className="h-3.5 w-3.5" />}
+                    {t('dashboards:connectedAccounts.reauthWithProvider', { provider: cp.display_name })}
+                  </button>
+                ))}
+                {!emailReauthSent && (
+                  <button
+                    type="button"
+                    disabled={requestingEmailReauth}
+                    onClick={handleRequestEmailReauth}
+                    data-testid="reauth-email-otp-start"
+                    className="inline-flex items-center gap-2 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-amber-100/60 disabled:opacity-60 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                    {requestingEmailReauth ? t('auth:emailOtp.sendingBtn') : t('auth:emailOtp.reauthWithEmailBtn')}
+                  </button>
+                )}
+              </div>
+
+              {emailReauthSent && (
+                <form onSubmit={handleVerifyEmailReauth} className="grid gap-2.5 sm:grid-cols-3">
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={emailReauthOtp}
+                    onChange={(e) => setEmailReauthOtp(e.target.value.replace(/\D/g, ''))}
+                    placeholder={t('auth:emailOtp.codeLabel')}
+                    className="rounded-xl border border-amber-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-600 dark:bg-slate-800"
+                  />
+                  {user?.totpEnabled && (
+                    <input
+                      type="text"
+                      required
+                      value={emailReauthTotp}
+                      onChange={(e) => setEmailReauthTotp(e.target.value)}
+                      placeholder={t('dashboards:security.totpCode')}
+                      className="rounded-xl border border-amber-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-600 dark:bg-slate-800"
+                    />
+                  )}
+                  <button
+                    type="submit"
+                    disabled={verifyingEmailReauth}
+                    data-testid="reauth-email-otp-submit"
+                    className="rounded-xl bg-amber-700 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
+                  >
+                    {verifyingEmailReauth ? t('common:actions.processing') : t('dashboards:connectedAccounts.confirmIdentityBtn')}
+                  </button>
+                </form>
+              )}
             </div>
           )}
         </div>

@@ -114,19 +114,16 @@ export default function LoginPage() {
       </div>
 
       <div className="lg:col-span-6">
-        <form
-          onSubmit={handleSubmit}
-          className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5"
-        >
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-slate-900">{t('auth:login.title')}</h2>
               <p className="mt-1 text-xs text-slate-500">JWT • RBAC • PostgreSQL</p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-          <ThemeSelector compact />
-          <LanguageSelector compact />
-        </div>
+              <ThemeSelector compact />
+              <LanguageSelector compact />
+            </div>
           </div>
 
           {errorMessage && (
@@ -138,8 +135,10 @@ export default function LoginPage() {
 
           <SocialAuthButtons
             redirectPath={location.state?.from || null}
-            onError={(msg) => msg && setErrorMessage(msg)}
+            onError={(msg) => setErrorMessage(msg || '')}
           />
+
+          <form onSubmit={handleSubmit} className="space-y-4">
 
           <div>
             <label className="block text-xs font-semibold text-slate-700">{t('auth:login.emailLabel')}</label>
@@ -237,7 +236,8 @@ export default function LoginPage() {
               {t('auth:login.registerInstitutionLink')} &rarr;
             </Link>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
     </div>
   )

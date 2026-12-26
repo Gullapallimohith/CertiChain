@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
+import EmailOtpAuthSection from './EmailOtpAuthSection'
 import { normalizeLanguageCode } from '../../i18n/languages'
 import { DEFAULT_THEME_MODE, THEME_STORAGE_KEY, normalizeThemeMode } from '../../context/ThemeContext'
 
@@ -45,6 +46,7 @@ export default function SocialAuthButtons({ redirectPath = null, onError = null,
   const [loadingProviders, setLoadingProviders] = useState(true)
   const [activeProvider, setActiveProvider] = useState('')
   const [localError, setLocalError] = useState('')
+  const [emailExpanded, setEmailExpanded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -103,9 +105,9 @@ export default function SocialAuthButtons({ redirectPath = null, onError = null,
 
   const googleEnabled = Boolean(providers?.google?.enabled)
   const microsoftEnabled = Boolean(providers?.microsoft?.enabled)
-  const anyUnconfigured = !loadingProviders && (!googleEnabled || !microsoftEnabled)
 
-  const providerButtons = [
+  // Hide unavailable social providers from the public Login & Register UI when not configured.
+  const enabledProviderButtons = [
     {
       key: 'google',
       enabled: googleEnabled,
@@ -122,7 +124,7 @@ export default function SocialAuthButtons({ redirectPath = null, onError = null,
       ariaLabel: t('oauth.continueMicrosoft'),
       testId: 'oauth-microsoft-btn',
     },
-  ]
+  ].filter((btn) => !loadingProviders && btn.enabled)
 
   return (
     <div className="space-y-3" data-testid="social-auth-section">
@@ -137,42 +139,38 @@ export default function SocialAuthButtons({ redirectPath = null, onError = null,
       )}
 
       <div className="flex flex-col gap-2.5">
-        {providerButtons.map((btn) => {
-          const ProviderIcon = btn.Icon
-          const isLoading = activeProvider === btn.key
-          const isDisabled = loadingProviders || !btn.enabled || Boolean(activeProvider)
+        <EmailOtpAuthSection
+          redirectPath={redirectPath}
+          onError={onError}
+          onExpandedChange={setEmailExpanded}
+        />
 
-          return (
-            <button
-              key={btn.key}
-              type="button"
-              disabled={isDisabled}
-              onClick={() => startSocialLogin(btn.key)}
-              data-testid={btn.testId}
-              aria-label={btn.ariaLabel}
-              className="cc-btn-text inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-800 shadow-xs transition enabled:hover:border-slate-400 enabled:hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:enabled:hover:border-slate-500 dark:enabled:hover:bg-slate-700"
-            >
-              {isLoading ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600 dark:text-indigo-400" />
-              ) : (
-                <ProviderIcon className="h-4 w-4 shrink-0" />
-              )}
-              <span className="text-center leading-snug">{btn.label}</span>
-              {!loadingProviders && !btn.enabled && (
-                <span className="shrink-0 rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-600 dark:bg-slate-700/90 dark:text-slate-300">
-                  {t('oauth.unavailableBadge')}
-                </span>
-              )}
-            </button>
-          )
-        })}
+        {!emailExpanded &&
+          enabledProviderButtons.map((btn) => {
+            const ProviderIcon = btn.Icon
+            const isLoading = activeProvider === btn.key
+            const isDisabled = Boolean(activeProvider)
+
+            return (
+              <button
+                key={btn.key}
+                type="button"
+                disabled={isDisabled}
+                onClick={() => startSocialLogin(btn.key)}
+                data-testid={btn.testId}
+                aria-label={btn.ariaLabel}
+                className="cc-btn-text inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-[13px] font-semibold text-slate-800 shadow-xs transition enabled:hover:border-slate-400 enabled:hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:opacity-70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:enabled:hover:border-slate-500 dark:enabled:hover:bg-slate-700"
+              >
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600 dark:text-indigo-400" />
+                ) : (
+                  <ProviderIcon className="h-4 w-4 shrink-0" />
+                )}
+                <span className="text-center leading-snug">{btn.label}</span>
+              </button>
+            )
+          })}
       </div>
-
-      {anyUnconfigured && (
-        <p className="text-center text-[11px] text-slate-500 dark:text-slate-400" data-testid="oauth-unconfigured-note">
-          {t('oauth.notConfiguredHint')}
-        </p>
-      )}
 
       {showDivider && (
         <div className="relative flex items-center py-1" role="separator" aria-label={t('oauth.orDivider')}>

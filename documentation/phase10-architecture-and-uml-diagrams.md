@@ -508,3 +508,35 @@ sequenceDiagram
     API->>DB: Verify recent_auth_valid and auth_methods_count > 1
     API-->>Settings: Updated connections list (or 400 CANNOT_REMOVE_LAST_AUTH_METHOD)
 ```
+
+---
+
+## 16. Phase 15 Passwordless Email OTP Authentication Architecture
+
+- **Non-Destructive Migration (`0012_phase15_email_otp`):** Adds `email_otp_challenges` (`otp_hash` HMAC-SHA256 keyed by `EMAIL_OTP_PEPPER` / `SECRET_KEY` + per-challenge salt, `max_attempts=5`, 5-minute `expires_at`, 60-second `resend_available_at`, atomic `consumed_at` / `invalidated_at`).
+- **UI Behavior:** Public `/login` and `/register` display **Continue with Email** (with 6-digit auto-focus boxes, resend cooldown, **Change email**, 10 languages, Light/Dark/System themes, and Urdu RTL) and automatically hide unconfigured Google/Microsoft buttons.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant SPA as Continue with Email UI
+    participant API as /api/auth/email-otp
+    participant DB as PostgreSQL (0012)
+    participant SMTP as Mailpit / Prod SMTP
+
+    User->>SPA: Enter email & request 6-digit code
+    SPA->>API: POST /api/auth/email-otp/request
+    API->>DB: Enforce 60s cooldown, save keyed HMAC hash (5m TTL)
+    API->>SMTP: Send OTP email & scrub log body
+    API-->>SPA: Generic response (no email enumeration)
+    User->>SPA: Type/paste 6-digit code
+    SPA->>API: POST /api/auth/email-otp/verify
+    API->>DB: Verify constant-time HMAC (<= 5 attempts) & mark consumed
+    alt New Email Address
+        API-->>SPA: onboarding_ticket -> Student/Employer/Institution setup
+    else Existing Account + TOTP MFA Enabled
+        API-->>SPA: mfa_ticket -> POST /api/auth/email-otp/mfa-verify
+    else Existing Account
+        API-->>SPA: JWT + Refresh Token -> Dashboard
+    end
+```

@@ -62,6 +62,27 @@ def hash_recovery_code(raw_code: str) -> str:
     ).hexdigest()
 
 
+def generate_numeric_otp(length: int = 6) -> str:
+    """Generate a cryptographically random fixed-width numeric OTP."""
+    return f"{secrets.randbelow(10 ** length):0{length}d}"
+
+
+def hash_email_otp(email: str, otp_code: str, salt: str) -> str:
+    """Compute keyed HMAC-SHA256 digest bound to server pepper/secret, salt, email, and OTP."""
+    pepper = (settings.EMAIL_OTP_PEPPER or settings.SECRET_KEY).encode("utf-8")
+    signing_key = hmac.new(pepper, b"certichain:email-otp-hmac-v1", hashlib.sha256).digest()
+    msg = f"{salt}:{email.strip().lower()}:{otp_code.strip()}".encode("utf-8")
+    return hmac.new(signing_key, msg, hashlib.sha256).hexdigest()
+
+
+def verify_email_otp_hash(email: str, otp_code: str, salt: str, expected_hash: str) -> bool:
+    """Constant-time verification of a 6-digit email OTP against stored keyed HMAC hash."""
+    if not email or not otp_code or not salt or not expected_hash:
+        return False
+    candidate = hash_email_otp(email, otp_code, salt)
+    return hmac.compare_digest(candidate, expected_hash)
+
+
 def _get_fernet() -> Fernet:
     explicit = (settings.MFA_ENCRYPTION_KEY or "").strip()
     if explicit:

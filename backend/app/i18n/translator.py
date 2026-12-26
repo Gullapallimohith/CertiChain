@@ -249,6 +249,11 @@ _ERROR_RULES: list[tuple[str, str]] = [
     ("already linked to a certichain user", "OAUTH_IDENTITY_IN_USE"),
     ("student verification token has expired", "STUDENT_LINK_TOKEN_EXPIRED"),
     ("no local password is set", "AUTH_NO_LOCAL_PASSWORD"),
+    ("otp_cooldown_active", "EMAIL_OTP_COOLDOWN"),
+    ("otp_invalid_or_expired", "EMAIL_OTP_INVALID_OR_EXPIRED"),
+    ("otp_max_attempts", "EMAIL_OTP_MAX_ATTEMPTS"),
+    ("email otp delivery is temporarily unavailable", "EMAIL_OTP_DELIVERY_UNAVAILABLE"),
+    ("unable to send verification email", "EMAIL_OTP_DELIVERY_UNAVAILABLE"),
 ]
 
 

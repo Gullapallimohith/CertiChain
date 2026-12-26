@@ -105,6 +105,7 @@ def queue_email(
     related_entity_id: uuid.UUID | None = None,
     dispatch_now: bool = True,
     lang: str = "en",
+    redact_strings: list[str] | None = None,
 ) -> EmailDeliveryLog:
     chrome = get_email_localized_chrome(lang, recipient_name="", action_title=subject)
     text_body = f"{greeting}\n\n" + "\n".join(body_lines)
@@ -138,6 +139,13 @@ def queue_email(
 
     if dispatch_now and settings.EMAIL_ENABLED:
         deliver_email_entry(db, entry)
+
+    if redact_strings:
+        for raw_secret in redact_strings:
+            if raw_secret:
+                entry.text_body = entry.text_body.replace(raw_secret, "[REDACTED]")
+                if entry.html_body:
+                    entry.html_body = entry.html_body.replace(raw_secret, "[REDACTED]")
     return entry
 
 

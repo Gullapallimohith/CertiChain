@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   FileText,
   GraduationCap,
+  Mail,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -126,8 +127,17 @@ export default function OAuthOnboardingPage() {
     )
   }
 
-  const ProviderIcon = onboardingProfile.provider === 'microsoft' ? MicrosoftMark : GoogleMark
-  const providerLabel = onboardingProfile.provider === 'microsoft' ? 'Microsoft' : 'Google'
+  const isEmailOtp = onboardingProfile.provider === 'email_otp'
+  const ProviderIcon = isEmailOtp ? Mail : onboardingProfile.provider === 'microsoft' ? MicrosoftMark : GoogleMark
+  const providerLabel = isEmailOtp
+    ? t('auth:emailOtp.providerLabel')
+    : onboardingProfile.provider === 'microsoft'
+      ? 'Microsoft'
+      : 'Google'
+  const onboardingCompleteEndpoint = isEmailOtp ? '/auth/email-otp/onboarding/complete' : '/auth/oauth/onboarding/complete'
+  const onboardingInstitutionEndpoint = isEmailOtp
+    ? '/auth/email-otp/onboarding/institution'
+    : '/auth/oauth/onboarding/institution'
   const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const activeTheme = normalizeThemeMode(
     typeof window !== 'undefined' ? window.localStorage.getItem(THEME_STORAGE_KEY) : null,
@@ -159,7 +169,7 @@ export default function OAuthOnboardingPage() {
 
     setSubmitting(true)
     try {
-      const { data } = await api.post('/auth/oauth/onboarding/complete', {
+      const { data } = await api.post(onboardingCompleteEndpoint, {
         ticket: onboardingTicket,
         full_name: fullName.trim(),
         role: selectedRole,
@@ -252,7 +262,7 @@ export default function OAuthOnboardingPage() {
 
     setSubmitting(true)
     try {
-      const { data } = await api.post('/auth/oauth/onboarding/institution', {
+      const { data } = await api.post(onboardingInstitutionEndpoint, {
         ticket: onboardingTicket,
         institution_name: instForm.institutionName.trim(),
         institution_code: instForm.institutionCode.trim().toUpperCase(),

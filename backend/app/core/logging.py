@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 
 _SENSITIVE_PATTERN = re.compile(
-    r"(Bearer\s+[A-Za-z0-9\-_\.]+|(?:password|client_secret|code_verifier|id_token|refresh_token|access_token)['\"]?\s*[:=]\s*['\"]?[^'\"\s,}]+|0x[a-fA-F0-9]{64})",
+    r"(Bearer\s+[A-Za-z0-9\-_\.]+|(?:password|client_secret|code_verifier|id_token|refresh_token|access_token|otp_code|verification_code|otp)['\"]?\s*[:=]\s*['\"]?[^'\"\s,}]+|0x[a-fA-F0-9]{64})",
     re.IGNORECASE,
 )
 

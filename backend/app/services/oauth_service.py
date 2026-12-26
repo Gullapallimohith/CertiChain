@@ -1198,11 +1198,12 @@ def _issue_oauth_session(
     user.failed_login_attempts = 0
     user.locked_until = None
     user.last_login_at = now
+    auth_method_val = "email_otp" if provider == "email_otp" else f"oauth:{provider}"
     access_token, _, _ = create_access_token(
         subject=str(user.id),
         role=user.role.value,
         token_version=user.token_version,
-        auth_method=f"oauth:{provider}",
+        auth_method=auth_method_val,
         auth_time=int(now.timestamp()),
     )
     refresh_raw, _ = _issue_refresh_token(db, user=user, request=request)
@@ -1400,23 +1401,24 @@ def _assert_onboarding_identity_available(db: Session, ticket_row: OAuthPendingT
     if not ticket_row.provider_email or not ticket_row.email_verified:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A verified email address from the identity provider is required for registration.",
+            detail="A verified email address is required for registration.",
         )
-    if not ticket_row.provider_issuer or not ticket_row.provider_subject:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incomplete provider identity.")
+    if ticket_row.provider != "email_otp":
+        if not ticket_row.provider_issuer or not ticket_row.provider_subject:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Incomplete provider identity.")
 
-    existing_link = db.scalar(
-        select(UserOAuthIdentity).where(
-            UserOAuthIdentity.provider == ticket_row.provider,
-            UserOAuthIdentity.provider_issuer == ticket_row.provider_issuer,
-            UserOAuthIdentity.provider_subject == ticket_row.provider_subject,
+        existing_link = db.scalar(
+            select(UserOAuthIdentity).where(
+                UserOAuthIdentity.provider == ticket_row.provider,
+                UserOAuthIdentity.provider_issuer == ticket_row.provider_issuer,
+                UserOAuthIdentity.provider_subject == ticket_row.provider_subject,
+            )
         )
-    )
-    if existing_link:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="This external account is already linked to a CertiChain user.",
-        )
+        if existing_link:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This external account is already linked to a CertiChain user.",
+            )
 
     normalized_email = ticket_row.provider_email.strip().lower()
     if db.scalar(select(User).where(User.email == normalized_email)):
@@ -1475,21 +1477,22 @@ def complete_oauth_onboarding(
     db.add(user)
     db.flush()
 
-    db.add(
-        UserOAuthIdentity(
-            user_id=user.id,
-            provider=ticket_row.provider,
-            provider_issuer=ticket_row.provider_issuer or "",
-            provider_subject=ticket_row.provider_subject or "",
-            provider_email=normalized_email,
-            email_verified=bool(ticket_row.email_verified),
-            profile_picture_url=ticket_row.profile_picture_url,
-            last_login_at=now,
+    if ticket_row.provider != "email_otp":
+        db.add(
+            UserOAuthIdentity(
+                user_id=user.id,
+                provider=ticket_row.provider,
+                provider_issuer=ticket_row.provider_issuer or "",
+                provider_subject=ticket_row.provider_subject or "",
+                provider_email=normalized_email,
+                email_verified=bool(ticket_row.email_verified),
+                profile_picture_url=ticket_row.profile_picture_url,
+                last_login_at=now,
+            )
         )
-    )
     record_audit_log(
         db,
-        action="OAUTH_USER_REGISTERED",
+        action="EMAIL_OTP_USER_REGISTERED" if ticket_row.provider == "email_otp" else "OAUTH_USER_REGISTERED",
         entity_type="user",
         entity_id=user.id,
         actor_user_id=user.id,
@@ -1551,18 +1554,19 @@ def complete_oauth_institution_onboarding(
     db.add(user)
     db.flush()
 
-    db.add(
-        UserOAuthIdentity(
-            user_id=user.id,
-            provider=ticket_row.provider,
-            provider_issuer=ticket_row.provider_issuer or "",
-            provider_subject=ticket_row.provider_subject or "",
-            provider_email=normalized_email,
-            email_verified=bool(ticket_row.email_verified),
-            profile_picture_url=ticket_row.profile_picture_url,
-            last_login_at=now,
+    if ticket_row.provider != "email_otp":
+        db.add(
+            UserOAuthIdentity(
+                user_id=user.id,
+                provider=ticket_row.provider,
+                provider_issuer=ticket_row.provider_issuer or "",
+                provider_subject=ticket_row.provider_subject or "",
+                provider_email=normalized_email,
+                email_verified=bool(ticket_row.email_verified),
+                profile_picture_url=ticket_row.profile_picture_url,
+                last_login_at=now,
+            )
         )
-    )
 
     institution = Institution(
         owner_user_id=user.id,
@@ -1612,7 +1616,11 @@ def complete_oauth_institution_onboarding(
             action_type="SUBMITTED",
             actor_user_id=user.id,
             actor_name=user.full_name,
-            remarks=f"Initial institutional registration submitted via {ticket_row.provider.title()} OAuth onboarding.",
+            remarks=(
+                "Initial institutional registration submitted via Email OTP onboarding."
+                if ticket_row.provider == "email_otp"
+                else f"Initial institutional registration submitted via {ticket_row.provider.title()} OAuth onboarding."
+            ),
         )
     )
 
@@ -1633,7 +1641,7 @@ def complete_oauth_institution_onboarding(
     )
     record_audit_log(
         db,
-        action="OAUTH_INSTITUTION_REGISTERED",
+        action="EMAIL_OTP_INSTITUTION_REGISTERED" if ticket_row.provider == "email_otp" else "OAUTH_INSTITUTION_REGISTERED",
         entity_type="institution",
         entity_id=institution.id,
         actor_user_id=user.id,
@@ -1651,7 +1659,7 @@ def complete_oauth_institution_onboarding(
         subject=str(user.id),
         role=user.role.value,
         token_version=user.token_version,
-        auth_method=f"oauth:{ticket_row.provider}",
+        auth_method="email_otp" if ticket_row.provider == "email_otp" else f"oauth:{ticket_row.provider}",
         auth_time=int(now.timestamp()),
     )
     refresh_raw, _ = _issue_refresh_token(db, user=user, request=request)

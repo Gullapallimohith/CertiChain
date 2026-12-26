@@ -44,6 +44,7 @@ export default function App() {
             <Route path="/accept-invite" element={<AcceptInvitePage />} />
             <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
             <Route path="/oauth/onboarding" element={<OAuthOnboardingPage />} />
+            <Route path="/auth/onboarding" element={<OAuthOnboardingPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/privacy" element={<PrivacyPolicyPage />} />

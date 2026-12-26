@@ -62,10 +62,7 @@ export default function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12 sm:px-6">
-      <form
-        onSubmit={handleSubmit}
-        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5"
-      >
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
@@ -82,9 +79,9 @@ export default function RegisterPage() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-          <ThemeSelector compact />
-          <LanguageSelector compact />
-        </div>
+            <ThemeSelector compact />
+            <LanguageSelector compact />
+          </div>
         </div>
 
         {notice && (
@@ -107,6 +104,8 @@ export default function RegisterPage() {
         <SocialAuthButtons
           onError={(msg) => (msg ? setNotice({ type: 'error', text: msg }) : null)}
         />
+
+        <form onSubmit={handleSubmit} className="space-y-4">
 
         <div>
           <label className="block text-xs font-semibold text-slate-700">{t('auth:register.accountTypeLabel')}</label>
@@ -205,7 +204,8 @@ export default function RegisterPage() {
             {t('auth:register.signInLink')}
           </Link>
         </p>
-      </form>
+        </form>
+      </div>
     </div>
   )
 }

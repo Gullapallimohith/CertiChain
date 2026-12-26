@@ -229,3 +229,30 @@ class OAuthPendingTicket(UUIDPrimaryKeyMixin, Base):
         default=lambda: datetime.now(timezone.utc),
         nullable=False,
     )
+
+
+class EmailOtpChallenge(UUIDPrimaryKeyMixin, Base):
+    __tablename__ = "email_otp_challenges"
+    __table_args__ = (
+        Index("ix_email_otp_email_created", "email", "created_at"),
+    )
+
+    email: Mapped[str] = mapped_column(String(255), index=True, nullable=False)
+    otp_hash: Mapped[str] = mapped_column(String(128), nullable=False)
+    salt: Mapped[str] = mapped_column(String(64), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=5, server_default="5", nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    resend_available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    invalidated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    client_language: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    client_theme: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    requested_ip: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+        index=True,
+    )

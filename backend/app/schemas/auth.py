@@ -373,3 +373,57 @@ class OAuthUnlinkRequest(BaseModel):
     current_password: str | None = Field(default=None, max_length=128)
     totp_code: str | None = Field(default=None, max_length=12)
     recovery_code: str | None = Field(default=None, max_length=24)
+
+
+class EmailOtpRequestPayload(BaseModel):
+    email: EmailStr
+    preferred_language: str | None = Field(default=None, max_length=16)
+    preferred_theme: str | None = Field(default=None, max_length=16)
+
+
+class EmailOtpRequestResponse(BaseModel):
+    message: str
+    expires_in_seconds: int
+    cooldown_seconds: int
+
+
+class EmailOtpVerifyPayload(BaseModel):
+    email: EmailStr
+    otp_code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    redirect_path: str | None = Field(default=None, max_length=255)
+
+    @field_validator("otp_code", mode="before")
+    @classmethod
+    def clean_otp_digits(cls, value: str) -> str:
+        cleaned = str(value or "").strip()
+        if not cleaned.isdigit() or len(cleaned) != 6:
+            raise ValueError("Verification code must be a 6-digit number.")
+        return cleaned
+
+
+class EmailOtpVerifyResponse(BaseModel):
+    flow_type: str
+    provider: str = "email_otp"
+    message: str | None = None
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_type: str = "bearer"
+    expires_in_minutes: int | None = None
+    user: UserSummary | None = None
+    onboarding_profile: OAuthOnboardingProfile | None = None
+    mfa_ticket: str | None = None
+    redirect_path: str | None = None
+
+
+class EmailOtpReauthVerifyPayload(BaseModel):
+    otp_code: str = Field(min_length=6, max_length=6, pattern=r"^\d{6}$")
+    totp_code: str | None = Field(default=None, max_length=12)
+    recovery_code: str | None = Field(default=None, max_length=24)
+
+    @field_validator("otp_code", mode="before")
+    @classmethod
+    def clean_reauth_otp_digits(cls, value: str) -> str:
+        cleaned = str(value or "").strip()
+        if not cleaned.isdigit() or len(cleaned) != 6:
+            raise ValueError("Verification code must be a 6-digit number.")
+        return cleaned

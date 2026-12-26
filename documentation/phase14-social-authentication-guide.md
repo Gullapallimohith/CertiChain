@@ -174,7 +174,7 @@ MICROSOFT_TENANT=common
 - **No Unnecessary Provider Token Storage:** CertiChain validates the OIDC `id_token` during callback and discards external `access_token`/`refresh_token` immediately.
 - **No Secrets in URLs:** JWTs and provider tokens never appear in URL query strings; callback redirects carry only a single-use opaque ticket in the URL fragment (`#ticket=...`), exchanged via `POST /api/auth/oauth/exchange`.
 - **RBAC & Governance:** Public OAuth onboarding can never create `SUPER_ADMIN` accounts; `INSTITUTION` OAuth registrations enter `PENDING` status and require supporting documents + Super Admin approval; `STUDENT` OAuth accounts require institutional registration number + single-use expiring verification token to link academic records.
-- **Unconfigured Safety:** When credentials are blank, `GET /api/auth/oauth/providers` reports `enabled: false`, UI buttons show an unavailable disabled state, and `/start` returns HTTP `503`.
+- **Unconfigured Safety:** When credentials are blank, `GET /api/auth/oauth/providers` reports `enabled: false`, public `/login` & `/register` automatically hide unconfigured social buttons while keeping **Continue with Email** and password login visible (see [phase15-email-otp-authentication-guide.md](phase15-email-otp-authentication-guide.md)), Account Settings **Connected Accounts** reports not configured, and `/start` returns HTTP `503`.
 
 ---
 

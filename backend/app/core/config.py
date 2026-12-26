@@ -106,6 +106,12 @@ class Settings(BaseSettings):
     RECENT_AUTH_WINDOW_SECONDS: int = 600
     STUDENT_LINK_TOKEN_EXPIRE_HOURS: int = 168
 
+    # Passwordless Email OTP Authentication (Phase 15)
+    EMAIL_OTP_EXPIRE_SECONDS: int = 300
+    EMAIL_OTP_RESEND_COOLDOWN_SECONDS: int = 60
+    EMAIL_OTP_MAX_ATTEMPTS: int = 5
+    EMAIL_OTP_PEPPER: str = ""
+
     @computed_field
     @property
     def cors_origin_list(self) -> list[str]:

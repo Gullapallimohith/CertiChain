@@ -111,8 +111,10 @@
     Verification requires zero friction or login (public right), while signing in as an Employer lets HR teams maintain private verification history and analytics.
 50. **How does Phase 14 integrate Google & Microsoft OAuth 2.0 / OIDC without weakening existing security?**  
     CertiChain implements backend-managed Authorization Code Flow with `S256` PKCE, CSRF binding cookies, single-use `state`/`nonce` database records, RS256 JWKS ID-token signature/issuer/audience checks, tenant-aware Microsoft `tid` validation, optional passwordless local accounts (`user_oauth_identities`), explicit authenticated linking (never auto-merging accounts on email match), enforced TOTP MFA challenges, and preservation of single-use expiring student academic linking tokens.
-51. **What are the known limitations of CertiChain today?**  
-    Live Google & Microsoft OAuth sign-in awaits the project owner's real provider client IDs and secrets (automated suites verify mocked RSA-2048 OIDC endpoints); manual Chrome MetaMask popup verification awaits user browser execution; live Sepolia testnet deployment awaits RPC/signer configuration; formal third-party legal/pentest certification is out of academic scope.
+51. **How does Phase 15 implement passwordless Email OTP login and registration safely without OAuth credentials?**  
+    CertiChain generates cryptographic 6-digit single-use codes with 5-minute validity, 60-second resend cooldown, max 5 attempts, keyed HMAC-SHA256 storage (`email_otp_challenges`), redacted SMTP delivery logs, strict anti-enumeration responses, role-restricted onboarding (`STUDENT`/`EMPLOYER`/`INSTITUTION` without auto-linking students or approving institutions), and mandatory TOTP MFA checks for MFA-enabled existing accounts.
+52. **What are the known limitations of CertiChain today?**  
+    Live external Google & Microsoft OAuth sign-in awaits the project owner's real provider client IDs and secrets; production internet email delivery requires live SMTP configuration (local dev uses Mailpit); manual Chrome MetaMask popup verification awaits user browser execution; live Sepolia testnet deployment awaits RPC/signer configuration; formal third-party legal/pentest certification is out of academic scope.
 51. **How does `audit_logs` avoid leaking sensitive payloads?**  
     Metadata is explicitly sanitized (no passwords, JWTs, recovery codes, or raw private keys), and structured application logs run through `SensitiveDataRedactingFilter`.
 52. **What ensures a finalized certificate PDF is never silently altered?**  

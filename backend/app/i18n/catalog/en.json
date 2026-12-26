@@ -171,7 +171,12 @@
     "subject_prefix": "CertiChain",
     "greeting": "Hello {name},",
     "cta_label": "Open CertiChain Portal",
-    "footer": "Automated notification from CertiChain. Never share passwords, OTP codes, or private keys."
+    "footer": "Automated notification from CertiChain. Never share passwords, OTP codes, or private keys.",
+    "otp_subject": "Your CertiChain 6-Digit Verification Code",
+    "otp_intro": "Use the single-use 6-digit verification code below to continue signing in or registering on CertiChain:",
+    "otp_code_line": "Verification Code: {code}",
+    "otp_expiry": "This code expires in {minutes} minutes and can only be used once.",
+    "otp_security_note": "If you did not request this code, you can safely ignore this email. Never share verification codes with anyone."
   },
   "errors": {
     "AUTH_INVALID_CREDENTIALS": "Invalid email or password.",
@@ -200,6 +205,10 @@
     "OAUTH_PROVIDER_ALREADY_LINKED": "This external provider is already connected to your account.",
     "OAUTH_IDENTITY_IN_USE": "This external account is already linked to another CertiChain user.",
     "STUDENT_LINK_TOKEN_EXPIRED": "Your student verification token has expired. Request a new invitation from your institution.",
-    "AUTH_NO_LOCAL_PASSWORD": "No local password is configured on this account yet. Set a local password first."
+    "AUTH_NO_LOCAL_PASSWORD": "No local password is configured on this account yet. Set a local password first.",
+    "EMAIL_OTP_COOLDOWN": "Please wait before requesting another email verification code.",
+    "EMAIL_OTP_INVALID_OR_EXPIRED": "Invalid or expired verification code.",
+    "EMAIL_OTP_MAX_ATTEMPTS": "Maximum verification attempts exceeded. Please request a new code.",
+    "EMAIL_OTP_DELIVERY_UNAVAILABLE": "Email verification service is temporarily unavailable. Check SMTP / Mailpit configuration."
   }
 }

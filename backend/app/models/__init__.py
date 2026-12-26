@@ -22,6 +22,7 @@ from app.models.revocation import CertificateRevocation, RevocationReviewHistory
 from app.models.security_ops import EmailDeliveryLog, FileScanRecord
 from app.models.student import Student, StudentImportBatch
 from app.models.user import (
+    EmailOtpChallenge,
     OAuthAuthState,
     OAuthPendingTicket,
     PasswordResetToken,
@@ -48,6 +49,7 @@ __all__ = [
     "UserOAuthIdentity",
     "OAuthAuthState",
     "OAuthPendingTicket",
+    "EmailOtpChallenge",
     "Institution",
     "InstitutionRepresentative",
     "InstitutionDocument",
