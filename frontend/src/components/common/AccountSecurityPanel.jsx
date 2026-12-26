@@ -2,11 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { ShieldCheck, KeyRound, Lock, Copy, Check, AlertTriangle, LogOut, RefreshCw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import api from '../../services/api'
+import { useAuth } from '../../context/AuthContext'
 import ConfirmModal from './ConfirmModal'
+import ConnectedAccountsCard from './ConnectedAccountsCard'
 import LanguagePreferencesCard from './LanguagePreferencesCard'
 
 export default function AccountSecurityPanel({ onSessionInvalidated }) {
   const { t } = useTranslation('dashboards')
+  const { user, applySessionTokens } = useAuth()
+  const hasPassword = user?.hasPassword !== false
   const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -63,7 +67,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
     setError('')
     try {
       const { data } = await api.post('/auth/mfa/verify-enrollment', {
-        current_password: enrollPassword,
+        current_password: hasPassword ? enrollPassword : null,
         totp_code: enrollOtp.trim(),
       })
       setRecoveryCodes(data.recovery_codes || [])
@@ -81,7 +85,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
     setError('')
     try {
       const { data } = await api.post('/auth/mfa/disable', {
-        current_password: disablePw,
+        current_password: hasPassword ? disablePw : null,
         totp_code: disableOtp.trim() || null,
       })
       if (data?.access_token) {
@@ -111,6 +115,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
         totp_code: pwForm.totp_code.trim() || null,
       })
       if (data?.access_token) {
+        await applySessionTokens({ ...data, user: undefined })
         localStorage.setItem('certichain_access_token', data.access_token)
       }
       setPwForm({ current_password: '', new_password: '', totp_code: '' })
@@ -142,6 +147,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
   return (
     <div className="space-y-6">
       <LanguagePreferencesCard />
+      <ConnectedAccountsCard onDataChanged={loadStatus} />
       {error && (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900">
           {error}
@@ -246,16 +252,18 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
                     Scan the QR code in Google Authenticator, Authy, or 1Password, then confirm your password and the
                     6-digit code.
                   </p>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700">Current Account Password *</label>
-                    <input
-                      type="password"
-                      required
-                      value={enrollPassword}
-                      onChange={(e) => setEnrollPassword(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
-                    />
-                  </div>
+                  {hasPassword && (
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700">Current Account Password *</label>
+                      <input
+                        type="password"
+                        required
+                        value={enrollPassword}
+                        onChange={(e) => setEnrollPassword(e.target.value)}
+                        className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+                      />
+                    </div>
+                  )}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700">6-Digit Authenticator OTP *</label>
                     <input
@@ -289,13 +297,15 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
           </div>
         ) : (
           <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-3">
-            <input
-              type="password"
-              value={disablePw}
-              onChange={(e) => setDisablePw(e.target.value)}
-              placeholder="Current password"
-              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
-            />
+            {hasPassword && (
+              <input
+                type="password"
+                value={disablePw}
+                onChange={(e) => setDisablePw(e.target.value)}
+                placeholder="Current password"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"
+              />
+            )}
             <input
               type="text"
               value={disableOtp}
@@ -305,7 +315,7 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
             />
             <button
               type="button"
-              disabled={!disablePw || !disableOtp}
+              disabled={(hasPassword && !disablePw) || !disableOtp}
               onClick={() => setShowDisableConfirm(true)}
               className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
             >
@@ -316,55 +326,62 @@ export default function AccountSecurityPanel({ onSessionInvalidated }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <form onSubmit={handleChangePassword} className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">{t('security.changePasswordTitle')}</h3>
+        {hasPassword ? (
+          <form onSubmit={handleChangePassword} className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-2">
+              <Lock className="h-4 w-4 text-indigo-600" />
+              <h3 className="text-sm font-bold text-slate-900">{t('security.changePasswordTitle')}</h3>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">{t('security.currentPassword')} *</label>
+                <input
+                  type="password"
+                  required
+                  value={pwForm.current_password}
+                  onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">{t('security.newPassword')} *</label>
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={pwForm.new_password}
+                  onChange={(e) => setPwForm({ ...pwForm, new_password: e.target.value })}
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                />
+              </div>
+            </div>
+            {status?.totp_enabled && (
+              <div className="max-w-xs">
+                <label className="block text-xs font-semibold text-slate-700">{t('security.totpCode')} *</label>
+                <input
+                  type="text"
+                  required
+                  value={pwForm.totp_code}
+                  onChange={(e) => setPwForm({ ...pwForm, totp_code: e.target.value })}
+                  placeholder="123456"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
+                />
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={savingPw}
+              className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              {savingPw ? t('shell.languagePrefs.savingBtn') : t('security.updatePasswordBtn')}
+            </button>
+          </form>
+        ) : (
+          <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex items-center gap-3 text-xs text-slate-600">
+            <Lock className="h-5 w-5 shrink-0 text-indigo-600" />
+            <span>{t('connectedAccounts.passwordlessPanelNotice')}</span>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">{t('security.currentPassword')} *</label>
-              <input
-                type="password"
-                required
-                value={pwForm.current_password}
-                onChange={(e) => setPwForm({ ...pwForm, current_password: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700">{t('security.newPassword')} *</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={pwForm.new_password}
-                onChange={(e) => setPwForm({ ...pwForm, new_password: e.target.value })}
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
-              />
-            </div>
-          </div>
-          {status?.totp_enabled && (
-            <div className="max-w-xs">
-              <label className="block text-xs font-semibold text-slate-700">{t('security.totpCode')} *</label>
-              <input
-                type="text"
-                required
-                value={pwForm.totp_code}
-                onChange={(e) => setPwForm({ ...pwForm, totp_code: e.target.value })}
-                placeholder="123456"
-                className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs"
-              />
-            </div>
-          )}
-          <button
-            type="submit"
-            disabled={savingPw}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            {savingPw ? t('shell.languagePrefs.savingBtn') : t('security.updatePasswordBtn')}
-          </button>
-        </form>
+        )}
 
         <div className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col justify-between space-y-4">
           <div>

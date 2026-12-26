@@ -19,12 +19,22 @@ def hash_password(plain_password: str) -> str:
     return bcrypt.hashpw(password_bytes, salt).decode("utf-8")
 
 
-def verify_password(plain_password: str, password_hash: str) -> bool:
+def verify_password(plain_password: str, password_hash: str | None) -> bool:
     """Verify a plaintext password against a stored bcrypt hash."""
+    if not plain_password or not password_hash:
+        return False
     try:
         return bcrypt.checkpw(plain_password.encode("utf-8"), password_hash.encode("utf-8"))
     except ValueError:
         return False
+
+
+def build_pkce_pair() -> tuple[str, str]:
+    """Generate a cryptographic PKCE (code_verifier, S256 code_challenge) pair."""
+    verifier = secrets.token_urlsafe(64)
+    digest = hashlib.sha256(verifier.encode("ascii")).digest()
+    challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+    return verifier, challenge
 
 
 def hash_opaque_token(raw_token: str) -> str:
@@ -84,9 +94,12 @@ def create_access_token(
     token_version: int = 1,
     expires_delta: timedelta | None = None,
     extra_claims: dict | None = None,
+    auth_method: str = "password",
+    auth_time: int | None = None,
 ) -> tuple[str, str, datetime]:
     """Create a signed JWT access token returning (token, jti, expires_at)."""
     now = datetime.now(timezone.utc)
+    now_ts = int(now.timestamp())
     expire = now + (expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
     jti = str(uuid.uuid4())
     payload = {
@@ -94,13 +107,31 @@ def create_access_token(
         "role": role,
         "tv": token_version,
         "jti": jti,
-        "iat": int(now.timestamp()),
+        "iat": now_ts,
+        "auth_time": auth_time if auth_time is not None else now_ts,
+        "auth_method": auth_method,
         "exp": int(expire.timestamp()),
     }
     if extra_claims:
         payload.update(extra_claims)
     token = jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
     return token, jti, expire
+
+
+def get_recent_auth_remaining_seconds(token_payload: dict, max_age_seconds: int) -> int:
+    """Return remaining seconds inside the recent-authentication window (0 if expired/missing)."""
+    raw_auth_time = token_payload.get("auth_time") or token_payload.get("iat")
+    if raw_auth_time is None:
+        return 0
+    try:
+        auth_ts = int(raw_auth_time)
+    except (TypeError, ValueError):
+        return 0
+    elapsed = int(datetime.now(timezone.utc).timestamp()) - auth_ts
+    if elapsed < 0:
+        elapsed = 0
+    remaining = max_age_seconds - elapsed
+    return max(0, remaining)
 
 
 def decode_access_token(token: str) -> dict:

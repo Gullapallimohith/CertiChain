@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import LanguageSelector from '../components/common/LanguageSelector'
 import ThemeSelector from '../components/common/ThemeSelector'
+import SocialAuthButtons from '../components/common/SocialAuthButtons'
 
 const ROLE_DASHBOARD_PATH = {
   SUPER_ADMIN: '/dashboard/admin',
@@ -129,11 +130,16 @@ export default function LoginPage() {
           </div>
 
           {errorMessage && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
+
+          <SocialAuthButtons
+            redirectPath={location.state?.from || null}
+            onError={(msg) => msg && setErrorMessage(msg)}
+          />
 
           <div>
             <label className="block text-xs font-semibold text-slate-700">{t('auth:login.emailLabel')}</label>

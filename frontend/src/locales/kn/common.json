@@ -107,7 +107,8 @@
     "READY": "ಸಿದ್ಧವಾಗಿದೆ",
     "DEGRADED": "ಸೀಮಿತ ಸೇವೆ",
     "DISCONNECTED": "ಸಂಪರ್ಕ ಕಡಿತ",
-    "HEALTHY": "ಉತ್ತಮವಾಗಿದೆ"
+    "HEALTHY": "ಉತ್ತಮವಾಗಿದೆ",
+    "LINKED": "ಲಿಂಕ್ ಮಾಡಲಾಗಿದೆ"
   },
   "notifications": {
     "title": "ಸೂಚನೆಗಳು",

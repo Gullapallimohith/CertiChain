@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
@@ -53,7 +54,8 @@ export default function InstitutionDashboard() {
   const { t, i18n } = useTranslation(['dashboards', 'common'])
   const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { user, refreshSession } = useAuth()
-  const [activeTab, setActiveTab] = useState('overview')
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'overview')
   const [institution, setInstitution] = useState(null)
   const [documents, setDocuments] = useState([])
   const [representatives, setRepresentatives] = useState([])

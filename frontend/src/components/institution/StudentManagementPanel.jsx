@@ -382,7 +382,7 @@ export default function StudentManagementPanel({ onError, onToast }) {
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1">
                           <StatusBadge status={stu.academic_status} />
-                          <StatusBadge status={stu.link_status} />
+                          <StatusBadge status={stu.link_status === 'VERIFIED' ? 'LINKED' : stu.link_status} />
                         </div>
                       </td>
                       <td className="px-4 py-3 text-right">

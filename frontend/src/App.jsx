@@ -18,6 +18,8 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import PrivacyPolicyPage from './pages/PrivacyPolicyPage'
 import TermsPage from './pages/TermsPage'
+import OAuthCallbackPage from './pages/OAuthCallbackPage'
+import OAuthOnboardingPage from './pages/OAuthOnboardingPage'
 import SuperAdminDashboard from './dashboards/admin/SuperAdminDashboard'
 import InstitutionDashboard from './dashboards/institution/InstitutionDashboard'
 import StudentDashboard from './dashboards/student/StudentDashboard'
@@ -40,6 +42,8 @@ export default function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/register-institution" element={<InstitutionRegisterPage />} />
             <Route path="/accept-invite" element={<AcceptInvitePage />} />
+            <Route path="/oauth/callback" element={<OAuthCallbackPage />} />
+            <Route path="/oauth/onboarding" element={<OAuthOnboardingPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/privacy" element={<PrivacyPolicyPage />} />

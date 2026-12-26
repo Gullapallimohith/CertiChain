@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   Search,
@@ -50,7 +50,8 @@ export default function EmployerDashboard() {
     fontSize: '12px',
   }
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState('verify')
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'verify')
   const [certCode, setCertCode] = useState('')
   const [pdfFile, setPdfFile] = useState(null)
   const [result, setResult] = useState(null)

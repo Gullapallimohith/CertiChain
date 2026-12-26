@@ -200,7 +200,8 @@
       "certificates": "My Certificates",
       "legacy": "Legacy Submissions",
       "notifications": "Notifications",
-      "security": "Language & Security"
+      "security": "Language & Security",
+      "linkRecord": "Link Academic Record"
     },
     "headerTitle": "Student Credential Wallet",
     "headerSubtitle": "Access verified academic PDFs, share privacy-safe QR verification links, and track legacy validations.",
@@ -233,6 +234,16 @@
       "downloadReport": "Download Separate Verification Report",
       "timelineTitle": "Review & Blockchain Status Timeline",
       "uploadMoreBtn": "Upload Requested Evidence"
+    },
+    "linkForm": {
+      "emptyTitle": "No Linked Institution Profile Yet",
+      "emptyDescription": "Use the invitation token sent by your institution to securely link your student registration record.",
+      "subtitle": "Accounts are never auto-linked by email alone. Enter both the verification token issued by your institution and your exact registration number.",
+      "regNoLabel": "Institution Registration Number",
+      "tokenLabel": "One-Time Verification Token",
+      "tokenPlaceholder": "Paste token from institution invitation",
+      "submitBtn": "Verify & Link Record",
+      "verifyingBtn": "Verifying Ownership..."
     }
   },
   "employer": {
@@ -323,5 +334,38 @@
       "succeeded": "Succeeded",
       "skipped": "Skipped"
     }
+  },
+  "connectedAccounts": {
+    "title": "Connected Accounts & Sign-In Methods",
+    "subtitle": "Connect or manage Google and Microsoft identities linked to your CertiChain account. Recent authentication is required for changes.",
+    "recentAuthActive": "Recent verification active",
+    "recentAuthRequiredBadge": "Re-verification required",
+    "reauthHeading": "Recent authentication required for account linking changes",
+    "reauthDesc": "Confirm your identity before connecting, disconnecting, or setting a local password.",
+    "confirmIdentityBtn": "Confirm Identity",
+    "reauthWithProvider": "Re-verify with {{provider}}",
+    "reauthSuccess": "Identity verified. You can now manage connected accounts.",
+    "oidcReady": "OAuth 2.0 / OIDC Ready",
+    "notConfigured": "Credentials not configured on server",
+    "statusConnected": "Connected",
+    "statusNotConnected": "Not Connected",
+    "emailUnavailable": "Verified provider ID (no email returned)",
+    "connectedDate": "Connected on",
+    "lastLoginDate": "Last sign-in",
+    "notConnectedDesc": "Link your {{provider}} account for faster sign-in while preserving all CertiChain roles and records.",
+    "connectBtn": "Connect {{provider}}",
+    "disconnectBtn": "Disconnect",
+    "cannotRemoveLastHint": "Add a password or another provider before disconnecting your only sign-in method.",
+    "disconnectModalTitle": "Disconnect {{provider}}?",
+    "disconnectModalBody": "You will no longer be able to sign in with {{provider}} until reconnected in Account Settings.",
+    "disconnectedToast": "{{provider}} disconnected cleanly.",
+    "loadFailed": "Failed to load connected accounts.",
+    "connectFailed": "Could not initiate provider connection.",
+    "disconnectFailed": "Could not disconnect provider.",
+    "setLocalPasswordTitle": "Set a Local CertiChain Password",
+    "setLocalPasswordDesc": "Your account currently signs in via social OAuth only. Adding a local password enables password fallback and TOTP MFA step-up.",
+    "setLocalPasswordBtn": "Set Local Password",
+    "localPasswordSetSuccess": "Local password configured successfully.",
+    "passwordlessPanelNotice": "You signed up via social OAuth without a local password. Use Set a Local CertiChain Password above to enable local password login."
   }
 }

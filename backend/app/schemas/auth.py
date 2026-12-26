@@ -151,7 +151,7 @@ class MfaEnrollResponse(BaseModel):
 
 
 class MfaVerifyEnrollmentRequest(BaseModel):
-    current_password: str = Field(min_length=1, max_length=128)
+    current_password: str | None = Field(default=None, max_length=128)
     totp_code: str = Field(min_length=6, max_length=12)
 
 
@@ -161,7 +161,23 @@ class MfaRecoveryCodesResponse(BaseModel):
 
 
 class MfaDisableRequest(BaseModel):
-    current_password: str = Field(min_length=1, max_length=128)
+    current_password: str | None = Field(default=None, max_length=128)
+    totp_code: str | None = Field(default=None, max_length=12)
+    recovery_code: str | None = Field(default=None, max_length=24)
+
+
+class SetLocalPasswordRequest(BaseModel):
+    new_password: str = Field(min_length=8, max_length=128)
+    totp_code: str | None = Field(default=None, max_length=12)
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+
+class ReauthenticateRequest(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
     totp_code: str | None = Field(default=None, max_length=12)
     recovery_code: str | None = Field(default=None, max_length=24)
 
@@ -177,6 +193,8 @@ class UserSummary(BaseModel):
     preferred_language: str = "en"
     preferred_theme: str = "system"
     totp_enabled: bool = False
+    has_password: bool = True
+    connected_providers: list[str] = Field(default_factory=list)
     last_login_at: datetime | None = None
     institution_id: uuid.UUID | None = None
     institution_status: InstitutionStatus | None = None
@@ -201,3 +219,157 @@ class LogoutResponse(BaseModel):
     message: str
     access_token: str | None = None
     refresh_token: str | None = None
+
+
+class OAuthProviderStatusItem(BaseModel):
+    provider: str
+    display_name: str
+    enabled: bool
+    tenant: str | None = None
+
+
+class OAuthProvidersStatusResponse(BaseModel):
+    google: OAuthProviderStatusItem
+    microsoft: OAuthProviderStatusItem
+
+
+class OAuthStartRequest(BaseModel):
+    redirect_path: str | None = Field(default=None, max_length=255)
+    preferred_language: str | None = Field(default=None, max_length=16)
+    preferred_theme: str | None = Field(default=None, max_length=16)
+
+
+class OAuthStartResponse(BaseModel):
+    provider: str
+    authorization_url: str
+
+
+class OAuthExchangeRequest(BaseModel):
+    ticket: str = Field(min_length=16, max_length=256)
+
+
+class OAuthOnboardingProfile(BaseModel):
+    provider: str
+    email: EmailStr
+    email_verified: bool
+    full_name: str
+    profile_picture_url: str | None = None
+    allowed_roles: list[UserRole]
+
+
+class OAuthExchangeResponse(BaseModel):
+    flow_type: str
+    provider: str
+    message: str | None = None
+    access_token: str | None = None
+    refresh_token: str | None = None
+    token_type: str = "bearer"
+    expires_in_minutes: int | None = None
+    user: UserSummary | None = None
+    onboarding_profile: OAuthOnboardingProfile | None = None
+    mfa_ticket: str | None = None
+    redirect_path: str | None = None
+
+
+class OAuthMfaVerifyRequest(BaseModel):
+    ticket: str = Field(min_length=16, max_length=256)
+    totp_code: str | None = Field(default=None, max_length=12)
+    recovery_code: str | None = Field(default=None, max_length=24)
+
+
+class OAuthOnboardingCompleteRequest(BaseModel):
+    ticket: str = Field(min_length=16, max_length=256)
+    full_name: str = Field(min_length=2, max_length=150)
+    role: UserRole = UserRole.STUDENT
+    terms_accepted: bool
+    privacy_accepted: bool
+    preferred_language: str | None = Field(default=None, max_length=16)
+    preferred_theme: str | None = Field(default=None, max_length=16)
+
+    @field_validator("role")
+    @classmethod
+    def restrict_oauth_onboarding_roles(cls, value: UserRole) -> UserRole:
+        if value not in (UserRole.STUDENT, UserRole.EMPLOYER):
+            raise ValueError(
+                "Standard OAuth onboarding supports STUDENT and EMPLOYER accounts only. "
+                "Use institution OAuth onboarding for INSTITUTION accounts."
+            )
+        return value
+
+    @field_validator("terms_accepted", "privacy_accepted")
+    @classmethod
+    def require_policy_acceptance(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("You must accept the Terms of Service and Privacy Policy to continue.")
+        return value
+
+
+class OAuthInstitutionOnboardingRequest(BaseModel):
+    ticket: str = Field(min_length=16, max_length=256)
+    institution_name: str = Field(min_length=3, max_length=255)
+    institution_code: str = Field(min_length=2, max_length=32, pattern=r"^[A-Za-z0-9_-]+$")
+    registration_number: str = Field(min_length=3, max_length=100)
+    institution_type: str = Field(min_length=2, max_length=80)
+    affiliated_university: str | None = Field(default=None, max_length=255)
+    year_of_establishment: int | None = Field(default=None, ge=1600, le=2100)
+    official_email: EmailStr | None = None
+    contact_number: str | None = Field(default=None, max_length=30)
+    accreditation_details: str | None = Field(default=None, max_length=2000)
+
+    address_line: str | None = Field(default=None, max_length=255)
+    country: str = Field(default="India", min_length=2, max_length=100)
+    state: str | None = Field(default=None, max_length=100)
+    city: str | None = Field(default=None, max_length=100)
+    postal_code: str | None = Field(default=None, max_length=32)
+
+    official_domain: str = Field(min_length=3, max_length=255)
+    website_url: str | None = Field(default=None, max_length=255)
+
+    rep_full_name: str = Field(min_length=2, max_length=150)
+    rep_designation: str = Field(min_length=2, max_length=120)
+    rep_phone: str = Field(min_length=6, max_length=30)
+    accreditation_disclaimer_accepted: bool
+    terms_accepted: bool
+    privacy_accepted: bool
+    preferred_language: str | None = Field(default=None, max_length=16)
+    preferred_theme: str | None = Field(default=None, max_length=16)
+
+    @field_validator("accreditation_disclaimer_accepted")
+    @classmethod
+    def must_accept_disclaimer(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("You must acknowledge the platform authorization vs. accreditation disclaimer.")
+        return value
+
+    @field_validator("terms_accepted", "privacy_accepted")
+    @classmethod
+    def must_accept_policies(cls, value: bool) -> bool:
+        if not value:
+            raise ValueError("You must accept the Terms of Service and Privacy Policy to continue.")
+        return value
+
+
+class OAuthConnectionItem(BaseModel):
+    provider: str
+    display_name: str
+    enabled: bool
+    connected: bool
+    provider_email: str | None = None
+    email_verified: bool = False
+    profile_picture_url: str | None = None
+    connected_at: datetime | None = None
+    last_login_at: datetime | None = None
+
+
+class OAuthConnectionsResponse(BaseModel):
+    has_password: bool
+    auth_methods_count: int
+    recent_auth_valid: bool
+    recent_auth_expires_in_seconds: int
+    connections: list[OAuthConnectionItem]
+
+
+class OAuthUnlinkRequest(BaseModel):
+    current_password: str | None = Field(default=None, max_length=128)
+    totp_code: str | None = Field(default=None, max_length=12)
+    recovery_code: str | None = Field(default=None, max_length=24)

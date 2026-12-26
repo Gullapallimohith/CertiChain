@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import api from '../services/api'
 import LanguageSelector from '../components/common/LanguageSelector'
 import ThemeSelector from '../components/common/ThemeSelector'
+import SocialAuthButtons from '../components/common/SocialAuthButtons'
 import { normalizeLanguageCode } from '../i18n/languages'
 
 export default function RegisterPage() {
@@ -90,8 +91,8 @@ export default function RegisterPage() {
           <div
             className={`flex items-start gap-2.5 rounded-xl border p-3.5 text-xs ${
               notice.type === 'error'
-                ? 'border-rose-200 bg-rose-50 text-rose-800'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-950/50 dark:text-rose-200'
+                : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-950/50 dark:text-emerald-200'
             }`}
           >
             {notice.type === 'success' ? (
@@ -102,6 +103,10 @@ export default function RegisterPage() {
             <span>{notice.text}</span>
           </div>
         )}
+
+        <SocialAuthButtons
+          onError={(msg) => (msg ? setNotice({ type: 'error', text: msg }) : null)}
+        />
 
         <div>
           <label className="block text-xs font-semibold text-slate-700">{t('auth:register.accountTypeLabel')}</label>

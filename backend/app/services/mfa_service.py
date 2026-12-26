@@ -12,6 +12,7 @@ from app.core.security import (
     decrypt_secret,
     encrypt_secret,
     generate_recovery_codes,
+    get_recent_auth_remaining_seconds,
     hash_recovery_code,
     verify_password,
 )
@@ -70,16 +71,33 @@ def start_mfa_enrollment(db: Session, user: User, request: Request | None = None
     }
 
 
+def _verify_mfa_step_up(
+    *,
+    user: User,
+    current_password: str | None,
+    token_payload: dict | None,
+) -> None:
+    if user.password_hash:
+        if not current_password or not verify_password(current_password, user.password_hash):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid current password.")
+        return
+    if not token_payload or get_recent_auth_remaining_seconds(token_payload, settings.RECENT_AUTH_WINDOW_SECONDS) <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="RECENT_AUTH_REQUIRED: Recent authentication is required before modifying MFA settings.",
+        )
+
+
 def verify_mfa_enrollment(
     db: Session,
     *,
     user: User,
-    current_password: str,
+    current_password: str | None,
     totp_code: str,
+    token_payload: dict | None = None,
     request: Request | None = None,
 ) -> list[str]:
-    if not verify_password(current_password, user.password_hash):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid current password.")
+    _verify_mfa_step_up(user=user, current_password=current_password, token_payload=token_payload)
     if not user.totp_pending_secret_encrypted:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="No pending MFA enrollment found.")
 
@@ -157,14 +175,14 @@ def regenerate_recovery_codes(
     db: Session,
     *,
     user: User,
-    current_password: str,
+    current_password: str | None,
     totp_code: str,
+    token_payload: dict | None = None,
     request: Request | None = None,
 ) -> list[str]:
     if not user.totp_enabled:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="MFA is not enabled on this account.")
-    if not verify_password(current_password, user.password_hash):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid current password.")
+    _verify_mfa_step_up(user=user, current_password=current_password, token_payload=token_payload)
     verify_user_mfa_factor(db, user=user, totp_code=totp_code)
 
     db.execute(delete(UserMfaRecoveryCode).where(UserMfaRecoveryCode.user_id == user.id))
@@ -189,15 +207,15 @@ def disable_mfa(
     db: Session,
     *,
     user: User,
-    current_password: str,
+    current_password: str | None,
     totp_code: str | None = None,
     recovery_code: str | None = None,
+    token_payload: dict | None = None,
     request: Request | None = None,
 ) -> None:
     if not user.totp_enabled:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="MFA is not enabled on this account.")
-    if not verify_password(current_password, user.password_hash):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid current password.")
+    _verify_mfa_step_up(user=user, current_password=current_password, token_payload=token_payload)
     verify_user_mfa_factor(db, user=user, totp_code=totp_code, recovery_code=recovery_code)
 
     user.totp_enabled = False

@@ -107,7 +107,8 @@
     "READY": "تیار",
     "DEGRADED": "محدود سروس",
     "DISCONNECTED": "منقطع",
-    "HEALTHY": "درست"
+    "HEALTHY": "درست",
+    "LINKED": "منسلک"
   },
   "notifications": {
     "title": "اطلاعات",

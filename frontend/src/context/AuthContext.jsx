@@ -30,6 +30,8 @@ function normalizeUserSummary(raw) {
     institutionStatus: raw.institution_status || null,
     canIssueCertificates: Boolean(raw.can_issue_certificates),
     totpEnabled: Boolean(raw.totp_enabled),
+    hasPassword: raw.has_password !== false,
+    connectedProviders: Array.isArray(raw.connected_providers) ? raw.connected_providers : [],
   }
 }
 
@@ -84,17 +86,15 @@ export function AuthProvider({ children }) {
     }
   }, [refreshSession])
 
-  const login = useCallback(async (email, password, mfa = {}) => {
+  const applySessionTokens = useCallback(async (data) => {
     abortAndResetSessionRequests()
-    const payload = { email, password }
-    if (mfa.totpCode) payload.totp_code = mfa.totpCode
-    if (mfa.recoveryCode) payload.recovery_code = mfa.recoveryCode
-    const { data } = await api.post('/auth/login', payload)
-    localStorage.setItem('certichain_access_token', data.access_token)
-    if (data.refresh_token) {
+    if (data?.access_token) {
+      localStorage.setItem('certichain_access_token', data.access_token)
+    }
+    if (data?.refresh_token) {
       localStorage.setItem('certichain_refresh_token', data.refresh_token)
     }
-    const normalized = normalizeUserSummary(data.user)
+    const normalized = normalizeUserSummary(data?.user)
     setAuthenticatedUser(normalized)
     if (normalized?.preferredLanguage) {
       await changeAppLanguage(normalized.preferredLanguage)
@@ -104,6 +104,18 @@ export function AuthProvider({ children }) {
     }
     return normalized
   }, [])
+
+  const login = useCallback(
+    async (email, password, mfa = {}) => {
+      abortAndResetSessionRequests()
+      const payload = { email, password }
+      if (mfa.totpCode) payload.totp_code = mfa.totpCode
+      if (mfa.recoveryCode) payload.recovery_code = mfa.recoveryCode
+      const { data } = await api.post('/auth/login', payload)
+      return applySessionTokens(data)
+    },
+    [applySessionTokens],
+  )
 
   const registerInstitution = useCallback(async (payload) => {
     const activeLang = normalizeLanguageCode(
@@ -211,6 +223,7 @@ export function AuthProvider({ children }) {
       previewInstitutionStatus,
       setPreviewInstitutionStatus,
       login,
+      applySessionTokens,
       registerInstitution,
       acceptRepresentativeInvite,
       refreshSession,
@@ -224,6 +237,7 @@ export function AuthProvider({ children }) {
     previewRole,
     previewInstitutionStatus,
     login,
+    applySessionTokens,
     registerInstitution,
     acceptRepresentativeInvite,
     refreshSession,

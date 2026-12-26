@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
@@ -40,7 +41,8 @@ import { normalizeLanguageCode } from '../../i18n/languages'
 export default function SuperAdminDashboard() {
   const { t, i18n } = useTranslation(['dashboards', 'common'])
   const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
-  const [activeTab, setActiveTab] = useState('overview')
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'overview')
   const [analytics, setAnalytics] = useState(null)
   const [instResponse, setInstResponse] = useState({ items: [], total: 0, page: 1, page_size: 10, counts: {} })
   const [statusFilter, setStatusFilter] = useState('ALL')

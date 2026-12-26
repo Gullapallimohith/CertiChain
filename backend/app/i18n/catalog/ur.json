@@ -191,6 +191,15 @@
     "UPLOAD_MALWARE_DETECTED": "میلویئر سیکیورٹی اسکیننگ نے اپ لوڈ کردہ فائل مسترد کر دی ہے۔",
     "UPLOAD_INVALID_PDF": "صرف درست PDF فائلیں قبول کی جاتی ہیں۔",
     "PREFERENCE_UNSUPPORTED_LANGUAGE": "منتخب کردہ زبان کی سہولت دستیاب نہیں ہے۔",
-    "PREFERENCE_UNSUPPORTED_THEME": "غیر معاون تھیم ترجیح منتخب کی گئی ہے۔ light، dark یا system منتخب کریں۔"
+    "PREFERENCE_UNSUPPORTED_THEME": "غیر معاون تھیم ترجیح منتخب کی گئی ہے۔ light، dark یا system منتخب کریں۔",
+    "AUTH_RECENT_AUTH_REQUIRED": "اس سیکیورٹی اقدام سے پہلے حالیہ دوبارہ تصدیق درکار ہے۔",
+    "OAUTH_LAST_AUTH_METHOD": "آپ اپنا آخری سائن ان طریقہ نہیں ہٹا سکتے۔ پہلے مقامی پاس ورڈ سیٹ کریں یا کوئی دوسرا فراہم کنندہ منسلک کریں۔",
+    "OAUTH_PROVIDER_UNAVAILABLE": "یہ سوشل تصدیقی فراہم کنندہ سرور پر کنفیگر نہیں ہے۔",
+    "OAUTH_TICKET_INVALID": "غلط یا پہلے سے استعمال شدہ OAuth تصدیقی ٹکٹ۔ براہ کرم دوبارہ شروع کریں۔",
+    "OAUTH_TICKET_EXPIRED": "آپ کا OAuth تصدیقی سیشن ختم ہو گیا ہے۔ براہ کرم دوبارہ سائن ان کریں۔",
+    "OAUTH_PROVIDER_ALREADY_LINKED": "یہ بیرونی فراہم کنندہ پہلے ہی آپ کے اکاؤنٹ سے منسلک ہے۔",
+    "OAUTH_IDENTITY_IN_USE": "یہ بیرونی اکاؤنٹ پہلے ہی کسی دوسرے CertiChain صارف سے منسلک ہے۔",
+    "STUDENT_LINK_TOKEN_EXPIRED": "آپ کا طالب علم تصدیقی ٹوکن ختم ہو گیا ہے۔ اپنے ادارے سے نیا دعوت نامہ طلب کریں۔",
+    "AUTH_NO_LOCAL_PASSWORD": "اس اکاؤنٹ کے لیے ابھی تک مقامی پاس ورڈ سیٹ نہیں ہے۔ پہلے مقامی پاس ورڈ سیٹ کریں۔"
   }
 }

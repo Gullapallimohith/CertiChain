@@ -107,7 +107,8 @@
     "READY": "तयार",
     "DEGRADED": "मर्यादित सेवा",
     "DISCONNECTED": "डिस्कनेक्ट",
-    "HEALTHY": "सक्षम"
+    "HEALTHY": "सक्षम",
+    "LINKED": "लिंक केले"
   },
   "notifications": {
     "title": "सूचना",

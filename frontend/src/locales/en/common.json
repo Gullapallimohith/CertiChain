@@ -107,7 +107,8 @@
     "READY": "Ready",
     "DEGRADED": "Degraded",
     "DISCONNECTED": "Disconnected",
-    "HEALTHY": "Healthy"
+    "HEALTHY": "Healthy",
+    "LINKED": "Linked"
   },
   "notifications": {
     "title": "Notifications",

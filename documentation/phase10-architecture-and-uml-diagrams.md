@@ -18,7 +18,7 @@ flowchart TB
     end
 
     subgraph API["Application Layer (FastAPI + Python 3.13)"]
-        Auth["Auth, RBAC, TOTP MFA & Session Hardening"]
+        Auth["Auth, Google/Microsoft OAuth 2.0 + OIDC + PKCE, RBAC & TOTP MFA"]
         Trust["Institution Trust & Representative Governance"]
         Issue["Student Directory, PDF Studio & Batch Worker"]
         Legacy["Legacy Verification & Versioned Report Engine"]
@@ -32,14 +32,23 @@ flowchart TB
     end
 
     subgraph Data["Persistence & Ledger Layer"]
-        PG[("PostgreSQL 16 (SQLAlchemy + Alembic 0007)")]
+        PG[("PostgreSQL 16 (SQLAlchemy + Alembic 0011)")]
         Storage[("Private Storage Volume (certichain_storage)")]
         Chain[("Ethereum Node (Anvil 31337 / Sepolia 11155111)")]
     end
 
+    subgraph ExternalIdP["External OIDC Identity Providers (Optional)"]
+        Google["Google OAuth 2.0 / OIDC"]
+        Microsoft["Microsoft Entra ID v2.0"]
+    end
+
     Web -->|"REST + Bearer JWT"| Nginx
+    Web -->|"OAuth Redirect / PKCE"| Google
+    Web -->|"OAuth Redirect / PKCE"| Microsoft
     Web -->|"EIP-1193 Sign / SendTx"| MM
     Nginx --> API
+    Auth <-->|"Token Exchange & JWKS Verify"| Google
+    Auth <-->|"Token Exchange & JWKS Verify"| Microsoft
     MM -->|"Signed JSON-RPC Tx"| Chain
     API --> PG
     API --> Storage
@@ -95,6 +104,9 @@ erDiagram
     USERS ||--o{ USER_MFA_RECOVERY_CODES : "has"
     USERS ||--o{ REFRESH_TOKENS : "holds"
     USERS ||--o{ PASSWORD_RESET_TOKENS : "requests"
+    USERS ||--o{ USER_OAUTH_IDENTITIES : "links_external_idp"
+    USERS ||--o{ OAUTH_AUTH_STATES : "initiates_pkce_state"
+    USERS ||--o{ OAUTH_PENDING_TICKETS : "exchanges_ticket"
     INSTITUTIONS ||--o{ INSTITUTION_REPRESENTATIVES : "authorizes"
     INSTITUTIONS ||--o{ INSTITUTION_DOCUMENTS : "uploads"
     INSTITUTIONS ||--o{ INSTITUTION_WALLETS : "verifies"
@@ -118,10 +130,40 @@ classDiagram
     class User {
         +UUID id
         +String email
+        +String password_hash?
         +UserRole role
+        +String preferred_language
+        +String preferred_theme
         +Int token_version
         +Int failed_login_attempts
         +Bool totp_enabled
+    }
+    class UserOAuthIdentity {
+        +UUID id
+        +UUID user_id
+        +String provider
+        +String provider_issuer
+        +String provider_subject
+        +String provider_email?
+        +Bool email_verified
+        +String profile_picture_url?
+        +DateTime last_login_at?
+    }
+    class OAuthAuthState {
+        +UUID id
+        +String state_hash
+        +String provider
+        +String flow_type
+        +DateTime expires_at
+        +DateTime consumed_at?
+    }
+    class OAuthPendingTicket {
+        +UUID id
+        +String ticket_hash
+        +String ticket_type
+        +String provider
+        +DateTime expires_at
+        +DateTime consumed_at?
     }
     class Institution {
         +UUID id
@@ -169,6 +211,9 @@ classDiagram
     Certificate "1" --> "0..*" CertificateRevocation : governed_by
     User "1" --> "0..1" Institution : manages
     User "1" --> "0..*" LegacyVerificationRequest : submits
+    User "1" --> "0..2" UserOAuthIdentity : links
+    User "1" --> "0..*" OAuthAuthState : initiates
+    User "1" --> "0..*" OAuthPendingTicket : exchanges
 ```
 
 ---
@@ -386,3 +431,80 @@ stateDiagram-v2
 - **100% Offline Frontend (`i18next` + `@fontsource/noto-*`):** Supports 10 languages (`en`, `hi`, `te`, `ta`, `kn`, `ml`, `mr`, `bn`, `gu`, and RTL `ur`) across 5 namespaces (`common`, `public`, `auth`, `verify`, `dashboards`) using local browser `localStorage` (`certichain_lang`) synchronized with PostgreSQL `users.preferred_language` (`0009_phase12_user_language`), paired with per-language CSS `clamp()` hero/heading sizing and generous line heights to avoid glyph clipping on Indic and Urdu Nastaliq scripts.
 - **Global Theme Management (`ThemeContext` + `users.preferred_theme`):** Supports `light`, `dark`, and OS-synced `system` modes via anti-FOUC inline pre-paint boot initialization, CSS custom properties (`#0B1120` dark canvas, `#162033` cards, `#818CF8` accent), non-destructive PostgreSQL persistence (`0010_phase13_user_theme`), theme-aware Recharts palettes, and preserved Light/Dark WCAG AA status contrast.
 - **WeasyPrint Multilingual & Bilingual Receipts:** Non-English and bilingual Verification Receipt PDFs route to `WeasyPrint 70.0` with Pango/HarfBuzz and `fonts-noto-core`, rendering regional Indic ligatures and `dir="rtl"` Urdu while validating against the canonical English HMAC-SHA256 snapshot untouched.
+
+---
+
+## 15. Phase 14 Google & Microsoft OAuth 2.0 / OIDC + PKCE Authentication Flow Diagrams
+
+### 15.1 Social Sign-In, New User Onboarding & Returning User Flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant SPA as React Login / Register UI
+    participant API as FastAPI /api/auth/oauth
+    participant DB as PostgreSQL 16 (0011)
+    participant IdP as Google / Microsoft OIDC
+
+    User->>SPA: Click Continue with Google / Microsoft
+    SPA->>API: POST /api/auth/oauth/{provider}/start
+    API->>DB: Store hashed state, nonce, encrypted PKCE verifier, CSRF cookie
+    API-->>SPA: authorization_url (PKCE S256)
+    SPA->>IdP: Browser redirect to provider login & consent
+    IdP-->>API: GET /api/auth/oauth/{provider}/callback?code=...&state=...
+    API->>DB: Atomically validate & consume OAuthAuthState + CSRF cookie
+    API->>IdP: POST token endpoint (code + code_verifier + client_secret)
+    IdP-->>API: id_token (RS256)
+    API->>IdP: Fetch JWKS & verify signature, iss, aud, exp, nonce
+    API->>DB: Lookup UserOAuthIdentity by (provider, issuer, subject)
+    alt Returning User Found
+        alt User has TOTP MFA Enabled
+            API->>DB: Create single-use mfa_challenge ticket
+            API-->>SPA: 302 /oauth/callback#ticket=...&flow=mfa
+            SPA->>API: POST /api/auth/oauth/exchange -> mfa-verify (OTP/recovery)
+        else Standard Returning User
+            API->>DB: Create single-use session_exchange ticket
+            API-->>SPA: 302 /oauth/callback#ticket=...&flow=login
+            SPA->>API: POST /api/auth/oauth/exchange
+        end
+        API-->>SPA: CertiChain JWT (auth_time, auth_method) + Refresh Token
+    else New External Identity
+        alt Email Unverified or Already Registered Locally
+            API-->>SPA: 302 /oauth/callback#error=oauth_existing_account_link_required
+        else Eligible for Onboarding
+            API->>DB: Create single-use onboarding ticket (no User row yet)
+            API-->>SPA: 302 /oauth/callback#ticket=...&flow=onboarding
+            SPA->>User: Role Selection (Student/Employer/Institution) + Terms & Privacy
+            User->>SPA: Complete Onboarding Form
+            SPA->>API: POST /api/auth/oauth/onboarding/complete (or /institution)
+            API->>DB: Create User (password_hash=NULL) + UserOAuthIdentity + Audit
+            API-->>SPA: CertiChain JWT + Refresh Token -> Dashboard
+        end
+    end
+```
+
+### 15.2 Authenticated Account Linking & Unlinking Flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Settings as Connected Accounts Card
+    participant API as FastAPI Auth & OAuth API
+    participant DB as PostgreSQL 16
+
+    User->>Settings: Click Connect Google / Microsoft
+    Settings->>API: POST /api/auth/oauth/{provider}/link/start (Bearer JWT)
+    alt Recent auth_time Expired
+        API-->>Settings: 403 RECENT_AUTH_REQUIRED
+        Settings->>User: Prompt Password+MFA or OAuth Re-verification
+        User->>Settings: Confirm Identity
+        Settings->>API: POST /api/auth/reauthenticate
+        API-->>Settings: Fresh JWT with updated auth_time
+    end
+    API-->>Settings: authorization_url (flow_type=link bound to user_id)
+    Note over Settings,API: Provider callback validates identity uniqueness and saves UserOAuthIdentity
+    User->>Settings: Click Disconnect Provider
+    Settings->>API: DELETE /api/auth/oauth/{provider}
+    API->>DB: Verify recent_auth_valid and auth_methods_count > 1
+    API-->>Settings: Updated connections list (or 400 CANNOT_REMOVE_LAST_AUTH_METHOD)
+```

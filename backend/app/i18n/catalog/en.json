@@ -191,6 +191,15 @@
     "UPLOAD_MALWARE_DETECTED": "Uploaded file was rejected by malware security scanning.",
     "UPLOAD_INVALID_PDF": "Only valid PDF files are accepted.",
     "PREFERENCE_UNSUPPORTED_LANGUAGE": "Selected language is not supported.",
-    "PREFERENCE_UNSUPPORTED_THEME": "Unsupported theme preference selected. Choose light, dark, or system."
+    "PREFERENCE_UNSUPPORTED_THEME": "Unsupported theme preference selected. Choose light, dark, or system.",
+    "AUTH_RECENT_AUTH_REQUIRED": "Recent authentication is required before performing this security action.",
+    "OAUTH_LAST_AUTH_METHOD": "You cannot remove your only remaining sign-in method. Set a local password or link another provider first.",
+    "OAUTH_PROVIDER_UNAVAILABLE": "This social authentication provider is not configured on the server.",
+    "OAUTH_TICKET_INVALID": "Invalid or already used OAuth verification ticket. Please start again.",
+    "OAUTH_TICKET_EXPIRED": "Your OAuth verification session has expired. Please sign in again.",
+    "OAUTH_PROVIDER_ALREADY_LINKED": "This external provider is already connected to your account.",
+    "OAUTH_IDENTITY_IN_USE": "This external account is already linked to another CertiChain user.",
+    "STUDENT_LINK_TOKEN_EXPIRED": "Your student verification token has expired. Request a new invitation from your institution.",
+    "AUTH_NO_LOCAL_PASSWORD": "No local password is configured on this account yet. Set a local password first."
   }
 }

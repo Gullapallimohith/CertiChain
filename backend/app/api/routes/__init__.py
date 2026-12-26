@@ -12,6 +12,7 @@ from app.api.routes import (
     institutions,
     legacy,
     notifications,
+    oauth,
     revocations,
     students,
     users,
@@ -20,6 +21,7 @@ from app.api.routes import (
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
+api_router.include_router(oauth.router)
 api_router.include_router(i18n.router)
 api_router.include_router(users.router)
 api_router.include_router(institutions.router)

@@ -240,6 +240,15 @@ _ERROR_RULES: list[tuple[str, str]] = [
     ("only pdf", "UPLOAD_INVALID_PDF"),
     ("unsupported language", "PREFERENCE_UNSUPPORTED_LANGUAGE"),
     ("unsupported theme", "PREFERENCE_UNSUPPORTED_THEME"),
+    ("recent_auth_required", "AUTH_RECENT_AUTH_REQUIRED"),
+    ("cannot_remove_last_auth_method", "OAUTH_LAST_AUTH_METHOD"),
+    ("authentication is not configured", "OAUTH_PROVIDER_UNAVAILABLE"),
+    ("invalid or already used oauth verification ticket", "OAUTH_TICKET_INVALID"),
+    ("oauth verification ticket has expired", "OAUTH_TICKET_EXPIRED"),
+    ("already connected to your profile", "OAUTH_PROVIDER_ALREADY_LINKED"),
+    ("already linked to a certichain user", "OAUTH_IDENTITY_IN_USE"),
+    ("student verification token has expired", "STUDENT_LINK_TOKEN_EXPIRED"),
+    ("no local password is set", "AUTH_NO_LOCAL_PASSWORD"),
 ]
 
 

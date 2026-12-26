@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   LayoutDashboard,
@@ -33,7 +33,8 @@ export default function StudentDashboard() {
   const { t, i18n } = useTranslation(['dashboards', 'common'])
   const activeLang = normalizeLanguageCode(i18n.resolvedLanguage || i18n.language)
   const { user } = useAuth()
-  const [activeTab, setActiveTab] = useState('overview')
+  const [searchParams] = useSearchParams()
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'overview')
   const [profiles, setProfiles] = useState([])
   const [certificates, setCertificates] = useState([])
   const [transactions, setTransactions] = useState([])
@@ -149,7 +150,7 @@ export default function StudentDashboard() {
     { id: 'overview', label: t('dashboards:student.nav.overview'), icon: LayoutDashboard },
     { id: 'certificates', label: t('dashboards:student.nav.certificates'), icon: Award, badge: certificates.length },
     { id: 'legacy', label: t('dashboards:student.nav.legacy'), icon: FileUp },
-    { id: 'link', label: 'Link Academic Record', icon: Link2 },
+    { id: 'link', label: t('dashboards:student.nav.linkRecord'), icon: Link2 },
     { id: 'security', label: t('dashboards:student.nav.security'), icon: KeyRound },
   ]
 
@@ -216,15 +217,15 @@ export default function StudentDashboard() {
             ) : profiles.length === 0 ? (
               <EmptyState
                 icon={Link2}
-                title="No Linked Institution Profile Yet"
-                description="Use the invitation token sent by your institution to securely link your student registration record."
+                title={t('dashboards:student.linkForm.emptyTitle')}
+                description={t('dashboards:student.linkForm.emptyDescription')}
                 action={
                   <button
                     type="button"
                     onClick={() => setActiveTab('link')}
                     className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
                   >
-                    Link Academic Record
+                    {t('dashboards:student.nav.linkRecord')}
                   </button>
                 }
               />
@@ -232,9 +233,12 @@ export default function StudentDashboard() {
               <div className="grid gap-4 md:grid-cols-2">
                 {profiles.map((p) => (
                   <div key={p.id} className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs space-y-1.5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-mono font-bold text-indigo-700">{p.registration_number}</span>
-                      <StatusBadge status={p.academic_status} />
+                      <div className="flex flex-wrap items-center gap-1">
+                        <StatusBadge status={p.academic_status} />
+                        <StatusBadge status={p.link_status === 'VERIFIED' ? 'LINKED' : p.link_status} />
+                      </div>
                     </div>
                     <p className="text-sm font-bold text-slate-900">{p.full_name}</p>
                     <p className="text-slate-600">
@@ -388,33 +392,37 @@ export default function StudentDashboard() {
         <form
           onSubmit={handleVerifyLink}
           className="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4"
+          data-testid="student-link-record-form"
         >
           <div>
             <h2 className="text-base font-bold text-slate-900">{t('panels.studentDashLinkRecord')}</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Accounts are never auto-linked by email alone. Enter both the verification token issued by your
-              institution and your exact registration number.
+              {t('dashboards:student.linkForm.subtitle')}
             </p>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">Institution Registration Number</label>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t('dashboards:student.linkForm.regNoLabel')}
+            </label>
             <input
               type="text"
               required
               value={linkRegNo}
               onChange={(e) => setLinkRegNo(e.target.value)}
-              placeholder="e.g., DEMO-2026-CS-001"
+              placeholder="e.g., HIT2026001"
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700">One-Time Verification Token</label>
+            <label className="block text-xs font-semibold text-slate-700">
+              {t('dashboards:student.linkForm.tokenLabel')}
+            </label>
             <input
               type="text"
               required
               value={linkToken}
               onChange={(e) => setLinkToken(e.target.value)}
-              placeholder="Paste token from institution invitation"
+              placeholder={t('dashboards:student.linkForm.tokenPlaceholder')}
               className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 font-mono text-xs"
             />
           </div>
@@ -423,7 +431,7 @@ export default function StudentDashboard() {
             disabled={linking}
             className="rounded-xl bg-indigo-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
           >
-            {linking ? 'Verifying Ownership...' : 'Verify & Link Record'}
+            {linking ? t('dashboards:student.linkForm.verifyingBtn') : t('dashboards:student.linkForm.submitBtn')}
           </button>
         </form>
       )}

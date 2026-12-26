@@ -107,7 +107,8 @@
     "READY": "તૈયાર",
     "DEGRADED": "મર્યાદિત સેવા",
     "DISCONNECTED": "ડિસ્કનેક્ટ",
-    "HEALTHY": "સ્વસ્થ"
+    "HEALTHY": "સ્વસ્થ",
+    "LINKED": "લિંક કરેલ"
   },
   "notifications": {
     "title": "સૂચનાઓ",

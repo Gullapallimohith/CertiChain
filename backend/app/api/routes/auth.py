@@ -20,9 +20,11 @@ from app.schemas.auth import (
     MfaRecoveryCodesResponse,
     MfaStatusResponse,
     MfaVerifyEnrollmentRequest,
+    ReauthenticateRequest,
     RefreshTokenRequest,
     RegisterRequest,
     ResetPasswordRequest,
+    SetLocalPasswordRequest,
     TokenResponse,
     UserSummary,
 )
@@ -32,12 +34,14 @@ from app.services.auth_service import (
     change_user_password,
     confirm_password_reset,
     get_user_summary,
+    reauthenticate_with_password,
     refresh_session_token,
     register_institution_account,
     register_public_user,
     request_password_reset,
     revoke_all_user_sessions,
     revoke_token_jti,
+    set_local_password,
 )
 from app.services.mfa_service import (
     disable_mfa,
@@ -190,6 +194,35 @@ def change_password(
     return LogoutResponse(message="Password updated cleanly. Other sessions signed out.", access_token=new_token)
 
 
+@router.post("/set-password", response_model=TokenResponse)
+@limiter.limit("10/minute")
+def set_password_for_oauth_account(
+    payload: SetLocalPasswordRequest,
+    request: Request,
+    token_payload: dict = Depends(get_token_payload),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    return set_local_password(
+        db,
+        user=current_user,
+        payload=payload,
+        token_payload=token_payload,
+        request=request,
+    )
+
+
+@router.post("/reauthenticate", response_model=TokenResponse)
+@limiter.limit("15/minute")
+def reauthenticate_account(
+    payload: ReauthenticateRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    return reauthenticate_with_password(db, user=current_user, payload=payload, request=request)
+
+
 @router.get("/mfa/status", response_model=MfaStatusResponse)
 def mfa_status(
     current_user: User = Depends(get_current_user),
@@ -213,6 +246,7 @@ def mfa_enroll(
 def mfa_verify_enrollment(
     payload: MfaVerifyEnrollmentRequest,
     request: Request,
+    token_payload: dict = Depends(get_token_payload),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MfaRecoveryCodesResponse:
@@ -221,6 +255,7 @@ def mfa_verify_enrollment(
         user=current_user,
         current_password=payload.current_password,
         totp_code=payload.totp_code,
+        token_payload=token_payload,
         request=request,
     )
     return MfaRecoveryCodesResponse(
@@ -234,6 +269,7 @@ def mfa_verify_enrollment(
 def mfa_regenerate_recovery(
     payload: MfaVerifyEnrollmentRequest,
     request: Request,
+    token_payload: dict = Depends(get_token_payload),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MfaRecoveryCodesResponse:
@@ -242,6 +278,7 @@ def mfa_regenerate_recovery(
         user=current_user,
         current_password=payload.current_password,
         totp_code=payload.totp_code,
+        token_payload=token_payload,
         request=request,
     )
     return MfaRecoveryCodesResponse(
@@ -255,6 +292,7 @@ def mfa_regenerate_recovery(
 def mfa_disable(
     payload: MfaDisableRequest,
     request: Request,
+    token_payload: dict = Depends(get_token_payload),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> LogoutResponse:
@@ -264,6 +302,7 @@ def mfa_disable(
         current_password=payload.current_password,
         totp_code=payload.totp_code,
         recovery_code=payload.recovery_code,
+        token_payload=token_payload,
         request=request,
     )
     new_token, _, _ = create_access_token(

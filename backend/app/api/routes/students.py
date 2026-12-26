@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 from pathlib import Path
 import secrets
@@ -264,6 +264,20 @@ def verify_student_account_link(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid verification token or registration number.",
         )
+    now = datetime.now(timezone.utc)
+    if student.link_invited_at:
+        invited_at = (
+            student.link_invited_at
+            if student.link_invited_at.tzinfo
+            else student.link_invited_at.replace(tzinfo=timezone.utc)
+        )
+        if invited_at + timedelta(hours=max(1, settings.STUDENT_LINK_TOKEN_EXPIRE_HOURS)) <= now:
+            student.link_token_hash = None
+            db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Student verification token has expired. Request a new invitation from your institution.",
+            )
     if student.user_id and student.user_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -273,7 +287,7 @@ def verify_student_account_link(
     student.user_id = current_user.id
     student.link_status = StudentLinkStatus.VERIFIED
     student.link_token_hash = None
-    student.link_verified_at = datetime.now(timezone.utc)
+    student.link_verified_at = now
 
     create_notification(
         db,

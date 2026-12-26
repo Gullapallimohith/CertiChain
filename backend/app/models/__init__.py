@@ -21,7 +21,16 @@ from app.models.notification import Notification
 from app.models.revocation import CertificateRevocation, RevocationReviewHistory
 from app.models.security_ops import EmailDeliveryLog, FileScanRecord
 from app.models.student import Student, StudentImportBatch
-from app.models.user import PasswordResetToken, RefreshToken, RevokedToken, User, UserMfaRecoveryCode
+from app.models.user import (
+    OAuthAuthState,
+    OAuthPendingTicket,
+    PasswordResetToken,
+    RefreshToken,
+    RevokedToken,
+    User,
+    UserMfaRecoveryCode,
+    UserOAuthIdentity,
+)
 from app.models.verification_request import (
     CertificateVerificationRequest,
     LegacyVerificationAuditLog,
@@ -36,6 +45,9 @@ __all__ = [
     "UserMfaRecoveryCode",
     "RefreshToken",
     "PasswordResetToken",
+    "UserOAuthIdentity",
+    "OAuthAuthState",
+    "OAuthPendingTicket",
     "Institution",
     "InstitutionRepresentative",
     "InstitutionDocument",

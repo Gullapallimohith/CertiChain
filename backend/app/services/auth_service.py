@@ -7,7 +7,13 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.security import create_access_token, hash_opaque_token, hash_password, verify_password
+from app.core.security import (
+    create_access_token,
+    get_recent_auth_remaining_seconds,
+    hash_opaque_token,
+    hash_password,
+    verify_password,
+)
 from app.i18n.languages import normalize_language_code
 from app.i18n.themes import normalize_theme_mode
 from app.i18n.translator import resolve_request_language
@@ -22,14 +28,16 @@ from app.models.institution import (
     InstitutionRepresentative,
     InstitutionVerificationHistory,
 )
-from app.models.user import PasswordResetToken, RefreshToken, RevokedToken, User
+from app.models.user import PasswordResetToken, RefreshToken, RevokedToken, User, UserOAuthIdentity
 from app.schemas.auth import (
     AcceptRepresentativeInviteRequest,
     ChangePasswordRequest,
     InstitutionRegisterRequest,
     InstitutionRegisterResponse,
     LoginRequest,
+    ReauthenticateRequest,
     RegisterRequest,
+    SetLocalPasswordRequest,
     TokenResponse,
     UserSummary,
 )
@@ -57,6 +65,13 @@ def _resolve_user_institution(db: Session, user: User) -> Institution | None:
 
 def _build_user_summary(db: Session, user: User) -> UserSummary:
     inst = _resolve_user_institution(db, user)
+    connected_providers = list(
+        db.scalars(
+            select(UserOAuthIdentity.provider)
+            .where(UserOAuthIdentity.user_id == user.id)
+            .order_by(UserOAuthIdentity.provider.asc())
+        )
+    )
     return UserSummary(
         id=user.id,
         email=user.email,
@@ -66,6 +81,8 @@ def _build_user_summary(db: Session, user: User) -> UserSummary:
         preferred_language=user.preferred_language or "en",
         preferred_theme=normalize_theme_mode(getattr(user, "preferred_theme", None)),
         totp_enabled=bool(user.totp_enabled),
+        has_password=bool(user.password_hash),
+        connected_providers=connected_providers,
         last_login_at=user.last_login_at,
         institution_id=inst.id if inst else None,
         institution_status=inst.status if inst else None,
@@ -373,7 +390,7 @@ def authenticate_user(
                 detail="Account temporarily locked due to repeated failed sign-in attempts. Try again later.",
             )
 
-    if not user or not verify_password(payload.password, user.password_hash):
+    if not user or not user.password_hash or not verify_password(payload.password, user.password_hash):
         if user:
             user.failed_login_attempts += 1
             if user.failed_login_attempts >= settings.MAX_FAILED_LOGIN_ATTEMPTS:
@@ -667,6 +684,11 @@ def change_user_password(
     payload: ChangePasswordRequest,
     request: Request | None = None,
 ) -> None:
+    if not user.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No local password is set on this account yet. Use Set Password instead.",
+        )
     if not verify_password(payload.current_password, user.password_hash):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Current password is incorrect.")
     if user.totp_enabled:
@@ -690,6 +712,136 @@ def change_user_password(
         request=request,
     )
     db.commit()
+
+
+def set_local_password(
+    db: Session,
+    *,
+    user: User,
+    payload: SetLocalPasswordRequest,
+    token_payload: dict,
+    request: Request | None = None,
+) -> TokenResponse:
+    if user.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="A local password is already configured. Use Change Password instead.",
+        )
+    if get_recent_auth_remaining_seconds(token_payload, settings.RECENT_AUTH_WINDOW_SECONDS) <= 0:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="RECENT_AUTH_REQUIRED: Recent authentication is required before setting a local password.",
+        )
+    if user.totp_enabled:
+        verify_user_mfa_factor(db, user=user, totp_code=payload.totp_code)
+
+    now = datetime.now(timezone.utc)
+    user.password_hash = hash_password(payload.new_password)
+    user.token_version += 1
+    db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+    access_token, _, _ = create_access_token(
+        subject=str(user.id),
+        role=user.role.value,
+        token_version=user.token_version,
+        auth_method="password",
+        auth_time=int(now.timestamp()),
+    )
+    refresh_raw, _ = _issue_refresh_token(db, user=user, request=request)
+    record_audit_log(
+        db,
+        action="USER_LOCAL_PASSWORD_SET",
+        entity_type="user",
+        entity_id=user.id,
+        actor_user_id=user.id,
+        actor_role=user.role.value,
+        request=request,
+    )
+    db.commit()
+    db.refresh(user)
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_raw,
+        expires_in_minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES,
+        user=_build_user_summary(db, user),
+    )
+
+
+def reauthenticate_with_password(
+    db: Session,
+    *,
+    user: User,
+    payload: ReauthenticateRequest,
+    request: Request | None = None,
+) -> TokenResponse:
+    now = datetime.now(timezone.utc)
+    if not user.password_hash:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This account has no local password. Reauthenticate with a connected social provider.",
+        )
+    if user.locked_until:
+        locked_until = user.locked_until if user.locked_until.tzinfo else user.locked_until.replace(tzinfo=timezone.utc)
+        if locked_until > now:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Account temporarily locked due to repeated failed sign-in attempts. Try again later.",
+            )
+    if not verify_password(payload.password, user.password_hash):
+        user.failed_login_attempts += 1
+        if user.failed_login_attempts >= settings.MAX_FAILED_LOGIN_ATTEMPTS:
+            user.locked_until = now + timedelta(minutes=settings.LOGIN_LOCKOUT_MINUTES)
+        record_audit_log(
+            db,
+            action="USER_REAUTH_FAILED",
+            entity_type="user",
+            entity_id=user.id,
+            actor_user_id=user.id,
+            actor_role=user.role.value,
+            request=request,
+        )
+        db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid password.")
+
+    if user.totp_enabled:
+        verify_user_mfa_factor(
+            db,
+            user=user,
+            totp_code=payload.totp_code,
+            recovery_code=payload.recovery_code,
+        )
+
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    access_token, _, _ = create_access_token(
+        subject=str(user.id),
+        role=user.role.value,
+        token_version=user.token_version,
+        auth_method="password",
+        auth_time=int(now.timestamp()),
+    )
+    refresh_raw, _ = _issue_refresh_token(db, user=user, request=request)
+    record_audit_log(
+        db,
+        action="USER_REAUTHENTICATED",
+        entity_type="user",
+        entity_id=user.id,
+        actor_user_id=user.id,
+        actor_role=user.role.value,
+        metadata={"method": "password"},
+        request=request,
+    )
+    db.commit()
+    db.refresh(user)
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_raw,
+        expires_in_minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES,
+        user=_build_user_summary(db, user),
+    )
 
 
 def get_user_summary(db: Session, user: User) -> UserSummary:

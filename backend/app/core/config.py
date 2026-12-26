@@ -88,6 +88,24 @@ class Settings(BaseSettings):
     TX_MONITOR_INTERVAL_SECONDS: int = 4
     BLOCK_EXPLORER_BASE_URL: str = ""
 
+    # OAuth 2.0 / OIDC Social Authentication (Phase 14)
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GOOGLE_REDIRECT_URI: str = ""
+
+    MICROSOFT_CLIENT_ID: str = ""
+    MICROSOFT_CLIENT_SECRET: str = ""
+    MICROSOFT_REDIRECT_URI: str = ""
+    MICROSOFT_TENANT: str = "common"
+
+    FRONTEND_URL: str = ""
+    BACKEND_URL: str = "http://localhost:8000"
+
+    OAUTH_STATE_TTL_SECONDS: int = 600
+    OAUTH_TICKET_TTL_SECONDS: int = 300
+    RECENT_AUTH_WINDOW_SECONDS: int = 600
+    STUDENT_LINK_TOKEN_EXPIRE_HOURS: int = 168
+
     @computed_field
     @property
     def cors_origin_list(self) -> list[str]:
@@ -102,6 +120,38 @@ class Settings(BaseSettings):
     @property
     def effective_malware_fail_closed(self) -> bool:
         return self.MALWARE_FAIL_CLOSED or self.APP_ENV.lower() == "production"
+
+    @computed_field
+    @property
+    def effective_frontend_url(self) -> str:
+        raw = (self.FRONTEND_URL or self.FRONTEND_BASE_URL or "http://localhost:5173").strip()
+        return raw.rstrip("/")
+
+    @computed_field
+    @property
+    def effective_backend_url(self) -> str:
+        raw = (self.BACKEND_URL or "http://localhost:8000").strip()
+        return raw.rstrip("/")
+
+    @computed_field
+    @property
+    def effective_google_redirect_uri(self) -> str:
+        return self.GOOGLE_REDIRECT_URI.strip() or f"{self.effective_backend_url}/api/auth/oauth/google/callback"
+
+    @computed_field
+    @property
+    def effective_microsoft_redirect_uri(self) -> str:
+        return self.MICROSOFT_REDIRECT_URI.strip() or f"{self.effective_backend_url}/api/auth/oauth/microsoft/callback"
+
+    @computed_field
+    @property
+    def google_oauth_enabled(self) -> bool:
+        return bool(self.GOOGLE_CLIENT_ID.strip() and self.GOOGLE_CLIENT_SECRET.strip())
+
+    @computed_field
+    @property
+    def microsoft_oauth_enabled(self) -> bool:
+        return bool(self.MICROSOFT_CLIENT_ID.strip() and self.MICROSOFT_CLIENT_SECRET.strip())
 
     def validate_production_configuration(self) -> list[str]:
         """Reject insecure defaults when APP_ENV=production."""
@@ -118,6 +168,16 @@ class Settings(BaseSettings):
             errors.append("CORS_ORIGINS must not allow wildcard '*' in production.")
         if not self.MALWARE_SCAN_ENABLED or not self.effective_malware_fail_closed:
             errors.append("Malware scanning with fail-closed enforcement is required in production.")
+        if self.GOOGLE_CLIENT_ID.strip():
+            if not self.GOOGLE_CLIENT_SECRET.strip():
+                errors.append("GOOGLE_CLIENT_SECRET is required when GOOGLE_CLIENT_ID is set.")
+            if not self.effective_google_redirect_uri.startswith("https://"):
+                errors.append("GOOGLE_REDIRECT_URI must use HTTPS in production.")
+        if self.MICROSOFT_CLIENT_ID.strip():
+            if not self.MICROSOFT_CLIENT_SECRET.strip():
+                errors.append("MICROSOFT_CLIENT_SECRET is required when MICROSOFT_CLIENT_ID is set.")
+            if not self.effective_microsoft_redirect_uri.startswith("https://"):
+                errors.append("MICROSOFT_REDIRECT_URI must use HTTPS in production.")
         normalized_key = self.ADMIN_SIGNER_PRIVATE_KEY.strip().lower()
         if normalized_key and (
             normalized_key in KNOWN_DEV_PRIVATE_KEYS or normalized_key.removeprefix("0x") in {k[2:] for k in KNOWN_DEV_PRIVATE_KEYS}

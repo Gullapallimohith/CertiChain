@@ -191,6 +191,15 @@
     "UPLOAD_MALWARE_DETECTED": "सुरक्षा स्कैन ने अपलोड की गई फ़ाइल को अस्वीकार कर दिया।",
     "UPLOAD_INVALID_PDF": "केवल मान्य PDF फ़ाइलें स्वीकार की जाती हैं।",
     "PREFERENCE_UNSUPPORTED_LANGUAGE": "चयनित भाषा समर्थित नहीं है।",
-    "PREFERENCE_UNSUPPORTED_THEME": "असमर्थित थीम विकल्प चुना गया। light, dark या system चुनें।"
+    "PREFERENCE_UNSUPPORTED_THEME": "असमर्थित थीम विकल्प चुना गया। light, dark या system चुनें।",
+    "AUTH_RECENT_AUTH_REQUIRED": "इस सुरक्षा कार्य से पहले हाल ही का पुनः प्रमाणीकरण आवश्यक है।",
+    "OAUTH_LAST_AUTH_METHOD": "आप अपनी अंतिम साइन-इन विधि नहीं हटा सकते। पहले स्थानीय पासवर्ड सेट करें या कोई अन्य प्रदाता जोड़ें।",
+    "OAUTH_PROVIDER_UNAVAILABLE": "यह सामाजिक प्रमाणीकरण प्रदाता सर्वर पर कॉन्फ़िगर नहीं है।",
+    "OAUTH_TICKET_INVALID": "अमान्य या पहले से उपयोग किया गया OAuth सत्यापन टिकट। कृपया पुनः प्रयास करें।",
+    "OAUTH_TICKET_EXPIRED": "आपका OAuth सत्यापन सत्र समाप्त हो गया है। कृपया फिर से साइन इन करें।",
+    "OAUTH_PROVIDER_ALREADY_LINKED": "यह बाहरी प्रदाता आपके खाते से पहले ही जुड़ा हुआ है।",
+    "OAUTH_IDENTITY_IN_USE": "यह बाहरी खाता पहले से किसी अन्य CertiChain उपयोगकर्ता से जुड़ा है।",
+    "STUDENT_LINK_TOKEN_EXPIRED": "आपका छात्र सत्यापन टोकन समाप्त हो गया है। अपने संस्थान से नया निमंत्रण मांगें।",
+    "AUTH_NO_LOCAL_PASSWORD": "इस खाते के लिए अभी कोई स्थानीय पासवर्ड सेट नहीं है। पहले स्थानीय पासवर्ड सेट करें।"
   }
 }

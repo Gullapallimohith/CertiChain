@@ -107,7 +107,8 @@
     "READY": "প্রস্তুত",
     "DEGRADED": "সীমিত পরিষেবা",
     "DISCONNECTED": "বিচ্ছিন্ন",
-    "HEALTHY": "সঠিক"
+    "HEALTHY": "সঠিক",
+    "LINKED": "লিঙ্ক করা হয়েছে"
   },
   "notifications": {
     "title": "বিজ্ঞপ্তি",
